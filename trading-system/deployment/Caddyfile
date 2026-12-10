@@ -1,0 +1,44 @@
+{
+	# set ACME_EMAIL in .env to get expiry notices from Let's Encrypt
+	email {$ACME_EMAIL:admin@localhost}
+}
+
+{$DOMAIN:localhost} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		Content-Security-Policy "default-src 'self'; connect-src 'self' wss://{host} ws://{host}; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
+		-Server
+	}
+
+	# optional extra gate in front of the app login: uncomment and set a bcrypt hash
+	# (caddy hash-password) to require HTTP basic auth for everything.
+	# basic_auth { admin {$PANEL_BASIC_AUTH_HASH} }
+
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+
+	log {
+		output stdout
+		# the WebSocket carries the session token in its query string: never log it
+		format filter {
+			wrap json
+			fields {
+				request>uri query {
+					replace token REDACTED
+				}
+				request>headers>Authorization delete
+			}
+		}
+	}
+}

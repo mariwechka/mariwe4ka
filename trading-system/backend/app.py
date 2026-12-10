@@ -133,10 +133,10 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
     limiter = RateLimiter()
     secret = s.jwt_secret.get_secret_value()
     if secret == "change-me" or len(secret) < 32:
-        log.warning("JWT_SECRET is weak or default: set a random 32+ char secret in .env")
+        raise RuntimeError("JWT_SECRET must be a random string of 32+ characters (see .env.example)")
     bg: set[asyncio.Task] = set()
 
-    app = FastAPI(title="Autonomous Trading System", docs_url=None, redoc_url=None, openapi_url="/api/openapi.json")
+    app = FastAPI(title="Autonomous Trading System", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.db, app.state.bus = db, bus
     if s.cors_origins:
         app.add_middleware(CORSMiddleware, allow_origins=s.cors_origins.split(","), allow_methods=["*"],
@@ -148,6 +148,17 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
         if bus.redis is not None:
             t = asyncio.create_task(bus.listen())
             bg.add(t)
+        bg.add(asyncio.create_task(prune_idempotency()))
+
+    async def prune_idempotency() -> None:
+        from sqlalchemy import delete
+        while True:
+            try:
+                async with db.session() as ses, ses.begin():
+                    await ses.execute(delete(IdempotencyRow).where(IdempotencyRow.created_at < datetime.now(timezone.utc) - timedelta(days=1)))
+            except Exception:
+                log.exception("idempotency prune failed")
+            await asyncio.sleep(3600)
 
     @app.exception_handler(Exception)
     async def _err(request: Request, exc: Exception):

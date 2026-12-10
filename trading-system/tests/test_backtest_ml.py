@@ -20,7 +20,7 @@ def test_backtest_runs_on_real_data_and_reports_everything(bt):
     assert m["final_equity"] == pytest.approx(m["initial_balance"] + m["net_profit"])
     assert sum(t["pnl"] for t in bt["trades"]) == pytest.approx(m["net_profit"], abs=0.01)
     for t in bt["trades"]:
-        assert t["fees"] > 0 and t["entry_time"] < t["exit_time"]
+        assert t["fees"] > 0 and t["entry_time"] <= t["exit_time"]   # same-bar stop-outs are possible
 
 
 def test_backtest_has_no_lookahead(btc15, bt):

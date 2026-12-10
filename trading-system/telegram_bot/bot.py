@@ -79,7 +79,8 @@ class TelegramBot:
                 for upd in r.json().get("result", []):
                     self.offset = upd["update_id"] + 1
                     msg = upd.get("message") or {}
-                    if msg.get("text"):
+                    # private chats only: replies in a group would leak account data to its members
+                    if msg.get("text") and msg.get("chat", {}).get("type") == "private":
                         await self.handle(msg["from"]["id"], msg["chat"]["id"], msg["text"])
             except asyncio.CancelledError:
                 raise
