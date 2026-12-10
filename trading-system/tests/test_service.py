@@ -1,5 +1,6 @@
 """Worker integration with a scripted exchange (no network)."""
 import asyncio
+from dataclasses import replace
 import pytest
 from pydantic import SecretStr
 
@@ -46,6 +47,68 @@ async def test_worker_cycle_persists_decision_and_status(svc_factory, db):
         await svc.stop()
 
 
+async def test_paper_stop_uses_fresh_websocket_update_between_cycles(svc_factory, monkeypatch):
+    make, fake = svc_factory
+    svc = make()
+    symbol = "BTC/USDT"
+    updates = asyncio.Queue()
+    processed = asyncio.Queue()
+
+    async def watch(_symbol):
+        while True:
+            yield await updates.get()
+            await processed.put(None)
+
+    monkeypatch.setattr(fake, "watch_snapshots", watch)
+    await svc._build()
+    svc._enable_paper_protection()
+    quote = await fake.fetch_snapshot(symbol)
+    info = await svc.adapter.market_info(symbol)
+    decision = Decision(Action.LONG, symbol, 0.9, ["test"], quote.ask, 98, 106, ts=5)
+    assert await svc.execution.open_position(decision, RiskVerdict(True, 1.0), info, quote)
+    svc.collector._tasks = [asyncio.create_task(svc.collector._snapshot_loop(symbol))]
+    try:
+        await updates.put(quote)
+        await asyncio.wait_for(processed.get(), 2)
+        for bad in (replace(quote, ts=0, bid=94), replace(quote, ts=quote.ts + 10_000, bid=94),
+                    replace(quote, ts=quote.ts - 1, bid=94)):
+            assert not await svc.collector._on_snapshot(bad, "ws")
+        stale = replace(quote, ts=quote.ts - 120_000, bid=94)
+        await svc._protect_paper_quote(stale)
+        assert len(await svc.execution.open_positions()) == 1
+        assert svc.collector.snapshots[symbol] == quote
+        fake.price = 97
+        await updates.put(await fake.fetch_snapshot(symbol))
+        await asyncio.wait_for(processed.get(), 2)
+        assert svc.collector.quote_sources[symbol] == "ws"
+        assert await svc.execution.open_positions() == []
+    finally:
+        await svc.stop()
+
+
+async def test_bad_websocket_quote_uses_rest(svc_factory, monkeypatch):
+    make, fake = svc_factory
+    svc = make()
+    symbol = "BTC/USDT"
+    restored = asyncio.Event()
+
+    async def watch(_symbol):
+        yield replace(await fake.fetch_snapshot(symbol), ts=0)
+
+    async def on_quote(_snap):
+        restored.set()
+
+    monkeypatch.setattr(fake, "watch_snapshots", watch)
+    await svc._build()
+    svc.collector.on_quote = on_quote
+    svc.collector._tasks = [asyncio.create_task(svc.collector._snapshot_loop(symbol))]
+    try:
+        await asyncio.wait_for(restored.wait(), 2)
+        assert svc.collector.quote_sources[symbol] == "rest"
+    finally:
+        await svc.stop()
+
+
 async def test_kill_switch_closes_positions_and_survives_restart(svc_factory, db):
     make, fake = svc_factory
     svc = make()
@@ -66,8 +129,13 @@ async def test_kill_switch_closes_positions_and_survives_restart(svc_factory, db
         await svc2.stop()
 
 
-async def test_restart_never_resumes_live_without_preflight(svc_factory, db):
+async def test_restart_revokes_live_permission_even_if_preflight_could_pass(svc_factory, db, monkeypatch):
     make, _ = svc_factory
+
+    async def approved(*args):
+        return {"ok": True}
+
+    monkeypatch.setattr("backend.service.preflight", approved)
     await st.update_control(db, desired_mode="live")
     await db.kv_set(st.LIVE_PERMISSION, {"granted": True, "revoked": False})
     svc = make()
@@ -75,6 +143,8 @@ async def test_restart_never_resumes_live_without_preflight(svc_factory, db):
     try:
         assert svc.mode == Mode.PAPER
         assert (await st.get_control(db))["desired_mode"] == "paper"
+        assert (await db.kv_get(st.LIVE_PERMISSION))["revoked"]
+        assert svc.risk.state.paused
     finally:
         await svc.stop()
 

@@ -1,12 +1,46 @@
 #!/usr/bin/env bash
 # Restore a backup: deployment/restore.sh deployment/backups/ats-YYYYmmddTHHMMSSZ.sql.gz
-# Stops the worker first so no trading happens against a half-restored database.
+# Imports and checks an isolated database before stopping writers and swapping it in.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 FILE=${1:?usage: restore.sh <backup.sql.gz>}
-DC="docker compose -f deployment/docker-compose.yml --env-file .env"
-$DC stop worker telegram api
-$DC exec -T postgres psql -U ats -d postgres -c "DROP DATABASE IF EXISTS ats WITH (FORCE);" -c "CREATE DATABASE ats OWNER ats;"
-gunzip -c "$FILE" | $DC exec -T postgres psql -U ats -d ats -q
-$DC up -d api worker
-echo "restored $FILE. The worker starts in the mode recorded in the backup, falling back to paper unless all live checks pass."
+dc=(docker compose -f deployment/docker-compose.yml --env-file "${ATS_HOST_ENV_FILE:-.env}")
+psql_db() { "${dc[@]}" exec -T postgres psql -X -v ON_ERROR_STOP=1 -U ats "$@"; }
+
+gzip -t -- "$FILE"
+staged="ats_restore_$(date -u +%Y%m%d%H%M%S)_$$"
+previous="ats_previous_$(date -u +%Y%m%d%H%M%S)_$$"
+psql_db -d postgres -c "CREATE DATABASE $staged OWNER ats;"
+trap 'psql_db -d postgres -c "DROP DATABASE IF EXISTS $staged;" >/dev/null' EXIT
+gunzip -c -- "$FILE" | psql_db -d "$staged" -q --single-transaction -f -
+psql_db -d "$staged" --single-transaction -f - <<'SQL'
+SELECT version_num FROM alembic_version;
+SELECT count(*) FROM candles;
+DELETE FROM kv WHERE key IN ('live_permission', 'worker_status', 'close_requests');
+INSERT INTO kv (key, value, updated_at) VALUES
+  ('control.desired_mode', '{"v":"paper"}', now()),
+  ('control.paused', '{"v":true}', now()),
+  ('control.reset', '{"v":{}}', now())
+ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at;
+SQL
+running=$("${dc[@]}" ps --status running --services)
+restart_services() {
+  for service in api worker research backup telegram; do
+    if grep -Fxq "$service" <<< "$running"; then
+      "${dc[@]}" --profile telegram start "$service" || return
+    fi
+  done
+}
+# Explicit profile includes Telegram even when it was originally started with a profile.
+"${dc[@]}" --profile telegram stop worker telegram api research backup
+if ! psql_db -d postgres --single-transaction -f - <<SQL
+ALTER DATABASE ats RENAME TO $previous;
+ALTER DATABASE $staged RENAME TO ats;
+SQL
+then
+  restart_services
+  exit 1
+fi
+trap - EXIT
+echo "Restored in paused Paper mode. Previous database retained as $previous."
+restart_services

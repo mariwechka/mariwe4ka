@@ -60,9 +60,12 @@ class ExecutionEngine:
             await self.bus.publish(kind, data, level)
 
     # --- queries ----------------------------------------------------------------------
-    async def open_positions(self) -> list[Position]:
+    async def open_positions(self, symbol: str | None = None) -> list[Position]:
+        query = select(PositionRow).where(PositionRow.mode == self.mode, PositionRow.status == "open")
+        if symbol is not None:
+            query = query.where(PositionRow.symbol == symbol)
         async with self.db.session() as s:
-            rows = (await s.execute(select(PositionRow).where(PositionRow.mode == self.mode, PositionRow.status == "open"))).scalars()
+            rows = (await s.execute(query)).scalars()
             return [row_to_position(r) for r in rows]
 
     async def _has_inflight(self, symbol: str) -> bool:

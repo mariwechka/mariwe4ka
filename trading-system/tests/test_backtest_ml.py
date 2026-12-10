@@ -86,7 +86,9 @@ def test_ml_train_reports_honestly(btc15, tmp_path, btc1h):
     m = r.metrics
     assert {"train", "validation", "test", "passes", "verdict", "overfit_gap"} <= set(m)
     assert m["test"]["n"] > 100 and 0 <= m["test"]["ece"] <= 1
-    assert m["passes"] == (m["test"]["logloss"] < m["test"]["baseline_logloss"] and m["test"]["ece"] < 0.1)
+    test = m["test"]
+    assert m["passes"] == (test["logloss"] < test["baseline_logloss"] and test["ece"] < 0.1
+                           and test["trading"]["trades"] >= 30 and test["trading"]["ci_lo"] > 0)
     from indicators.ta import compute_all
     p = Predictor(r.path).predict(compute_all(btc15))
     assert p["p_up"] + p["p_down"] + p["p_flat"] == pytest.approx(1) and 0 <= p["uncertainty"] <= 1

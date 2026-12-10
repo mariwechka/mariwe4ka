@@ -15,6 +15,7 @@ class Settings(BaseSettings):
 
     # infrastructure
     database_url: str = "sqlite+aiosqlite:///./trading.db"
+    postgres_password: SecretStr | None = None
     redis_url: str | None = None
     data_dir: str = "./data"
 
@@ -82,11 +83,11 @@ class Settings(BaseSettings):
         vals = []
         for name in ("exchange_api_key", "exchange_api_secret", "exchange_api_password",
                      "testnet_api_key", "testnet_api_secret", "testnet_api_password",
-                     "telegram_bot_token", "jwt_secret"):
+                     "telegram_bot_token", "jwt_secret", "postgres_password"):
             v = getattr(self, name)
             if v is not None and len(v.get_secret_value()) >= 6:
                 vals.append(v.get_secret_value())
-        return vals
+        return vals + ([self.admin_password_hash] if self.admin_password_hash else [])
 
 
 @lru_cache

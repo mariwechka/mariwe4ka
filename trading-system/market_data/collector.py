@@ -11,6 +11,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+from collections.abc import Awaitable, Callable
+from contextlib import aclosing
 
 import pandas as pd
 
@@ -37,6 +39,8 @@ class MarketDataCollector:
         self.errors = 0
         self._tasks: list[asyncio.Task] = []
         self._last_snap_saved: dict[str, float] = {}
+        self.on_quote: Callable[[MarketSnapshot], Awaitable[None]] | None = None
+        self.quote_sources: dict[str, str] = {}
 
     def now(self) -> int:
         return now_ms() + self.offset_ms
@@ -116,32 +120,48 @@ class MarketDataCollector:
 
     # --- order book / quotes --------------------------------------------------------------
     async def _snapshot_loop(self, symbol: str) -> None:
-        try:
-            async for snap in self.adapter.watch_snapshots(symbol):
-                await self._on_snapshot(snap)
-        except NotImplementedError:
-            pass
-        while True:  # REST fallback
+        use_ws = True
+        while True:
+            if use_ws:
+                try:
+                    async with aclosing(self.adapter.watch_snapshots(symbol)) as stream:
+                        while True:
+                            snap = await asyncio.wait_for(anext(stream), timeout=5)
+                            if snap.symbol != symbol or not await self._on_snapshot(snap, "ws"):
+                                break
+                except NotImplementedError:
+                    use_ws = False
+                except (TimeoutError, StopAsyncIteration, ExchangeError, ExchangeUnavailable) as e:
+                    self._fail(f"websocket {symbol}: {e or type(e).__name__}")
             try:
-                await self._on_snapshot(await self.adapter.fetch_snapshot(symbol))
+                snap = await self.adapter.fetch_snapshot(symbol)
+                if snap.symbol == symbol:
+                    await self._on_snapshot(snap, "rest")
             except (ExchangeError, ExchangeUnavailable) as e:
                 self._fail(f"snapshot {symbol}: {e}")
             await asyncio.sleep(2)
 
-    async def _on_snapshot(self, snap: MarketSnapshot) -> None:
+    async def _on_snapshot(self, snap: MarketSnapshot, source: str) -> bool:
+        # Candle traffic and WebSocket reconnects do not refresh a quote.
+        if q.validate_snapshot(snap, self.now(), 5 if source == "ws" else 30):
+            return False
         prev = self.snapshots.get(snap.symbol)
+        if prev and snap.ts < prev.ts:
+            return False
         if prev and (prev.funding_rate is not None) and snap.funding_rate is None:
             snap.funding_rate, snap.open_interest = prev.funding_rate, prev.open_interest
-        if not snap.ts or snap.ts < 1e12:
-            snap.ts = self.now()
         self.snapshots[snap.symbol] = snap
+        self.quote_sources[snap.symbol] = source
         self._ok()
+        if self.on_quote is not None:
+            await self.on_quote(snap)
         if self.db and time.time() - self._last_snap_saved.get(snap.symbol, 0) >= 60:
             self._last_snap_saved[snap.symbol] = time.time()
             async with self.db.session() as s, s.begin():
                 s.add(SnapshotRow(symbol=snap.symbol, ts=snap.ts, bid=snap.bid, ask=snap.ask, spread_bps=snap.spread_bps,
                                   imbalance=snap.imbalance, bid_depth=snap.bid_depth, ask_depth=snap.ask_depth,
                                   funding_rate=snap.funding_rate, open_interest=snap.open_interest))
+        return True
 
     # --- health ---------------------------------------------------------------------------
     def _ok(self) -> None:

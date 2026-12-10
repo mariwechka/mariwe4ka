@@ -233,6 +233,8 @@ class Experiment:
                "costs": {"per_side": self.costs.per_side(), "funding_8h": self.costs.funding_8h},
                "n_trials": len(trials), "params": best, "trials": trials,
                "dev": clean(dev), "validation": clean(val), "holdout": None, "checks": {}, "reasons": []}
+        if self.components:
+            out["components"] = self.components
         reasons = out["reasons"]
         if dev["trades"] < MIN_DEV_TRADES:
             reasons.append(f"too few trades on development data ({dev['trades']} < {MIN_DEV_TRADES})")

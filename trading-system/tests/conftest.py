@@ -18,7 +18,7 @@ from exchange_adapters.base import ExchangeAdapter, ExchangeError, ExchangeUnava
 
 def load_csv(tf: str) -> pd.DataFrame:
     """Real OKX BTC/USDT candles saved from the public API (see docs/WORKLOG.md)."""
-    df = pd.read_csv(ROOT / "tests" / "data" / f"okx_btcusdt_{tf}.csv")
+    df = pd.read_csv(ROOT / "tests" / "fixtures" / f"okx_btcusdt_{tf}.csv.gz")
     df.index = pd.to_datetime(df["ts"], unit="ms", utc=True)
     return df
 

@@ -15,7 +15,7 @@ from sqlalchemy import select
 
 from core.config import Settings
 from core.events import EventBus
-from core.types import TF_SECONDS, Action, Decision, Direction, Mode, now_ms
+from core.types import TF_SECONDS, Action, Decision, Direction, MarketSnapshot, Mode, Position, now_ms
 from database.models import DecisionRow, EquityRow, ModelRow
 from database.session import Database
 from decision_engine.engine import DataQuality, DecisionEngine
@@ -25,6 +25,7 @@ from execution_engine.engine import ExecutionEngine
 from indicators import patterns, ta
 from machine_learning.model import Predictor
 from market_data.collector import MarketDataCollector
+from market_data.quality import validate_snapshot
 from monitoring.health import resources
 from paper_trading.simulator import PaperExchange
 from risk_management.engine import RiskEngine, RiskState
@@ -55,14 +56,24 @@ class TradingService:
         self._breaker_notified = False
         self._config_version = 0
         self._last_equity_save = 0.0
+        self._paper_close_attempts: dict[str, int] = {}
 
     # --- lifecycle ---------------------------------------------------------------------
     async def start(self) -> None:
         await self.db.create_all()
         ctl = await st.get_control(self.db)
         self._config_version = ctl.get("config_version", 0)
-        self.mode = await self._resolve_mode(Mode(ctl.get("desired_mode", "paper")))
+        desired = Mode(ctl.get("desired_mode", "paper"))
+        if desired == Mode.LIVE:
+            permission = await self.db.kv_get(st.LIVE_PERMISSION, {})
+            await self.db.kv_set(st.LIVE_PERMISSION, {**permission, "revoked": True, "revoked_reason": "worker restart"})
+            await st.update_control(self.db, desired_mode="paper", paused=True)
+            await self.db.audit("system", "system", "live_permission_revoked_on_start", {})
+            ctl["paused"] = True
+            desired = Mode.PAPER
+        self.mode = await self._resolve_mode(desired)
         await self._build()
+        self.risk.state.paused = bool(ctl.get("paused"))
         notes = await self.execution.recover()
         for n in notes:
             log.info("recovery: %s", n)
@@ -71,6 +82,7 @@ class TradingService:
             await self.execution.reconcile(self.cfg["symbols"])
         except (ExchangeError, ExchangeUnavailable) as e:
             self.risk.record_error(f"reconcile: {e}")
+        self._enable_paper_protection()
         log.info("worker started: mode=%s symbols=%s", self.mode, self.cfg["symbols"])
         await self.bus.publish("system_started", {"mode": str(self.mode), "recovery": notes, "symbols": self.cfg["symbols"]})
         await self.db.audit("system", "system", "worker_started", {"mode": str(self.mode), "recovery": notes})
@@ -118,6 +130,38 @@ class TradingService:
         self.strategies = build_strategies(await self.db.kv_get(st.STRATEGIES, {}))
         self.decider = DecisionEngine(await st.get_decision_cfg(self.db))
         self._live_ok = True
+
+    def _enable_paper_protection(self) -> None:
+        if isinstance(self.adapter, PaperExchange):
+            self._paper_close_attempts.clear()
+            self.collector.on_quote = self._protect_paper_quote
+
+    async def _protect_paper_quote(self, snap: MarketSnapshot) -> None:
+        limit = self.risk.limits.max_data_age_s
+        if validate_snapshot(snap, self.collector.now(), limit):
+            return
+        try:
+            for p in await self.execution.open_positions(snap.symbol):
+                if validate_snapshot(snap, self.collector.now(), limit):
+                    return
+                px = snap.bid if p.direction == Direction.LONG else snap.ask
+                hit = await self._update_virtual_stop(p, px)
+                if hit and not validate_snapshot(snap, self.collector.now(), limit):
+                    second = now_ms() // 1000
+                    if self._paper_close_attempts.get(snap.symbol) == second:
+                        return
+                    self._paper_close_attempts[snap.symbol] = second
+                    await self.execution.close_position(p.id, f"{hit[0]} at {hit[1]:.6g}")
+        except Exception:
+            log.exception("paper protection failed for %s", snap.symbol)
+            self.risk.record_error(f"paper protection: {snap.symbol}")
+
+    async def _update_virtual_stop(self, p: Position, px: float) -> tuple[str, float] | None:
+        new_stop = self.risk.update_trailing(p, px)
+        if new_stop != p.stop_loss:
+            await self.execution.update_stop(p.id, new_stop)
+            p.stop_loss = new_stop
+        return self.risk.exit_reason(p, px, px)
 
     def _permitted(self) -> tuple[bool, str]:
         if self.mode == Mode.LIVE and not (self.s.live_trading_allowed and self._live_ok):
@@ -199,6 +243,7 @@ class TradingService:
             await self.adapter.close()
             await self._build()
             await self.collector.start()
+            self._enable_paper_protection()
             self.last_bar.clear()
         await self.bus.publish("config_reloaded", {"version": version})
 
@@ -225,6 +270,7 @@ class TradingService:
         await self._build()
         await self.execution.recover()
         await self.collector.start()
+        self._enable_paper_protection()
         await self.db.audit("system", "system", "mode_switched", {"mode": str(new)})
         await self.bus.publish("mode_switched", {"mode": str(new)}, "warning")
 
@@ -275,18 +321,15 @@ class TradingService:
         # exchange-side protection: book exchange-closed positions, restore missing stops
         await self.execution.sync_protection()
         # protective exits on every cycle (not only on bar close)
-        for p in await self.execution.open_positions():
-            snap = self.collector.snapshots.get(p.symbol)
-            if not snap or snap.age_s(self.collector.now()) > r.limits.max_data_age_s:
-                continue
-            px = snap.bid if p.direction == Direction.LONG else snap.ask
-            new_stop = r.update_trailing(p, px)
-            if new_stop != p.stop_loss:
-                await self.execution.update_stop(p.id, new_stop)
-                p.stop_loss = new_stop
-            hit = r.exit_reason(p, px, px)
-            if hit:
-                await self.execution.close_position(p.id, f"{hit[0]} at {hit[1]:.6g}")
+        if not isinstance(self.adapter, PaperExchange):
+            for p in await self.execution.open_positions():
+                snap = self.collector.snapshots.get(p.symbol)
+                if validate_snapshot(snap, self.collector.now(), r.limits.max_data_age_s):
+                    continue
+                px = snap.bid if p.direction == Direction.LONG else snap.ask
+                hit = await self._update_virtual_stop(p, px)
+                if hit:
+                    await self.execution.close_position(p.id, f"{hit[0]} at {hit[1]:.6g}")
 
         tf = self.cfg["decision_timeframe"]
         for sym in self.cfg["symbols"]:
@@ -385,9 +428,20 @@ class TradingService:
         if isinstance(self.adapter, PaperExchange):
             await self.db.kv_set(st.PAPER_ACCOUNT, self.adapter.state_dict())
         md_age = time.time() - self.collector.last_ok if self.collector else None
+        quotes = {}
+        if self.collector:
+            now = self.collector.now()
+            for sym in self.cfg["symbols"]:
+                snap = self.collector.snapshots.get(sym)
+                quotes[sym] = {
+                    "source": self.collector.quote_sources.get(sym),
+                    "age_s": snap.age_s(now) if snap else None,
+                    "issues": validate_snapshot(snap, now, self.risk.limits.max_data_age_s),
+                }
         await self.db.kv_set(st.WORKER_STATUS, {
             **self.status, "mode": str(self.mode), "heartbeat": datetime.now(timezone.utc).isoformat(),
             "heartbeat_ms": now_ms(), "market_data_age_s": md_age, "clock_offset_ms": self.collector.offset_ms if self.collector else None,
+            "protective_quotes": quotes,
             "exchange": self.cfg.get("exchange_id"), "market_type": self.cfg.get("market_type"),
             "risk_limits": self.risk.limits.model_dump(), "resources": resources(),
             "paper": isinstance(self.adapter, PaperExchange),

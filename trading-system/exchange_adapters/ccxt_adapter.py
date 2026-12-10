@@ -98,12 +98,13 @@ class CCXTAdapter(ExchangeAdapter):
         mid = (bid + ask) / 2
         bd = sum(p * q for p, q, *_ in ob["bids"] if p >= mid * (1 - window))
         ad = sum(p * q for p, q, *_ in ob["asks"] if p <= mid * (1 + window))
-        return MarketSnapshot(symbol, int(ob.get("timestamp") or now_ms()), bid, ask, last or mid, bd, ad)
+        return MarketSnapshot(symbol, int(ob.get("timestamp") or 0), bid, ask, last or mid, bd, ad)
 
     async def fetch_snapshot(self, symbol) -> MarketSnapshot:
         ob, t = await asyncio.gather(self.fetch_order_book(symbol, 50), self._call(self.ex.fetch_ticker, symbol))
         snap = self._snapshot_from_book(symbol, ob, t.get("last"))
-        snap.ts = int(ob.get("timestamp") or t.get("timestamp") or now_ms())
+        if not snap.ts and self.name != "okx":
+            snap.ts = int(t.get("timestamp") or now_ms())
         if self.market_type == "swap":
             try:
                 snap.funding_rate = (await self._call(self.ex.fetch_funding_rate, symbol)).get("fundingRate")

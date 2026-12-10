@@ -64,8 +64,10 @@ def validate_snapshot(s: MarketSnapshot | None, now_ms: int, max_age_s: float) -
     if s is None:
         return ["no live quote"]
     issues = []
-    if s.age_s(now_ms) > max_age_s:
+    if s.ts < 1e12 or s.age_s(now_ms) < -2:
+        issues.append("missing or future quote timestamp")
+    elif s.age_s(now_ms) > max_age_s:
         issues.append(f"quote stale ({s.age_s(now_ms):.0f}s > {max_age_s}s)")
-    if not (s.bid > 0 and s.ask > 0) or s.ask < s.bid:
+    if not (np.isfinite(s.bid) and np.isfinite(s.ask) and 0 < s.bid <= s.ask):
         issues.append("crossed or invalid quote")
     return issues

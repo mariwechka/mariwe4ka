@@ -232,6 +232,12 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
         age = (time.time() * 1000 - ws.get("heartbeat_ms", 0)) / 1000 if ws else None
         out["worker"] = "ok" if age is not None and age < 30 else "stale"
         out["worker_heartbeat_age_s"] = age
+        quotes = ws.get("protective_quotes") or {}
+        out["paper_protection"] = (
+            "unknown" if out["worker"] != "ok" or ws.get("mode") != "paper" or not quotes
+            else "degraded" if any(q["issues"] for q in quotes.values())
+            else "ok"
+        )
         ok = out["database"] == "ok" and out.get("redis", "ok") == "ok"
         return JSONResponse(out, status_code=200 if ok else 503)
 
@@ -262,6 +268,7 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
         return {"bot_state": bot, "mode": ws.get("mode", "paper"), "desired_mode": ctl.get("desired_mode"), "paper": ws.get("paper", True),
                 "heartbeat_age_s": age, "market_data_age_s": ws.get("market_data_age_s"), "exchange": ws.get("exchange"),
                 "market_type": ws.get("market_type"), "clock_offset_ms": ws.get("clock_offset_ms"), "resources": ws.get("resources"),
+                "protective_quotes": ws.get("protective_quotes", {}),
                 "risk_state": rs, "live_permission": await db.kv_get(st.LIVE_PERMISSION, {})}
 
     @app.get("/api/status")
