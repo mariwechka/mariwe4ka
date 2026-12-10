@@ -12,6 +12,7 @@ import pandas as pd
 
 from research.data import load
 from research.direction10m import Rules, prepare, print_json
+from research.direction10m_calibration import calibration_study
 from research.direction10m_model import DURATION, MINUTE, fit_models, probabilities
 from research.stats import bootstrap_mean
 
@@ -102,6 +103,7 @@ def main() -> None:
     parser.add_argument("--payout", type=float, default=0.80)
     parser.add_argument("--from-day", type=date.fromisoformat, required=True)
     parser.add_argument("--through-day", type=date.fromisoformat, required=True)
+    parser.add_argument("--calibrate", action="store_true", help="compare claimed probabilities before and after calibration")
     args = parser.parse_args()
     rules = Rules(args.symbol, args.payout)
     if args.through_day < args.from_day:
@@ -116,7 +118,12 @@ def main() -> None:
     if candles.empty:
         parser.error("minute candle cache is empty")
     volumes = pd.concat(minute_volumes(path, instrument) for path in paths)
-    result = compare(candles, volumes, rules, time.time_ns() // 1_000_000)
+    now_ms = time.time_ns() // 1_000_000
+    if args.calibrate:
+        _, features, quality = matched_features(candles, volumes, now_ms)
+        result = {"data_quality": quality, "calibration_study": calibration_study(features, rules)}
+    else:
+        result = compare(candles, volumes, rules, now_ms)
     print_json({"from_day": str(args.from_day), "through_day": str(args.through_day), **result})
 
 

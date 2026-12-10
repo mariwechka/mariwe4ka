@@ -69,9 +69,13 @@ def pick(row: np.ndarray, rules: Rules) -> tuple[int, float]:
 
 
 def _signals(frame: pd.DataFrame, model: dict, rules: Rules) -> list[tuple[int, int]]:
+    return _signals_from_probabilities(frame, probabilities(model, frame), rules)
+
+
+def _signals_from_probabilities(frame: pd.DataFrame, forecasts: np.ndarray, rules: Rules) -> list[tuple[int, int]]:
     signals = []
     next_open = 0
-    for ts, label, row in zip(frame.index, frame["label"], probabilities(model, frame)):
+    for ts, label, row in zip(frame.index, frame["label"], forecasts, strict=True):
         direction, _ = pick(row, rules)
         if ts >= next_open and direction:
             next_open = ts + DURATION
