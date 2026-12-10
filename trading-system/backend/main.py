@@ -1,4 +1,4 @@
-"""Entry point: python -m backend.main {worker|api|telegram|all}"""
+"""Entry point: python -m backend.main {worker|api|telegram|research|all}"""
 from __future__ import annotations
 
 import asyncio
@@ -34,6 +34,15 @@ async def run_telegram() -> None:
     await TelegramBot(s, db, bus).run()
 
 
+async def run_research() -> None:
+    """24/7 strategy research. Separate process: it never touches trading state."""
+    from research.runner import run_forever
+    s = get_settings()
+    db = Database(s.database_url)
+    await db.create_all()
+    await run_forever(s, db)
+
+
 def run_api() -> None:
     import uvicorn
     uvicorn.run("backend.app:create_app", factory=True, host="0.0.0.0", port=8000, proxy_headers=True,
@@ -67,7 +76,7 @@ def main() -> None:
     if cmd == "api":
         run_api()
     else:
-        asyncio.run({"worker": run_worker, "telegram": run_telegram, "all": run_all}[cmd]())
+        asyncio.run({"worker": run_worker, "telegram": run_telegram, "research": run_research, "all": run_all}[cmd]())
 
 
 if __name__ == "__main__":

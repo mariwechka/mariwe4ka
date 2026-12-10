@@ -125,3 +125,20 @@ def test_kill_switch_blocks_but_close_allowed():
 
 def test_round_step():
     assert round_step(1.23456, 0.001) == pytest.approx(1.234)
+
+
+def test_ten_dollar_account_sizing_respects_exchange_minimums():
+    """Small Capital Challenge: $10 equity, OKX BTC-USDT spot limits (min 0.00001 BTC, step 1e-8)."""
+    from core.types import Action, Decision, MarketInfo, MarketSnapshot, now_ms
+    from risk_management.engine import RiskEngine
+    info = MarketInfo("BTC/USDT", 0.00001, 0.00000001, 0.0, 0.1, False, 0.001, 0.0008)
+    snap = MarketSnapshot("BTC/USDT", now_ms(), 47_000.0, 47_000.5, 47_000.2, 1e6, 1e6)
+    r = RiskEngine()
+    d = Decision(Action.LONG, "BTC/USDT", 0.9, ["t"], 47_000.5, 46_060.0, 49_000.0, ts=1)   # 2 % stop
+    v = r.evaluate(d, 10.0, 10.0, [], snap, info)
+    assert v.approved and v.qty * 47_000.5 <= 10.0
+    assert v.qty * (47_000.5 - 46_060.0) <= 10.0 * r.limits.max_risk_per_trade * 1.0001       # never more than the risk budget
+    tight = MarketInfo("NEAR/USDT", 1.0, 0.0001, 0.0, 0.001, False, 0.001, 0.0008)         # min 1 NEAR ~ $2.7
+    d2 = Decision(Action.LONG, "NEAR/USDT", 0.9, ["t"], 2.7, 2.69, 2.75, ts=2)              # 0.4 % stop -> large size wanted
+    v2 = r.evaluate(d2, 10.0, 10.0, [], MarketSnapshot("NEAR/USDT", now_ms(), 2.699, 2.7, 2.6995, 1e6, 1e6), tight)
+    assert not v2.approved or v2.qty * 2.7 <= 10.0

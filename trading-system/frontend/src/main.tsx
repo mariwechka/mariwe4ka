@@ -6,6 +6,7 @@ import { useEvents } from "./hooks";
 import { Dashboard } from "./pages/Dashboard";
 import { History } from "./pages/History";
 import { Market } from "./pages/Market";
+import { Research } from "./pages/Research";
 import { Risk } from "./pages/Risk";
 import { Settings } from "./pages/Settings";
 import { Strategies } from "./pages/Strategies";
@@ -40,7 +41,7 @@ const Login = ({ onLogin }: { onLogin: () => void }) => {
   );
 };
 
-const NAV = [["/", "Dashboard"], ["/market", "Market"], ["/history", "History"], ["/strategies", "Strategies"], ["/risk", "Risk"], ["/settings", "Settings"]] as const;
+const NAV = [["/", "Dashboard"], ["/market", "Market"], ["/history", "History"], ["/strategies", "Strategies"], ["/research", "Research Lab"], ["/risk", "Risk"], ["/settings", "Settings"]] as const;
 
 const Shell = () => {
   const events = useEvents();
@@ -57,6 +58,7 @@ const Shell = () => {
           <Route path="/market" element={<Market />} />
           <Route path="/history" element={<History />} />
           <Route path="/strategies" element={<Strategies />} />
+          <Route path="/research" element={<Research />} />
           <Route path="/risk" element={<Risk />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" />} />

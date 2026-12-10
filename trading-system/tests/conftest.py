@@ -115,3 +115,8 @@ def pytest_collection_modifyitems(config, items):
         for it in items:
             if "network" in it.keywords:
                 it.add_marker(skip)
+    if os.environ.get("RUN_DEMO_TESTS") != "1":
+        skip = pytest.mark.skip(reason="OKX demo-trading test: set RUN_DEMO_TESTS=1 and TESTNET_* keys")
+        for it in items:
+            if "demo" in it.keywords:
+                it.add_marker(skip)

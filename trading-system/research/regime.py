@@ -48,3 +48,17 @@ def classify(df: pd.DataFrame, adx_trend: float = 22.0, vol_hi: float = 0.9, vol
 
 def current(df: pd.DataFrame, **kw) -> str:
     return str(classify(df.tail(800).reset_index(drop=True), **kw).iat[-1]) if len(df) else "unknown"
+
+
+def study(df: pd.DataFrame, tf_seconds: int) -> dict:
+    """Share of time, forward return and volatility per market state (do the states carry information?)."""
+    r = classify(df)
+    fwd = df["close"].shift(-1) / df["close"] - 1
+    per_year = 365 * 86400 / tf_seconds
+    out = {}
+    for s, g in fwd.groupby(r):
+        g = g.dropna()
+        out[s] = {"share": float(len(g) / len(r)), "fwd_mean_bps": float(g.mean() * 1e4),
+                  "fwd_t": float(g.mean() / (g.std() / np.sqrt(len(g)))) if len(g) > 2 and g.std() > 0 else 0.0,
+                  "ann_vol": float(g.std() * np.sqrt(per_year))}
+    return out

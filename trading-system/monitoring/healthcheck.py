@@ -1,4 +1,4 @@
-"""Container health checks: python -m monitoring.healthcheck {api|worker}
+"""Container health checks: python -m monitoring.healthcheck {api|worker|research}
 Exit 0 = healthy. The worker is healthy only if its heartbeat in the DB is fresh."""
 from __future__ import annotations
 
@@ -24,9 +24,22 @@ async def worker(max_age_s: float = 90) -> bool:
     return bool(ws) and (time.time() * 1000 - ws.get("heartbeat_ms", 0)) / 1000 < max_age_s
 
 
+async def research(max_age_s: float = 3 * 3600) -> bool:
+    from datetime import datetime
+    from core.config import get_settings
+    from database.session import Database
+    db = Database(get_settings().database_url)
+    try:
+        st = await db.kv_get("research_status", {}) or {}
+    finally:
+        await db.close()
+    hb = st.get("heartbeat")
+    return bool(hb) and (time.time() - datetime.fromisoformat(hb).timestamp()) < max_age_s
+
+
 if __name__ == "__main__":
     try:
-        ok = api() if sys.argv[1] == "api" else asyncio.run(worker())
+        ok = api() if sys.argv[1] == "api" else asyncio.run(research() if sys.argv[1] == "research" else worker())
     except Exception as e:
         print(e)
         ok = False

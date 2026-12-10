@@ -10,5 +10,6 @@ testpaths = ["tests"]
 markers = [
     "network: talks to real exchange public APIs (RUN_NETWORK_TESTS=1)",
     "postgres: needs TEST_POSTGRES_URL and TEST_REDIS_URL",
+    "demo: OKX Demo Trading with demo API keys (RUN_DEMO_TESTS=1)",
 ]
 filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning"]

@@ -217,8 +217,11 @@ class CCXTAdapter(ExchangeAdapter):
         return self.name == "okx" and self.mode in ("testnet", "live")
 
     async def place_protective(self, symbol, side, qty, stop, take_profit, client_id) -> OrderResult:
-        params: dict = {"stopLossPrice": stop, "takeProfitPrice": take_profit, "clientOrderId": client_id}
-        if self.market_type != "spot":
+        # OKX: algo orders carry algoClOrdId; a non-margin spot account trades with tdMode=cash
+        params: dict = {"stopLossPrice": stop, "takeProfitPrice": take_profit, "algoClOrdId": client_id}
+        if self.market_type == "spot":
+            params["tdMode"] = "cash"
+        else:
             params["reduceOnly"] = True
         try:
             o = await self._call(self.ex.create_order, symbol, "market", side, qty, None, params, retry=False)

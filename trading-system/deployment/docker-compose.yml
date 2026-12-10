@@ -52,6 +52,20 @@ services:
     stop_grace_period: 30s
     healthcheck: { test: ["CMD", "python", "-m", "monitoring.healthcheck", "worker"], interval: 30s, timeout: 10s, retries: 4, start_period: 90s }
 
+  research:
+    <<: *backend
+    command: ["python", "-m", "backend.main", "research"]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://ats:${POSTGRES_PASSWORD}@postgres:5432/ats
+      REDIS_URL: redis://redis:6379/0
+      DATA_DIR: /app/data
+      USE_ENV_PROXY: "false"
+      RESEARCH_WORKERS: ${RESEARCH_WORKERS:-1}
+    # CPU-heavy and never on the trading path: capped so it cannot starve the worker
+    cpus: ${RESEARCH_CPUS:-1.0}
+    mem_limit: 3g
+    healthcheck: { test: ["CMD", "python", "-m", "monitoring.healthcheck", "research"], interval: 5m, timeout: 20s, retries: 3, start_period: 10m }
+
   telegram:
     <<: *backend
     command: ["python", "-m", "backend.main", "telegram"]

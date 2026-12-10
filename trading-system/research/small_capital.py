@@ -109,3 +109,12 @@ if __name__ == "__main__":
     c = asyncio.run(constraints(syms))
     print(json.dumps(c, indent=1))
     print(json.dumps({"streak_2pct": required_streak(0.02), "streak_1pct": required_streak(0.01)}))
+
+
+async def study(symbols: list[str]) -> dict:
+    c = await constraints(symbols)
+    tradable = [x for x in c if x["tradable_with_balance"]]
+    worst_min = max((x["min_notional_usd"] for x in tradable), default=10.0)
+    return {"constraints": c, "fees": FEES, "required_win_streak": {"risk_1pct": required_streak(0.01), "risk_2pct": required_streak(0.02)},
+            "allowed_risk_table": challenge_table(min(1.0, worst_min), FEES["SWAP"]["taker"]),
+            "forbidden_leverage_illustration": forbidden_illustration(min(1.0, worst_min), FEES["SWAP"]["taker"])}

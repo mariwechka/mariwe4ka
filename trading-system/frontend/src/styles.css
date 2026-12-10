@@ -72,3 +72,11 @@ label.param { display: inline-flex; margin: 0 8px 4px 0; } label.param input { w
   .content { padding: 12px; }
 }
 @media (max-width: 900px) { .side a.active { box-shadow: inset 0 -2px 0 var(--info); } }
+
+/* research lab */
+.clickable { cursor: pointer; }
+.clickable:hover td { background: rgba(255, 255, 255, 0.03); }
+.trials { width: 100%; height: 140px; background: var(--panel-2, #11161d); border-radius: 6px; }
+.trials circle { fill: #5b8def; opacity: 0.6; }
+.trials path { fill: none; stroke: #3fb68b; stroke-width: 2; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; }

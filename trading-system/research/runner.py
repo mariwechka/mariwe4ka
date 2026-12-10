@@ -159,7 +159,7 @@ async def due_jobs(db: Database, jobs: list[tuple[str, str, str]], refresh_days:
 
 async def run_forever(settings, db: Database) -> None:
     """24/7 loop: refresh data -> run due experiments -> studies -> report -> sleep."""
-    from research import ml_study, orderbook, report
+    from research import ml_study, orderbook, report, small_capital
     root = settings.data_dir
     symbols = [x.strip() for x in settings.research_symbols.split(",") if x.strip()]
     tfs = [x.strip() for x in settings.research_timeframes.split(",") if x.strip()]
@@ -185,6 +185,7 @@ async def run_forever(settings, db: Database) -> None:
                 await db.kv_set("research_ml_study", res)
                 await set_status(db, last_ml_study=datetime.now(timezone.utc).isoformat())
             await db.kv_set("research_orderbook_study", await orderbook.study(db))
+            await db.kv_set("research_small_capital", await small_capital.study(symbols))
             path = await report.write(db, root)
             await set_status(db, state="sleeping", last_report=str(path))
         except Exception as e:

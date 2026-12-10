@@ -177,3 +177,26 @@ async def test_bot_commands_answer_without_secrets(bot):
     blob = json.dumps(sent)
     for secret in settings().secret_values():
         assert secret not in blob
+
+
+async def test_research_lab_endpoints_and_approval_gate(api):
+    api, db, _ = api
+    from database.models import ResearchExperiment
+    async with db.session() as s, s.begin():
+        s.add(ResearchExperiment(strategy="breakout", symbol="BTC/USDT", timeframe="1h", market="swap", status="rejected",
+                                 stage="validation", n_trials=10, params={"n": 20}, reasons=["validation return after costs -3%"],
+                                 result={"dev": {"total_return": 0.1}, "validation": {"total_return": -0.03}}))
+        s.add(ResearchExperiment(strategy="momentum", symbol="BTC/USDT", timeframe="1h", market="swap", status="passed",
+                                 stage="independent", n_trials=10, params={"n": 20}, reasons=[],
+                                 result={"checks": {"regimes": {"allowed": ["trend_up"]}}}))
+    summ = (await api.get("/api/research/summary")).json()
+    assert summ["summary"]["experiments"] == 2 and summ["criteria"]["MIN_OOS_TRADES"] == 100
+    rows = (await api.get("/api/research/experiments")).json()
+    assert {r["status"] for r in rows} == {"passed", "rejected"}
+    assert (await api.post("/api/research/experiments/1/approve", json={"password": PW}, headers=idem())).status_code == 409
+    assert (await api.post("/api/research/experiments/2/approve", json={"password": "wrong"}, headers=idem())).status_code == 403
+    assert (await api.post("/api/research/experiments/2/approve", json={"password": PW}, headers=idem())).status_code == 200
+    async with db.session() as s:
+        r = await s.get(ResearchExperiment, 2)
+    assert r.approval == "approved" and r.approved_regimes == ["trend_up"]
+    assert (await api.get("/api/research/experiments/2")).json()["trials"] == []

@@ -25,7 +25,8 @@ from sqlalchemy import desc, func, select
 from core.config import Settings, get_settings
 from core.events import EventBus
 from core.types import TF_SECONDS, TIMEFRAMES, Mode
-from database.models import AuditRow, BacktestRow, DecisionRow, EquityRow, IdempotencyRow, ModelRow, OrderRow, PositionRow
+from database.models import (AuditRow, BacktestRow, DecisionRow, EquityRow, IdempotencyRow, ModelRow, OrderRow, PositionRow,
+                             ResearchExperiment, ResearchTrial)
 from database.session import Database
 from decision_engine.engine import DecisionConfig
 from exchange_adapters.base import ExchangeError, ExchangeUnavailable
@@ -663,6 +664,69 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
             else:
                 m.status = "rejected" if action == "reject" else "retired"
         await db.audit(u, "web", f"model_{action}", {"model": mid}, _ip(request))
+        return {"ok": True}
+
+    # --- strategy research lab -------------------------------------------------------------------
+    def _exp_brief(r: ResearchExperiment) -> dict:
+        res = r.result or {}
+        pick = lambda m: {k: (m or {}).get(k) for k in ("total_return", "profit_factor", "sharpe", "max_drawdown", "trades", "win_rate")} if m else None
+        return {"id": r.id, "created_at": r.created_at.isoformat(), "strategy": r.strategy, "symbol": r.symbol, "timeframe": r.timeframe,
+                "market": r.market, "status": r.status, "stage": r.stage, "n_trials": r.n_trials, "params": r.params,
+                "dev": pick(res.get("dev")), "validation": pick(res.get("validation")), "holdout": pick(res.get("holdout")),
+                "oos": pick(res.get("oos")), "reasons": r.reasons, "approval": r.approval,
+                "regimes": ((res.get("checks") or {}).get("regimes") or {}).get("allowed", []), "duration_s": r.duration_s}
+
+    @app.get("/api/research/summary")
+    async def research_summary(u: str = Depends(user)):
+        from research import engine as E
+        from research.runner import STATUS_KEY, summary
+        return {"summary": await summary(db), "status": await db.kv_get(STATUS_KEY, {}),
+                "ml_study": await db.kv_get("research_ml_study"), "orderbook_study": await db.kv_get("research_orderbook_study"),
+                "small_capital": await db.kv_get("research_small_capital"),
+                "criteria": {k: getattr(E, k) for k in dir(E) if k.isupper() and isinstance(getattr(E, k), (int, float))}}
+
+    @app.get("/api/research/experiments")
+    async def research_experiments(u: str = Depends(user), status: str | None = None, strategy: str | None = None,
+                                   stage: str | None = None, limit: int = Query(200, le=2000), offset: int = 0):
+        q = select(ResearchExperiment).order_by(desc(ResearchExperiment.id))
+        if status:
+            q = q.where(ResearchExperiment.status == status)
+        if strategy:
+            q = q.where(ResearchExperiment.strategy == strategy)
+        if stage:
+            q = q.where(ResearchExperiment.stage == stage)
+        async with db.session() as ses:
+            return [_exp_brief(r) for r in (await ses.execute(q.limit(limit).offset(offset))).scalars()]
+
+    @app.get("/api/research/experiments/{eid}")
+    async def research_experiment(eid: int, u: str = Depends(user)):
+        async with db.session() as ses:
+            r = await ses.get(ResearchExperiment, eid)
+            if not r:
+                raise HTTPException(404, "not found")
+            trials = (await ses.execute(select(ResearchTrial).where(ResearchTrial.experiment_id == eid)
+                                        .order_by(ResearchTrial.number))).scalars().all()
+        return {**_exp_brief(r), "result": r.result,
+                "trials": [{"number": t.number, "score": t.score, "params": t.params,
+                            "dev_return": (t.dev or {}).get("total_return"), "dev_trades": (t.dev or {}).get("trades")} for t in trials]}
+
+    @app.post("/api/research/experiments/{eid}/{action}")
+    async def research_action(eid: int, action: str, request: Request, body: PasswordIn | None = None, u: str = Depends(user)):
+        if action not in ("approve", "retire"):
+            raise HTTPException(404, "unknown action")
+        async with db.session() as ses, ses.begin():
+            r = await ses.get(ResearchExperiment, eid)
+            if not r:
+                raise HTTPException(404, "not found")
+            if action == "approve":
+                if r.status != "passed":
+                    raise HTTPException(409, "experiment did not pass independent validation; approval refused")
+                await recheck(u, body.password if body else "", request)
+                r.approval = "approved"
+                r.approved_regimes = r.result["checks"]["regimes"]["allowed"]
+            else:
+                r.approval = "retired"
+        await db.audit(u, "web", f"research_{action}", {"experiment": eid}, _ip(request))
         return {"ok": True}
 
     # --- websocket events --------------------------------------------------------------------------

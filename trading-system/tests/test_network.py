@@ -61,3 +61,29 @@ async def test_collector_and_paper_order_on_real_book(db):
     finally:
         await col.stop()
         await px.close()
+
+
+async def test_okx_oco_request_shape_without_sending():
+    """Real OKX market metadata; the signed request is captured instead of sent (no keys, no orders)."""
+    sent = []
+
+    async def capture(url, method="GET", headers=None, body=None):
+        sent.append((method, url, body))
+        return {"code": "0", "data": [{"algoId": "1", "sCode": "0", "sMsg": ""}], "msg": ""}
+
+    for market, sym in (("spot", "BTC/USDT"), ("swap", "BTC/USDT:USDT")):
+        a = CCXTAdapter("okx", mode="testnet", market_type=market, api_key="k", secret="s", password="p")
+        try:
+            await a._markets()
+            assert a.ex.headers.get("x-simulated-trading") == "1"      # demo trading, never the live venue
+            a.ex.fetch = capture
+            r = await a.place_protective(sym, "sell", 1 if market == "swap" else 0.0001, 40000, 60000, "atsoco1")
+            assert r.exchange_id == "1"
+        finally:
+            await a.close()
+    import json
+    spot, swap = json.loads(sent[0][2]), json.loads(sent[1][2])
+    assert sent[0][1].endswith("/api/v5/trade/order-algo")
+    assert spot["ordType"] == "oco" and spot["tdMode"] == "cash" and spot["slTriggerPx"] == "40000" and spot["tpTriggerPx"] == "60000"
+    assert spot["slOrdPx"] == "-1" and spot["algoClOrdId"] == "atsoco1"
+    assert swap["reduceOnly"] is True and swap["instId"] == "BTC-USDT-SWAP"
