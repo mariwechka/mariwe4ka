@@ -53,6 +53,7 @@ def test_reentry_after_stop_needs_fresh_signal():
 def test_strategies_are_causal(name):
     df = load_csv("15m").reset_index(drop=True).head(1500)
     df["quote_volume"] = df["volume"] * df["close"]
+    df["ref_close"] = df["close"].rolling(7, min_periods=1).mean() * 1.3   # a reference series for cross-market specs
     spec = SPECS[name]
     p = {k: (v[1] if v[0] != "cat" else v[1][0]) for k, v in spec.space.items()}
     p.update(stop_atr=2.0, tp_atr=0.0, side="both")

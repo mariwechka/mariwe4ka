@@ -31,10 +31,12 @@ async def research(max_age_s: float = 3 * 3600) -> bool:
     db = Database(get_settings().database_url)
     try:
         st = await db.kv_get("research_status", {}) or {}
+        live = await db.kv_get("research_live_status", {}) or {}
     finally:
         await db.close()
-    hb = st.get("heartbeat")
-    return bool(hb) and (time.time() - datetime.fromisoformat(hb).timestamp()) < max_age_s
+    age = lambda hb: time.time() - datetime.fromisoformat(hb).timestamp() if hb else float("inf")
+    # research loop beats at least hourly; the forward/challenge loop every ~15 s
+    return age(st.get("heartbeat")) < max_age_s and age(live.get("heartbeat")) < 300
 
 
 if __name__ == "__main__":

@@ -67,6 +67,10 @@ class Features:
             return (tp * d["volume"]).rolling(n).sum() / d["volume"].rolling(n).sum()
         return self.get(("rvwap", n), f)
 
+    def ref_close(self) -> pd.Series:
+        """Close of the reference market (BTC) on the same bar grid; present only for cross-market hypotheses."""
+        return self.df["ref_close"]
+
     def htf_trend(self, mult, n):
         """Sign of the EMA(n) slope on a timeframe `mult` times larger, using COMPLETED higher bars only."""
         def f():
@@ -227,6 +231,60 @@ def regime_switch(F, p):
     return out  # flat in high volatility, illiquid, anomaly, unknown
 
 
+# --- stage 19 hypotheses: cross-market, volatility regime change, time-of-day ---------------------------
+
+def lead_lag(F, p):
+    """BTC moves first, the alt has not followed yet: trade the alt in BTC's direction for `hold` bars."""
+    n = p["n"]
+    btc = F.get(("ref_roc", n), lambda: F.ref_close().pct_change(n))
+    bvol = F.get(("ref_vol",), lambda: F.ref_close().pct_change().rolling(100).std())
+    z = btc / (bvol * np.sqrt(n))
+    alt = F.roc(n)
+    up = (z > p["z"]) & (alt < btc * p["lag"])
+    dn = (z < -p["z"]) & (alt > btc * p["lag"])
+    return _hold(_b(up), _b(dn) if p["side"] == "both" else np.zeros(len(z), np.bool_), int(p["hold"]))
+
+
+def residual_reversion(F, p):
+    """Alt's return not explained by BTC (rolling beta, past data only) mean-reverts."""
+    def resid():
+        a = np.log(F.close).diff()
+        b = np.log(F.ref_close()).diff()
+        beta = (a.rolling(200).cov(b) / b.rolling(200).var()).shift(1)
+        return a - beta * b
+    r = F.get(("resid",), resid)
+    n = p["n"]
+    cum = r.rolling(n).sum()
+    z = cum / (r.rolling(200).std().shift(1) * np.sqrt(n))
+    return latch(z < -p["k"], z > p["k"], z >= 0, z <= 0, p["side"])
+
+
+def vol_squeeze(F, p):
+    """Volatility compression (bandwidth in its lowest quantile) followed by a range break."""
+    n = p["n"]
+    bw = F.std(n) / F.sma(n)
+    rank = F.get(("bw_rank", n), lambda: bw.rolling(500, min_periods=200).rank(pct=True).shift(1))
+    squeezed = rank < p["q"]
+    c = F.close
+    up = squeezed & (c > F.hh(n))
+    dn = squeezed & (c < F.ll(n))
+    return _hold(_b(up), _b(dn) if p["side"] == "both" else np.zeros(len(c), np.bool_), int(p["hold"]))
+
+
+def session(F, p):
+    """Time-of-day seasonality: hold `dir` during a UTC window [start, start+length) chosen on development data."""
+    hour = F.get(("hour",), lambda: pd.Series(pd.to_datetime(F.df["ts"] + F.df["ts"].diff().median(), unit="ms", utc=True).dt.hour))
+    inside = ((hour - p["start"]) % 24) < p["length"]
+    d = int(p["dir"])
+    if d < 0 and p["side"] != "both":
+        return np.zeros(len(hour), np.int64)
+    return np.where(inside.to_numpy(), d, 0).astype(np.int64)
+
+
+NEEDS_REF = {"lead_lag", "residual_reversion"}   # need BTC on the same grid; not run on BTC itself
+STAGE19 = {"lead_lag", "residual_reversion", "vol_squeeze", "session"}
+
+
 SPECS: dict[str, Spec] = {s.name: s for s in [
     Spec("trend_following", {"fast": ("int", 5, 60), "slow_mult": ("int", 2, 6), "adx_min": ("float", 0, 35)}, trend),
     Spec("mean_reversion", {"n": ("int", 10, 100), "k": ("float", 1.0, 3.0), "rsi_n": ("int", 2, 21), "rsi_lo": ("float", 10, 40)}, mean_reversion),
@@ -241,7 +299,19 @@ SPECS: dict[str, Spec] = {s.name: s for s in [
     Spec("liquidity_shock", {"vz": ("float", 1.0, 4.0), "clv": ("float", 0.2, 0.9), "hold": ("int", 1, 48)}, liquidity),
     Spec("multi_timeframe", {"n": ("int", 10, 200), "exit_n": ("int", 5, 100), "mult": ("cat", [4, 8, 16]), "htf_n": ("int", 10, 100)}, mtf),
     Spec("regime_switching", {"fast": ("int", 5, 60), "n": ("int", 10, 100), "k": ("float", 1.0, 3.0)}, regime_switch),
+    Spec("lead_lag", {"n": ("int", 1, 12), "z": ("float", 1.0, 4.0), "lag": ("float", 0.0, 0.8), "hold": ("int", 1, 24)}, lead_lag,
+         note="BTC as leader; BTC candles merged on the same bar grid"),
+    Spec("residual_reversion", {"n": ("int", 3, 100), "k": ("float", 1.0, 3.5)}, residual_reversion,
+         note="alt return net of rolling BTC beta"),
+    Spec("vol_squeeze", {"n": ("int", 10, 100), "q": ("float", 0.02, 0.3), "hold": ("int", 1, 48)}, vol_squeeze),
+    Spec("session", {"start": ("int", 0, 23), "length": ("int", 1, 12), "dir": ("cat", [1, -1])}, session,
+         note="hour of the bar close, UTC"),
 ]}
+
+
+def with_ref(df: pd.DataFrame, ref: pd.DataFrame) -> pd.DataFrame:
+    """Inner-join the reference close on bar open time (both series are OKX bars on the same grid)."""
+    return df.merge(ref[["ts", "close"]].rename(columns={"close": "ref_close"}), on="ts", how="inner").reset_index(drop=True)
 
 
 def run_spec(spec: Spec, F: Features, p: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray, int]:

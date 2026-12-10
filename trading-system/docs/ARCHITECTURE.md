@@ -27,7 +27,7 @@
 * **worker** (`backend/service.py`) is the only process that trades. It owns the risk state and the exchange connection.
 * **api** and **telegram** never talk to the exchange for trading. They write *requests* (pause, kill, reset, mode change, close position) into the `kv` table; the worker applies them within ~2 s. So a Telegram command or a panel click goes through exactly the same checks as everything else.
 * **Redis** carries events (trade opened, breaker tripped, …) from the worker to the API WebSocket and the Telegram notifier. Without `REDIS_URL` (tests, single-process dev) the bus is in-memory.
-* **research** (`research/runner.py`) runs 24/7 in its own CPU-capped container: refreshes OKX history, runs due experiments, studies, writes reports. It never touches trading state; its results become tradable only after the user approves a passed experiment in the panel.
+* **research** (`research/agent.py`, stage 19) runs 24/7 in its own CPU-capped container as three loops: hourly research cycle (data refresh + quality check → hypothesis registry `research_hypotheses` → experiments with the unchanged protocol → forward-test candidates → studies → report), live loop every 15 s (forward tests, Small Capital Challenge profiles, prediction resolution) and an order-book recorder every 30 s. Virtual positions live in `virtual_accounts` / `virtual_trades` / `virtual_events` and are filled only against the live OKX public order book (`research/market.py`); nothing is ever sent to an exchange. It never touches trading state (its DB wrapper can only write `research_*` keys); its results become tradable only after the user approves a passed experiment in the panel.
 * `python -m backend.main all` runs worker + api + bot in one process for development.
 
 ## How a strategy becomes tradable
@@ -108,6 +108,7 @@ Every evaluation, including HOLD, is stored in `decisions` with the full signal 
 | `worker_status` | worker | heartbeat, equity, per-symbol analysis for the panel |
 | `research_status` | research | state, heartbeat, current experiment, batch progress |
 | `research_ml_study`, `research_orderbook_study`, `research_small_capital` | research | latest study results shown in the Research Lab |
+| `research_live_status`, `research_reachability`, `research_predictions`, `research_alt_sources`, `research_alt_study` | research | stage 19: live-loop heartbeat, $10→$100 Monte Carlo, forecast quality, alt-data audit and study (Small Capital page) |
 
 ## Stack changes and why
 

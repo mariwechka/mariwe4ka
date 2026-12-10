@@ -35,12 +35,12 @@ async def run_telegram() -> None:
 
 
 async def run_research() -> None:
-    """24/7 strategy research. Separate process: it never touches trading state."""
-    from research.runner import run_forever
+    """24/7 autonomous research agent. Separate process: it never touches trading state."""
+    from research.agent import run
     s = get_settings()
     db = Database(s.database_url)
     await db.create_all()
-    await run_forever(s, db)
+    await run(s, db)
 
 
 def run_api() -> None:

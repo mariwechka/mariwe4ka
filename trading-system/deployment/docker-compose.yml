@@ -61,6 +61,7 @@ services:
       DATA_DIR: /app/data
       USE_ENV_PROXY: "false"
       RESEARCH_WORKERS: ${RESEARCH_WORKERS:-1}
+      RESEARCH_MAX_JOBS_PER_CYCLE: ${RESEARCH_MAX_JOBS_PER_CYCLE:-24}
     # CPU-heavy and never on the trading path: capped so it cannot starve the worker
     cpus: ${RESEARCH_CPUS:-1.0}
     mem_limit: 3g

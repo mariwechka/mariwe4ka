@@ -9,11 +9,9 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import os
 import time
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
 import numpy as np
 from sqlalchemy import func, select
@@ -21,17 +19,26 @@ from sqlalchemy import func, select
 from database.models import ResearchExperiment, ResearchTrial
 from database.session import Database
 from research import stats
-from research.data import Downloader, load
+from research.data import load
 from research.engine import Experiment
-from research.strategies import SPECS
+from research.strategies import NEEDS_REF, SPECS, with_ref
 
 log = logging.getLogger("research.runner")
 STATUS_KEY = "research_status"
 
 
+def load_frame(root: str, strategy: str, symbol: str, tf: str):
+    df = load(root, symbol, tf)
+    if strategy in NEEDS_REF:
+        df = with_ref(df, load(root, "BTC/USDT", tf))
+    return df
+
+
 def _job(args: tuple) -> dict:
     strategy, symbol, tf, root, n_trials, n_before, components = args
-    df = load(root, symbol, tf)
+    if strategy in NEEDS_REF and symbol == "BTC/USDT":
+        return {"strategy": strategy, "symbol": symbol, "tf": tf, "status": "skipped", "reasons": ["reference market itself"]}
+    df = load_frame(root, strategy, symbol, tf)
     if len(df) < 3000:
         return {"strategy": strategy, "symbol": symbol, "tf": tf, "status": "skipped", "reasons": [f"only {len(df)} bars"]}
     try:
@@ -155,43 +162,6 @@ async def due_jobs(db: Database, jobs: list[tuple[str, str, str]], refresh_days:
         recent = {(r.strategy, r.symbol, r.timeframe) for r in (await s.execute(
             select(ResearchExperiment).where(ResearchExperiment.created_at >= cutoff))).scalars()}
     return [j for j in jobs if j not in recent]
-
-
-async def run_forever(settings, db: Database) -> None:
-    """24/7 loop: refresh data -> run due experiments -> studies -> report -> sleep."""
-    from research import ml_study, orderbook, report, small_capital
-    root = settings.data_dir
-    symbols = [x.strip() for x in settings.research_symbols.split(",") if x.strip()]
-    tfs = [x.strip() for x in settings.research_timeframes.split(",") if x.strip()]
-    await set_status(db, state="starting", pid=os.getpid())
-    while True:
-        try:
-            await set_status(db, state="downloading")
-            dl = Downloader(root)
-            try:
-                for tf in tfs:
-                    for sym in symbols:
-                        await dl.update(sym, tf)
-                        await set_status(db, current=f"data {sym} {tf}")
-            finally:
-                await dl.close()
-            jobs = await due_jobs(db, plan(symbols, tfs), settings.research_refresh_days)
-            if jobs:
-                await run_batch(db, root, jobs, settings.research_trials, settings.research_workers)
-            last_ml = (await db.kv_get(STATUS_KEY, {}) or {}).get("last_ml_study")
-            if not last_ml or datetime.fromisoformat(last_ml) < datetime.now(timezone.utc) - timedelta(days=settings.research_refresh_days):
-                await set_status(db, state="ml_study")
-                res = await asyncio.to_thread(ml_study.run_all, root, symbols[:3], ["15m", "1h", "4h"])
-                await db.kv_set("research_ml_study", res)
-                await set_status(db, last_ml_study=datetime.now(timezone.utc).isoformat())
-            await db.kv_set("research_orderbook_study", await orderbook.study(db))
-            await db.kv_set("research_small_capital", await small_capital.study(symbols))
-            path = await report.write(db, root)
-            await set_status(db, state="sleeping", last_report=str(path))
-        except Exception as e:
-            log.exception("research cycle failed")
-            await set_status(db, state="error", error=repr(e)[:300])
-        await asyncio.sleep(3600)
 
 
 if __name__ == "__main__":

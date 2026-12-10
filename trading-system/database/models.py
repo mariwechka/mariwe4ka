@@ -202,3 +202,91 @@ class ResearchTrial(Base):
     params: Mapped[dict] = mapped_column(JSON, default=dict)
     score: Mapped[float] = mapped_column(Float)
     dev: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+# --- stage 19: forward testing, small-capital challenge, prediction tracking, hypothesis registry ---
+
+class VirtualAccount(Base):
+    """Isolated research paper account: a forward test of one frozen candidate, or a challenge profile.
+    Never read by the trading worker; cannot place real orders."""
+    __tablename__ = "virtual_accounts"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    kind: Mapped[str] = mapped_column(String(12), index=True)        # forward | challenge
+    name: Mapped[str] = mapped_column(String(80))
+    profile: Mapped[str] = mapped_column(String(20), default="")      # challenge profile / forward: experiment strategy
+    run: Mapped[int] = mapped_column(Integer, default=1)               # challenge attempt number
+    experiment_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    config: Mapped[dict] = mapped_column(JSON, default=dict)           # frozen at start, never edited
+    config_hash: Mapped[str] = mapped_column(String(64))
+    version: Mapped[str] = mapped_column(String(64))                   # hash of the strategy code
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    status: Mapped[str] = mapped_column(String(16), default="running")  # running | finished | failed | stopped
+    start_balance: Mapped[float] = mapped_column(Float)
+    cash: Mapped[float] = mapped_column(Float)
+    position: Mapped[dict] = mapped_column(JSON, default=dict)         # {} or {symbol, dir, qty, entry, stop, tp, ...}
+    state: Mapped[dict] = mapped_column(JSON, default=dict)            # last bar, blocked side, risk state, checkpoints
+    stats: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class VirtualTrade(Base):
+    __tablename__ = "virtual_trades"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    account_id: Mapped[int] = mapped_column(Integer, index=True)
+    symbol: Mapped[str] = mapped_column(String(32))
+    direction: Mapped[int] = mapped_column(Integer)
+    qty: Mapped[float] = mapped_column(Float)
+    entry_ts: Mapped[int] = mapped_column(BigInteger)
+    entry_price: Mapped[float] = mapped_column(Float)
+    exit_ts: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    exit_price: Mapped[float | None] = mapped_column(Float, nullable=True)
+    fees: Mapped[float] = mapped_column(Float, default=0.0)
+    slippage_cost: Mapped[float] = mapped_column(Float, default=0.0)   # vs mid at decision time, quote currency
+    pnl: Mapped[float | None] = mapped_column(Float, nullable=True)    # net of fees and funding
+    reason_open: Mapped[str] = mapped_column(Text, default="")
+    reason_close: Mapped[str] = mapped_column(Text, default="")
+    detail: Mapped[dict] = mapped_column(JSON, default=dict)            # fills, latency, partial, funding
+
+
+class VirtualEvent(Base):
+    """Journal: every signal, decision, rejection, fill, equity point and checkpoint."""
+    __tablename__ = "virtual_events"
+    id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True)
+    account_id: Mapped[int] = mapped_column(Integer, index=True)
+    ts: Mapped[int] = mapped_column(BigInteger, index=True)
+    kind: Mapped[str] = mapped_column(String(16))     # signal | hold | open | close | reject | equity | checkpoint | error
+    detail: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class Prediction(Base):
+    """A directional call and what the price actually did afterwards."""
+    __tablename__ = "predictions"
+    id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True)
+    ts: Mapped[int] = mapped_column(BigInteger, index=True)
+    source: Mapped[str] = mapped_column(String(80), index=True)
+    account_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    symbol: Mapped[str] = mapped_column(String(32))
+    direction: Mapped[int] = mapped_column(Integer)
+    price: Mapped[float] = mapped_column(Float)
+    prob: Mapped[dict] = mapped_column(JSON, default=dict)      # horizon -> P(direction right), estimated before the forward start
+    traded: Mapped[bool] = mapped_column(Boolean, default=False)
+    reason: Mapped[str] = mapped_column(Text, default="")
+    cost_rt: Mapped[float] = mapped_column(Float, default=0.0)  # round-trip cost fraction assumed for the net figure
+    realized: Mapped[dict] = mapped_column(JSON, default=dict)  # horizon -> return (filled when due)
+    resolved: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+
+
+class ResearchHypothesis(Base):
+    """Registry: each (hypothesis, market, timeframe, data version) is run once; the hash prevents repeats."""
+    __tablename__ = "research_hypotheses"
+    hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    kind: Mapped[str] = mapped_column(String(16))         # strategy | study
+    name: Mapped[str] = mapped_column(String(64), index=True)
+    spec: Mapped[dict] = mapped_column(JSON, default=dict)
+    priority: Mapped[float] = mapped_column(Float, default=0.0)
+    status: Mapped[str] = mapped_column(String(10), default="queued", index=True)  # queued | done | failed | skipped
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    last_run: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    result_ref: Mapped[str] = mapped_column(String(64), default="")
+    note: Mapped[str] = mapped_column(Text, default="")

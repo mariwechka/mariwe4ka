@@ -43,7 +43,8 @@ MAX_MC_DD_P95 = 0.35
 MIN_REGIME_TRADES = 20
 
 # per-side spread/slippage assumptions by liquidity tier (bps); fees: OKX regular tier, taker
-COST_TIER = {"BTC/USDT": (1.0, 2.0), "ETH/USDT": (1.0, 2.0)}
+# NEAR: measured on OKX 2026-12-10 median 3.7 bps, p95 7.4 bps -> modelled at the p95 (was 3 bps, too optimistic)
+COST_TIER = {"BTC/USDT": (1.0, 2.0), "ETH/USDT": (1.0, 2.0), "NEAR/USDT": (7.5, 5.0)}
 DEFAULT_TIER = (3.0, 5.0)
 
 

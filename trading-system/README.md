@@ -37,6 +37,10 @@ python -m research.runner BTC/USDT,ETH/USDT 1h,4h "" 80 3        # экспер�
 python -m backend.main research                                  # круглосуточный режим (в Docker это сервис research)
 ```
 Результаты — в БД, в панели (раздел Research Lab) и в `data/reports/research_latest.md`.
+
+Этап 19: круглосуточный режим — автономный агент (`research/agent.py`): реестр гипотез, форвард-тесты замороженных кандидатов
+и **Small Capital Challenge** ($10 → $100, 4 профиля) на виртуальных счетах с исполнением по живому стакану OKX (раздел панели
+Small Capital). Только исследование: ордера на биржу не отправляются. Отчёт: [docs/FORWARD_RESEARCH_REPORT.md](docs/FORWARD_RESEARCH_REPORT.md).
 Протокол проверки и критерии описаны в `research/engine.py` и в отчёте.
 
 ## Тесты
@@ -87,4 +91,5 @@ RUN_DEMO_TESTS=1 python -m pytest -v tests/test_okx_demo.py   # OKX Demo Trading
 * [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) — аудит безопасности
 * [docs/LIVE_READINESS.md](docs/LIVE_READINESS.md) — проверка готовности к реальной торговле (не активирована)
 * [docs/STRATEGY_RESEARCH_REPORT.md](docs/STRATEGY_RESEARCH_REPORT.md) — исследование стратегий (этап 18)
+* [docs/FORWARD_RESEARCH_REPORT.md](docs/FORWARD_RESEARCH_REPORT.md) — форвард-тесты, Small Capital Challenge, новые источники (этап 19)
 * [docs/WORKLOG.md](docs/WORKLOG.md) — журнал работ и результаты всех проверок

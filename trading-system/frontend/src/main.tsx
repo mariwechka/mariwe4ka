@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { api, getToken, setToken } from "./api";
 import { useEvents } from "./hooks";
+import { Challenge } from "./pages/Challenge";
 import { Dashboard } from "./pages/Dashboard";
 import { History } from "./pages/History";
 import { Market } from "./pages/Market";
@@ -41,7 +42,7 @@ const Login = ({ onLogin }: { onLogin: () => void }) => {
   );
 };
 
-const NAV = [["/", "Dashboard"], ["/market", "Market"], ["/history", "History"], ["/strategies", "Strategies"], ["/research", "Research Lab"], ["/risk", "Risk"], ["/settings", "Settings"]] as const;
+const NAV = [["/", "Dashboard"], ["/market", "Market"], ["/history", "History"], ["/strategies", "Strategies"], ["/research", "Research Lab"], ["/challenge", "Small Capital"], ["/risk", "Risk"], ["/settings", "Settings"]] as const;
 
 const Shell = () => {
   const events = useEvents();
@@ -59,6 +60,7 @@ const Shell = () => {
           <Route path="/history" element={<History />} />
           <Route path="/strategies" element={<Strategies />} />
           <Route path="/research" element={<Research />} />
+          <Route path="/challenge" element={<Challenge />} />
           <Route path="/risk" element={<Risk />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" />} />

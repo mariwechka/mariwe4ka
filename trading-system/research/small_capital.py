@@ -118,3 +118,98 @@ async def study(symbols: list[str]) -> dict:
     return {"constraints": c, "fees": FEES, "required_win_streak": {"risk_1pct": required_streak(0.01), "risk_2pct": required_streak(0.02)},
             "allowed_risk_table": challenge_table(min(1.0, worst_min), FEES["SWAP"]["taker"]),
             "forbidden_leverage_illustration": forbidden_illustration(min(1.0, worst_min), FEES["SWAP"]["taker"])}
+
+
+# --- stage 19: reachability of the target from empirical trade distributions ----------------------
+
+THRESHOLDS = (15.0, 25.0, 50.0, 75.0, 100.0)
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    if n == 0:
+        return (0.0, 1.0)
+    p = k / n
+    d = 1 + z * z / n
+    c = p + z * z / (2 * n)
+    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return (float(max(0.0, (c - h) / d)), float(min(1.0, (c + h) / d)))
+
+
+def reachability(trade_rets: np.ndarray, trades_per_day: float, frac: float, days: float, dd_limit: float,
+                 min_notional: float, start: float = 10.0, target: float = 100.0, n: int = 10000, seed: int = 0) -> dict:
+    """Bootstrap paths: Poisson(trades_per_day * days) trades per path, each a resampled historical trade
+    return (100 %-equity basis, costs included) scaled by the position share `frac` (no leverage: frac <= 1).
+    A path stops trading at the target, when the profile's drawdown limit trips (as the risk engine would),
+    or when the position it may take is below the exchange minimum."""
+    r = np.asarray(trade_rets, float)
+    rng = np.random.default_rng(seed)
+    k = rng.poisson(trades_per_day * days, n)
+    K = int(max(k.max(), 1))
+    draws = r[rng.integers(0, len(r), (n, K))] * frac
+    eq = np.full(n, start)
+    peak = eq.copy()
+    first = {t: np.full(n, -1) for t in THRESHOLDS}
+    dd_hit = np.zeros(n, bool)
+    stuck = np.zeros(n, bool)
+    done = np.zeros(n, bool)
+    for j in range(K):
+        stuck |= ~done & ~dd_hit & (eq * frac < min_notional)   # the smallest allowed order is below the exchange minimum
+        live = (j < k) & ~dd_hit & ~stuck & ~done
+        eq = np.where(live, eq * (1 + draws[:, j]), eq)
+        peak = np.maximum(peak, eq)
+        for t in THRESHOLDS:
+            first[t] = np.where((first[t] < 0) & (eq >= t), j, first[t])
+        dd_hit |= live & (eq <= peak * (1 - dd_limit))
+        done |= eq >= target
+    out = {"paths": n, "days": days, "frac": frac, "trades_per_day": trades_per_day, "mean_trades": float(k.mean()),
+           "final_p05": float(np.quantile(eq, 0.05)), "final_p50": float(np.median(eq)), "final_p95": float(np.quantile(eq, 0.95)),
+           "median_return": float(np.median(eq) / start - 1),
+           "p_total_loss": float((eq < 1.0).mean()), "p_cannot_trade": float(stuck.mean()), "p_dd_limit": float(dd_hit.mean()),
+           "reach": {}}
+    for t in THRESHOLDS:
+        hits = int((first[t] >= 0).sum())
+        ttt = first[t][first[t] >= 0]
+        out["reach"][str(int(t))] = {"p": hits / n, "ci95": wilson(hits, n), "hits": hits,
+                                     "median_days": float((np.median(ttt) + 1) / trades_per_day) if hits else None,
+                                     # zero hits is not proof of zero probability: rule of three upper bound
+                                     "upper95_if_zero": 3 / n if hits == 0 else None}
+    return out
+
+
+def candidate_trades(exp, root: str) -> dict:
+    """OOS trades (validation + holdout) of a frozen experiment, re-simulated with its stored params."""
+    from research.engine import Experiment
+    from research.runner import load_frame
+    df = load_frame(root, exp.strategy, exp.symbol, exp.timeframe)
+    ex = Experiment(exp.strategy, exp.symbol, exp.timeframe, df, market=exp.market)
+    res = ex.run(exp.params)
+    lo = ex.split.val[0]
+    tr = res.trades[res.trades["entry_i"] >= lo]
+    from research.strategies import SPECS, run_spec
+    _, stop, _, _ = run_spec(SPECS[exp.strategy], ex.F, exp.params)
+    opens = ex.F.df["open"].to_numpy()
+    stop_pct = stop[tr["entry_i"].to_numpy() - 1] / opens[tr["entry_i"].to_numpy()]
+    days = (ex.F.df["ts"].iat[-1] - ex.F.df["ts"].iat[lo]) / 86400_000
+    cost = 2 * ex.costs.per_side()
+    return {"rets": tr["ret"].to_numpy(), "stop_pct": float(np.nanmedian(stop_pct)), "per_day": len(tr) / days, "cost_rt": cost}
+
+
+# NOT a profile and not allowed by the default limits (position cap 25 %): shows how much the cap alone binds
+UNCAPPED = {"illustration_no_position_cap": {"risk": 0.02, "max_position_pct": 1.0, "max_drawdown": 0.35}}
+
+
+def scenario_table(sources: dict[str, dict], profiles: dict[str, dict], n: int = 10000) -> list[dict]:
+    """sources: name -> candidate_trades(); profiles: name -> {risk, max_position_pct, max_drawdown}."""
+    rows = []
+    profiles = {**profiles, **UNCAPPED}
+    for sname, s in sources.items():
+        gross = s["rets"] + s["cost_rt"]
+        variants = {"as_measured": s["rets"], "costs_x0": gross, "costs_x2": s["rets"] - s["cost_rt"],
+                    "zero_edge": gross - gross.mean() - s["cost_rt"]}   # same volatility, no edge, real costs
+        for vname, r in variants.items():
+            for pname, p in profiles.items():
+                frac = min(1.0, p["max_position_pct"], p["risk"] / max(s["stop_pct"], 1e-4))
+                for h, days in (("24h", 1), ("3d", 3), ("7d", 7), ("14d", 14), ("30d", 30)):
+                    rows.append({"source": sname, "variant": vname, "profile": pname, "horizon": h, "min_notional": s["min_notional"],
+                                 **reachability(r, s["per_day"], frac, days, p["max_drawdown"], s["min_notional"], n=n)})
+    return rows

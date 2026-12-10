@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     research_trials: int = 80
     research_workers: int = 2
     research_refresh_days: float = 7.0
+    research_max_jobs_per_cycle: int = 24   # hypotheses tested per hourly cycle (CPU budget; docker caps cpus/memory)
     quote_currency: str = "USDT"
     loop_interval_s: float = 15.0
 

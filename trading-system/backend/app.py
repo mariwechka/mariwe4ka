@@ -26,7 +26,7 @@ from core.config import Settings, get_settings
 from core.events import EventBus
 from core.types import TF_SECONDS, TIMEFRAMES, Mode
 from database.models import (AuditRow, BacktestRow, DecisionRow, EquityRow, IdempotencyRow, ModelRow, OrderRow, PositionRow,
-                             ResearchExperiment, ResearchTrial)
+                             Prediction, ResearchExperiment, ResearchTrial, VirtualAccount, VirtualEvent, VirtualTrade)
 from database.session import Database
 from decision_engine.engine import DecisionConfig
 from exchange_adapters.base import ExchangeError, ExchangeUnavailable
@@ -728,6 +728,69 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
                 r.approval = "retired"
         await db.audit(u, "web", f"research_{action}", {"experiment": eid}, _ip(request))
         return {"ok": True}
+
+    # --- forward tests & small capital challenge (isolated research paper accounts) ------------------
+    def _acc(a: VirtualAccount) -> dict:
+        return {"id": a.id, "kind": a.kind, "name": a.name, "profile": a.profile, "run": a.run, "experiment_id": a.experiment_id,
+                "status": a.status, "started_at": a.started_at.isoformat(), "start_balance": a.start_balance, "cash": a.cash,
+                "position": a.position, "stats": a.stats, "config": a.config, "config_hash": a.config_hash, "version": a.version,
+                "state": {k: v for k, v in (a.state or {}).items() if k != "risk"},
+                "risk": {k: (a.state or {}).get("risk", {}).get(k) for k in ("breaker", "breaker_reason", "peak_equity")}}
+
+    async def _accounts(kind: str) -> list[VirtualAccount]:
+        async with db.session() as ses:
+            return list((await ses.execute(select(VirtualAccount).where(VirtualAccount.kind == kind)
+                                           .order_by(VirtualAccount.id))).scalars())
+
+    @app.get("/api/challenge")
+    async def challenge_overview(u: str = Depends(user)):
+        accs = await _accounts("challenge")
+        run = max((a.run for a in accs), default=0)
+        cur = [a for a in accs if a.run == run]
+        async with db.session() as ses:
+            pred = (await ses.execute(select(Prediction).order_by(desc(Prediction.id)).limit(30))).scalars().all()
+        return {"run": run, "profiles": [_acc(a) for a in cur], "forward": [_acc(a) for a in await _accounts("forward")],
+                "predictions": [{"id": p.id, "ts": p.ts, "source": p.source, "symbol": p.symbol, "direction": p.direction, "price": p.price,
+                                 "prob": p.prob, "traded": p.traded, "reason": p.reason, "realized": p.realized} for p in pred],
+                "forecast_quality": await db.kv_get("research_predictions", []),
+                "reachability": await db.kv_get("research_reachability", {}),
+                "agent": {"status": await db.kv_get("research_status", {}), "live": await db.kv_get("research_live_status", {}),
+                          "hypotheses": await db.kv_get("research_hypotheses", {}), "sources": await db.kv_get("research_alt_sources", []),
+                          "alt_study": await db.kv_get("research_alt_study", {}), "data_quality": await db.kv_get("research_data_quality", {})}}
+
+    @app.get("/api/virtual/{aid}")
+    async def virtual_account(aid: int, u: str = Depends(user), events: int = Query(300, le=5000)):
+        async with db.session() as ses:
+            a = await ses.get(VirtualAccount, aid)
+            if not a:
+                raise HTTPException(404, "not found")
+            trades = (await ses.execute(select(VirtualTrade).where(VirtualTrade.account_id == aid).order_by(desc(VirtualTrade.id)))).scalars().all()
+            evs = (await ses.execute(select(VirtualEvent).where(VirtualEvent.account_id == aid, VirtualEvent.kind != "equity")
+                                     .order_by(desc(VirtualEvent.id)).limit(events))).scalars().all()
+            eq = (await ses.execute(select(VirtualEvent.ts, VirtualEvent.detail).where(VirtualEvent.account_id == aid, VirtualEvent.kind == "equity")
+                                    .order_by(VirtualEvent.ts))).all()
+        return {**_acc(a), "trades": [{"id": t.id, "symbol": t.symbol, "direction": t.direction, "qty": t.qty, "entry_ts": t.entry_ts,
+                                       "entry_price": t.entry_price, "exit_ts": t.exit_ts, "exit_price": t.exit_price, "fees": t.fees,
+                                       "slippage_cost": t.slippage_cost, "pnl": t.pnl, "reason_open": t.reason_open,
+                                       "reason_close": t.reason_close, "detail": t.detail} for t in trades],
+                "events": [{"ts": e.ts, "kind": e.kind, "detail": e.detail} for e in evs],
+                "equity": [{"ts": ts, "equity": d.get("equity")} for ts, d in eq]}
+
+    @app.post("/api/challenge/start")
+    async def challenge_start(request: Request, body: PasswordIn, u: str = Depends(user)):
+        """New $10 attempt for all profiles (no top-up of a running one: the old run is stopped, not refilled)."""
+        await recheck(u, body.password, request)
+        from research import challenge
+        accs = await _accounts("challenge")
+        async with db.session() as ses, ses.begin():
+            for a in accs:
+                # shortcut: a virtual position of a stopped run stays frozen (no close); profiles only trade approved strategies
+                if a.status == "running":
+                    a.status = "stopped"
+                    await ses.merge(a)
+        ids = await challenge.start_run(db, get_settings(), max((a.run for a in accs), default=0) + 1)
+        await db.audit(u, "web", "challenge_start", {"accounts": ids}, _ip(request))
+        return {"ok": True, "accounts": ids}
 
     # --- websocket events --------------------------------------------------------------------------
     @app.websocket("/api/ws")

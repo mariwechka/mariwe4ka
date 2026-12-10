@@ -147,10 +147,64 @@ async def build(db, ml: dict | None = None, ob: dict | None = None, root: str | 
     return "\n".join(L) + "\n"
 
 
+async def stage19(db) -> str:
+    """Forward tests, challenge profiles, forecast quality, reachability, alternative data, hypothesis registry."""
+    from database.models import VirtualAccount
+    async with db.session() as s:
+        accs = (await s.execute(select(VirtualAccount).order_by(VirtualAccount.id))).scalars().all()
+    L = ["", "## Forward tests (frozen candidates, isolated research paper)", "",
+         "| account | started (UTC) | status | closed trades | return | PF | mean trade 95% CI | fees | open issues |", "|---|---|---|---|---|---|---|---|---|"]
+    for a in [a for a in accs if a.kind == "forward"]:
+        c = (a.stats or {}).get("checks", {})
+        b = c.get("bootstrap") or {}
+        L.append(f"| {a.name} | {a.started_at:%Y-%m-%d %H:%M} | {a.status} | {(a.stats or {}).get('trades', 0)} | {_pct(c.get('total_return'))} | "
+                 f"{_f(c.get('profit_factor'))} | {_pct(b.get('lo'))} … {_pct(b.get('hi'))} | {_f((a.stats or {}).get('fees_paid'), 4)} | "
+                 f"{'; '.join((a.stats or {}).get('reasons', ['not evaluated yet']))} |")
+    L += ["", "## Small Capital Challenge profiles", "", "| profile | run | status | equity | elapsed days | breaker |", "|---|---|---|---|---|---|"]
+    for a in [a for a in accs if a.kind == "challenge"]:
+        st = a.stats or {}
+        L.append(f"| {a.profile} | {a.run} | {a.status} | {_f(st.get('equity', a.cash), 4)} | {_f(st.get('days_elapsed'), 3)} | {st.get('breaker_reason') or '—'} |")
+    reach = await db.kv_get("research_reachability", {}) or {}
+    rows = [r for r in reach.get("rows", []) if r["variant"] in ("as_measured", "zero_edge") and r["horizon"] in ("7d", "30d")]
+    if rows:
+        L += ["", f"## Reachability of $100 from $10 ({reach.get('paths_per_scenario')} paths per scenario)", "", reach.get("note", ""), "",
+              "| source | scenario | profile | horizon | position | trades | P($15) | P($25) | P($50) | P($75) | P($100) | P(<$1) | P(can't trade) | P(DD stop) | median final |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        cell = lambda x: f"{x['p']:.2%}" if x["hits"] else f"0 (≤{x['upper95_if_zero']:.2%})"
+        for r in rows:
+            L.append(f"| {r['source']} | {r['variant']} | {r['profile']} | {r['horizon']} | {r['frac']:.1%} | {r['mean_trades']:.1f} | "
+                     + " | ".join(cell(r["reach"][k]) for k in ("15", "25", "50", "75", "100"))
+                     + f" | {r['p_total_loss']:.2%} | {r['p_cannot_trade']:.2%} | {r['p_dd_limit']:.2%} | ${r['final_p50']:.2f} |")
+    fq = await db.kv_get("research_predictions", []) or []
+    L += ["", "## Forecast quality (resolved signals)", ""]
+    if fq:
+        L += ["| source | traded | horizon | n | accuracy | Brier | mean net | 95% CI |", "|---|---|---|---|---|---|---|---|"]
+        L += [f"| {q['source']} | {q['traded']} | {q['horizon']} | {q['n']} | {q['accuracy']:.1%} | {q['brier']:.3f} | {q['mean_net']:+.3%} | "
+              f"{_pct(q['net_ci'][0])} … {_pct(q['net_ci'][1])} |" for q in fq]
+    else:
+        L.append("No resolved forecasts yet.")
+    alt = await db.kv_get("research_alt_study", {}) or {}
+    if alt:
+        L += ["", "## Alternative data (funding, open interest, taker flow; dev 60 % / test 40 %, non-overlapping 4h holds)", "",
+              "| series | aligned hours | IC dev | IC test | test trades | mean net | verdict |", "|---|---|---|---|---|---|---|"]
+        L += [f"| {k} | {v.get('rows')} | {_f(v.get('ic_dev'), 3)} | {_f(v.get('ic_test'), 3)} | {v.get('test_trades', '—')} | "
+              f"{_pct(v.get('mean_net'))} | {v['verdict']} |" for k, v in alt.items()]
+    src = await db.kv_get("research_alt_sources", []) or []
+    if src:
+        L += ["", "## Data sources", "", "| source | available | request ms | freshness s | on disk since | leakage rule |", "|---|---|---|---|---|---|"]
+        L += [f"| {x['source']} | {x.get('available')} | {x.get('request_ms', '—')} | {x.get('freshness_s', '—')} | "
+              f"{str(x.get('history_from', '—'))[:10]} | {x.get('leakage_rule')} |" for x in src]
+    hyp = await db.kv_get("research_hypotheses", {}) or {}
+    if hyp:
+        L += ["", "## Hypothesis registry", "", "| family | " + " | ".join(["queued", "done", "skipped", "failed"]) + " |", "|---|---|---|---|---|"]
+        L += [f"| {k} | " + " | ".join(str(v.get(x, 0)) for x in ("queued", "done", "skipped", "failed")) + " |" for k, v in sorted(hyp.items())]
+    return "\n".join(L) + "\n"
+
+
 async def write(db, root: str) -> Path:
     ml = await db.kv_get("research_ml_study")
     ob = await db.kv_get("research_orderbook_study")
     p = Path(root) / "reports" / "research_latest.md"
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(await build(db, ml, ob, root))
+    p.write_text(await build(db, ml, ob, root) + await stage19(db))
     return p
