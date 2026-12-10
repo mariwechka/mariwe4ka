@@ -52,7 +52,7 @@ export const Settings = () => {
         </div>
         <div className="row wrap">
           <ActionButton onClick={() => switchMode("paper")}>Paper</ActionButton>
-          <ActionButton onClick={() => switchMode("testnet")}>Testnet</ActionButton>
+          <ActionButton onClick={() => switchMode("testnet")}>OKX Demo / Testnet</ActionButton>
           <ActionButton variant="danger" confirm="Request LIVE trading with real funds?" onClick={() => switchMode("live")}>Live</ActionButton>
           <ActionButton variant="ghost" onClick={async () => setPf(await api.get<Preflight>("/mode/preflight?mode=live"))}>Check live readiness</ActionButton>
           <ActionButton variant="ghost" onClick={async () => setPf(await api.get<Preflight>("/mode/preflight?mode=testnet"))}>Check testnet readiness</ActionButton>

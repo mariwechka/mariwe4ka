@@ -7,27 +7,30 @@ ML-прогноз (только как фильтр), движок решени�
 **По умолчанию система работает только в Paper Trading** (виртуальный счёт, реальные котировки OKX).
 Реальная торговля выключена на нескольких независимых уровнях — см. [docs/LIVE_READINESS.md](docs/LIVE_READINESS.md).
 
-> Торговля сопряжена с риском потери капитала. Исследование стратегий на реальных данных OKX
-> (этап 18, [docs/STRATEGY_RESEARCH_REPORT.md](docs/STRATEGY_RESEARCH_REPORT.md)) **не нашло ни одной стратегии
-> с устойчивым преимуществом после издержек**. Поэтому система по умолчанию **не торгует вовсе**: она открывает
-> сделки только по стратегиям, прошедшим независимую проверку и одобренным пользователем.
+> Историческое исследование не нашло конфигурации, прошедшей все критерии допуска. Validated Paper продолжает ждать независимой валидации и одобрения владельца. Experimental Paper запускается отдельно и позволяет измерять поведение кандидатов на живом рынке с виртуальным балансом. [Отчёт об исследовании](docs/STRATEGY_RESEARCH_REPORT.md)
 
-## Быстрый старт (локально, Paper)
+## Быстрый старт Paper Trading
+
+На Ubuntu с Docker Engine и Compose:
 
 ```bash
 cd trading-system
-python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt -r requirements-dev.txt
-cp .env.example .env
-python -m backend.auth 'длинный-пароль'          # -> ADMIN_PASSWORD_HASH в .env
-python3 -c "import secrets; print(secrets.token_hex(32))"   # -> JWT_SECRET в .env
-# для локального запуска без Postgres/Redis уберите DATABASE_URL и REDIS_URL из .env (будет SQLite + in-memory шина)
-(cd frontend && npm ci && npm run build)
-python -m backend.main all                       # worker + api + bot в одном процессе
-# панель: http://localhost:8000
+./setup.sh
+./start.sh
+./status.sh
 ```
 
-Продакшн на VPS (Docker Compose, HTTPS, бэкапы, автоперезапуск): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Откройте `https://localhost/experimental` или адрес из `DOMAIN`, войдите и нажмите «Запустить эксперимент». Для localhost Caddy выпускает локальный сертификат. `./stop.sh` останавливает сервисы и сохраняет тома. `./update.sh` обновляет установленную ветку и перезапускает стек.
+
+| Режим | Назначение |
+|---|---|
+| Research | Историческая проверка, независимая валидация и гипотезы |
+| Experimental Paper | Пять раздельных счетов по $10, публичный рынок OKX, локальное виртуальное исполнение |
+| Validated Paper | Виртуальная торговля только по прошедшим проверку и одобрение стратегиям |
+| OKX Demo | Демонстрационная среда OKX со специальными ключами |
+| Live | Реальные сделки, заблокированные настройками и проверками допуска |
+
+Экспериментальные счета сохраняют историю, P&L, комиссии и контрольные отметки. Основная контрольная точка — 7 дней, дополнительные — 24 часа, 3, 14 и 30 дней. Счёт при достижении $100 прекращает открывать позиции и завершает расчёты. При отсутствии подходящего сигнала бот фиксирует HOLD. Отчёт можно скачать из панели. [Эксплуатация и проверенный запуск](docs/PRODUCTION_READINESS_REPORT.md) · [Настройка VPS и Demo](docs/DEPLOYMENT.md)
 
 ## Strategy Research Lab
 

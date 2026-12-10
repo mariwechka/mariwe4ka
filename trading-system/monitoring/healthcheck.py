@@ -1,4 +1,4 @@
-"""Container health checks: python -m monitoring.healthcheck {api|worker|research}
+"""Container health checks: python -m monitoring.healthcheck {api|worker|research|experimental|telegram}
 Exit 0 = healthy. The worker is healthy only if its heartbeat in the DB is fresh."""
 from __future__ import annotations
 
@@ -13,15 +13,15 @@ def api() -> bool:
         return r.status == 200
 
 
-async def worker(max_age_s: float = 90) -> bool:
+async def worker(max_age_s: float = 90, key: str = "worker_status") -> bool:
     from core.config import get_settings
     from database.session import Database
     db = Database(get_settings().database_url)
     try:
-        ws = await db.kv_get("worker_status", {})
+        ws = await db.kv_get(key, {})
     finally:
         await db.close()
-    return bool(ws) and (time.time() * 1000 - ws.get("heartbeat_ms", 0)) / 1000 < max_age_s
+    return bool(ws) and 0 <= (time.time() * 1000 - ws.get("heartbeat_ms", 0)) / 1000 < max_age_s
 
 
 async def research(max_age_s: float = 3 * 3600) -> bool:
@@ -41,7 +41,12 @@ async def research(max_age_s: float = 3 * 3600) -> bool:
 
 if __name__ == "__main__":
     try:
-        ok = api() if sys.argv[1] == "api" else asyncio.run(research() if sys.argv[1] == "research" else worker())
+        target = sys.argv[1]
+        checks = {"api": api, "research": lambda: asyncio.run(research()),
+                  "worker": lambda: asyncio.run(worker()),
+                  "experimental": lambda: asyncio.run(worker(60, "experimental_status")),
+                  "telegram": lambda: asyncio.run(worker(90, "telegram_status"))}
+        ok = checks[target]()
     except Exception as e:
         print(e)
         ok = False

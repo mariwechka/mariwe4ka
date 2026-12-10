@@ -232,6 +232,9 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
         age = (time.time() * 1000 - ws.get("heartbeat_ms", 0)) / 1000 if ws else None
         out["worker"] = "ok" if age is not None and age < 30 else "stale"
         out["worker_heartbeat_age_s"] = age
+        from paper_trading.experimental_control import STATUS_KEY
+        experimental = await db.kv_get(STATUS_KEY, {}) if out["database"] == "ok" else {}
+        out["experimental"] = ("ok" if 0 <= time.time() * 1000 - experimental.get("heartbeat_ms", 0) < 60_000 else "stale")
         quotes = ws.get("protective_quotes") or {}
         out["paper_protection"] = (
             "unknown" if out["worker"] != "ok" or ws.get("mode") != "paper" or not quotes
@@ -737,6 +740,41 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
         return {"ok": True}
 
     # --- forward tests & small capital challenge (isolated research paper accounts) ------------------
+    @app.get("/api/experimental")
+    async def experimental_overview(u: str = Depends(user)):
+        from paper_trading.experimental_control import overview
+        return await overview(db)
+
+    @app.post("/api/experimental/start")
+    async def experimental_start(request: Request, body: PasswordIn, u: str = Depends(user)):
+        from paper_trading.experimental_control import start_run
+        await recheck(u, body.password, request)
+        try:
+            result = await start_run(db, s)
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        await db.audit(u, "web", "experimental_start", {"run": result["run"]}, _ip(request))
+        return result
+
+    @app.post("/api/experimental/{run}/control/{action}")
+    async def experimental_control(run: int, action: str, request: Request, body: PasswordIn, u: str = Depends(user)):
+        from paper_trading.experimental_control import request_control
+        await recheck(u, body.password, request)
+        try:
+            result = await request_control(db, run, action)
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        await db.audit(u, "web", "experimental_control", {"run": run, "action": action}, _ip(request))
+        return result
+
+    @app.get("/api/experimental/{run}/report")
+    async def experimental_report(run: int, u: str = Depends(user)):
+        from paper_trading.experimental_control import report
+        result = await report(db, run)
+        if not result["accounts"]:
+            raise HTTPException(404, "experimental run not found")
+        return JSONResponse(result, headers={"Content-Disposition": f'attachment; filename="experimental-{run}.json"'})
+
     def _acc(a: VirtualAccount) -> dict:
         return {"id": a.id, "kind": a.kind, "name": a.name, "profile": a.profile, "run": a.run, "experiment_id": a.experiment_id,
                 "status": a.status, "started_at": a.started_at.isoformat(), "start_balance": a.start_balance, "cash": a.cash,
@@ -791,8 +829,9 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
         accs = await _accounts("challenge")
         async with db.session() as ses, ses.begin():
             for a in accs:
-                # shortcut: a virtual position of a stopped run stays frozen (no close); profiles only trade approved strategies
                 if a.status == "running":
+                    if a.position:
+                        raise HTTPException(409, "existing validated challenge still has an open virtual position")
                     a.status = "stopped"
                     await ses.merge(a)
         ids = await challenge.start_run(db, get_settings(), max((a.run for a in accs), default=0) + 1)

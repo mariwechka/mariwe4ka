@@ -11,8 +11,13 @@ All virtual orders are takers; maker rates are shown for reference only.
 """
 from __future__ import annotations
 
+import asyncio
+import json
+import math
 import time
 from dataclasses import dataclass
+
+from websockets.asyncio.client import connect
 
 from paper_trading.simulator import walk_book
 from research.data import Downloader
@@ -73,7 +78,10 @@ class OKXPublic:
         k = (symbol, market)
         if k in self._inst and time.time() - self._inst[k][0] < 3600:
             return self._inst[k][1]
-        d = (await self.dl._get("/api/v5/public/instruments", {"instType": market.upper(), "instId": inst_id(symbol, market)}))[0]
+        records = await self.dl._get("/api/v5/public/instruments", {"instType": market.upper(), "instId": inst_id(symbol, market)})
+        if not records:
+            raise ValueError(f"OKX instrument unavailable: {inst_id(symbol, market)}")
+        d = records[0]
         ct = float(d.get("ctVal") or 1) * float(d.get("ctMult") or 1) if market == "swap" else 1.0
         ins = Instrument(symbol, market, d["instId"], float(d["minSz"]) * ct, float(d["lotSz"]) * ct, ct,
                          float(d["tickSz"]), d.get("state") == "live", market == "swap")
@@ -83,8 +91,35 @@ class OKXPublic:
     async def book(self, symbol: str, market: str, depth: int = 50) -> dict:
         ins = await self.instrument(symbol, market)
         d = (await self.dl._get("/api/v5/market/books", {"instId": ins.inst_id, "sz": str(depth)}))[0]
-        conv = lambda lv: [[float(p), float(q) * ins.ct_val] for p, q, *_ in lv]   # contracts -> base units
-        return {"bids": conv(d["bids"]), "asks": conv(d["asks"]), "ts": int(d["ts"]), "recv_ms": time.time() * 1000}
+        return self._book_data(d, ins)
+
+    @staticmethod
+    def _book_data(data: dict, ins: Instrument) -> dict:
+        def levels(side: str) -> list:
+            return [[float(p), float(q) * ins.ct_val] for p, q, *_ in data[side]]
+        return {"bids": levels("bids"), "asks": levels("asks"), "ts": int(data["ts"]), "recv_ms": time.time() * 1000}
+
+    async def watch_books(self, symbol: str, market: str):
+        ins = await self.instrument(symbol, market)
+        async with connect("wss://ws.okx.com:8443/ws/v5/public", open_timeout=10) as ws:
+            await ws.send(json.dumps({"op": "subscribe", "args": [{"channel": "books5", "instId": ins.inst_id}]}))
+            while True:
+                raw = await asyncio.wait_for(ws.recv(), timeout=25)
+                if raw == "pong":
+                    continue
+                packet = json.loads(raw)
+                if packet.get("event") == "error":
+                    raise RuntimeError(f"OKX subscription refused for {ins.inst_id}")
+                for data in packet.get("data", []):
+                    yield self._book_data(data, ins)
+
+    async def candles(self, symbol: str, tf: str):
+        from research.data import OKX_BAR
+        data = await self.dl._get("/api/v5/market/candles", {"instId": inst_id(symbol, "spot"), "bar": OKX_BAR[tf], "limit": "300"})
+        return self.dl._rows(data).sort_values("ts").drop_duplicates("ts")
+
+    async def tickers(self, market: str) -> list[dict]:
+        return await self.dl.tickers(market.upper())
 
 
 def round_down(q: float, step: float) -> float:
@@ -97,11 +132,13 @@ def execute(book: dict, ins: Instrument, side: int, qty: float, max_slip_bps: fl
     if not ins.live:
         return Fill(False, reason=f"{ins.inst_id} not live")
     age = book["recv_ms"] - book["ts"]
-    if age > MAX_BOOK_AGE_MS:
-        return Fill(False, reason=f"order book {age:.0f} ms old (stale)")
+    if not -1000 <= age <= MAX_BOOK_AGE_MS:
+        return Fill(False, reason=f"order book timestamp out of bounds ({age:.0f} ms)")
     if not book["bids"] or not book["asks"]:
         return Fill(False, reason="empty order book")
     bid, ask = book["bids"][0][0], book["asks"][0][0]
+    if not (math.isfinite(bid) and math.isfinite(ask) and 0 < bid <= ask):
+        return Fill(False, reason="invalid best bid/ask")
     mid = (bid + ask) / 2
     qty = round_down(qty, ins.qty_step)
     if qty < ins.min_qty:
@@ -112,9 +149,11 @@ def execute(book: dict, ins: Instrument, side: int, qty: float, max_slip_bps: fl
     else:
         limit = bid * (1 - max_slip_bps / 1e4)
         levels = [lv for lv in book["bids"] if lv[0] >= limit]
-    filled, avg = walk_book(levels, qty)
-    filled = round_down(filled, ins.qty_step)
+    available, avg = walk_book(levels, qty)
+    filled = round_down(available, ins.qty_step)
     if filled < ins.min_qty:
         return Fill(False, mid=mid, reason=f"insufficient liquidity within {max_slip_bps:g} bps")
+    if filled < available:
+        _, avg = walk_book(levels, filled)
     return Fill(True, filled, avg, filled * avg * ins.taker * fee_mult, mid, abs(avg - mid) * filled,
                 filled < qty - 1e-12, book["recv_ms"] - decided_ms, age)

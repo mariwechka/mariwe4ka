@@ -21,6 +21,7 @@ from sqlalchemy import desc, func, select
 from core.config import Settings
 from core.events import EventBus
 from database.models import DecisionRow, PositionRow
+from paper_trading import experimental_control as exp
 from database.session import Database
 from backend import state as st
 
@@ -33,8 +34,10 @@ NOTIFY = {  # event kind -> notification category
     "risk_limits_changed": "risk", "mode_switched": "risk", "mode_fallback": "risk", "mode_requested": "risk",
     "system_started": "risk", "trading_paused": "risk", "trading_resumed": "risk", "settings_deferred": "errors",
     "connection_lost": "errors", "decision": "decisions", "model_trained": "risk",
+    "experimental_open": "trades", "experimental_close": "trades", "experimental_checkpoint": "risk",
+    "experimental_finish": "risk", "experimental_error": "errors",
 }
-HELP = ("/status /balance /positions /profit /signals /history /report /risk\n"
+HELP = ("/status /balance /challenge /positions /strategies /profit /signals /history /report /risk\n"
         "/pause — no new trades\n/resume — lift a pause (does not clear risk halts)\n/stop — EMERGENCY stop: close all, halt")
 
 
@@ -53,8 +56,9 @@ class TelegramBot:
 
     async def send(self, chat_id: int, text: str) -> None:
         try:
-            await self.http.post(f"{self.base}/sendMessage", json={"chat_id": chat_id, "text": text[:4000], "parse_mode": "HTML",
-                                                                     "disable_web_page_preview": True})
+            sent = await self.http.post(f"{self.base}/sendMessage", json={"chat_id": chat_id, "text": text[:4000], "parse_mode": "HTML",
+                                                                        "disable_web_page_preview": True})
+            sent.raise_for_status()
         except httpx.HTTPError as e:
             log.warning("telegram send failed: %s", type(e).__name__)   # never log the URL: it holds the token
 
@@ -76,6 +80,8 @@ class TelegramBot:
         while True:
             try:
                 r = await self.http.get(f"{self.base}/getUpdates", params={"offset": self.offset, "timeout": 30})
+                r.raise_for_status()
+                await self.db.kv_set("telegram_status", {"heartbeat_ms": int(time.time() * 1000)})
                 for upd in r.json().get("result", []):
                     self.offset = upd["update_id"] + 1
                     msg = upd.get("message") or {}
@@ -119,12 +125,41 @@ class TelegramBot:
     async def _ws(self) -> dict:
         return await self.db.kv_get(st.WORKER_STATUS, {})
 
+    async def _experiment(self, active_only: bool = True) -> dict | None:
+        view = await exp.overview(self.db)
+        current = [a for a in view["accounts"] if a["run"] == view["run"]]
+        if not current or (active_only and not any(a["status"] in exp.ACTIVE for a in current)):
+            return None
+        return {**view, "accounts": current}
+
+    @staticmethod
+    def _paper_reply(lines: list[str]) -> str:
+        return "🧪 <b>Experimental Paper Trading · virtual</b>\n" + ("\n".join(lines) or "No records yet.")
+
+    async def cmd_challenge(self, uid: int) -> str:
+        view = await self._experiment(active_only=False)
+        if view is None:
+            return self._paper_reply(["Start the first $10 experiment in the web panel. Target $100 per account."])
+        return self._paper_reply([f"Attempt {view['run']} · target $100 per account",
+                                  *[f"{html.escape(a['name'])}: {a['status']} · ${a['stats'].get('equity', a['cash']):.2f}"
+                                    for a in view["accounts"]]])
+
+    async def cmd_strategies(self, uid: int) -> str:
+        view = await self._experiment(active_only=False)
+        return self._paper_reply([f"{html.escape(a['name'])}: {html.escape(a['config']['strategy'])} · "
+                                  f"{a['stats'].get('trade_count', 0)} closed"
+                                  for a in (view["accounts"] if view else [])] + ["#216 unavailable: original ensemble members missing."])
+
     async def cmd_start(self, uid: int) -> str:
-        return "Trading system bot.\n" + HELP
+        return "Trading system bot · Paper controls.\n" + HELP
 
     cmd_help = cmd_start
 
     async def cmd_status(self, uid: int) -> str:
+        view = await self._experiment()
+        if view:
+            feed = html.escape(view["status"].get("feed", "not reported"))
+            return self._paper_reply([f"Run {view['run']} · OKX {feed}", *[f"{html.escape(a['name'])} · {a['status']}" for a in view["accounts"]]])
         ws, ctl, rs = await self._ws(), await st.get_control(self.db), await self.db.kv_get(st.RISK_STATE, {})
         age = (time.time() * 1000 - ws.get("heartbeat_ms", 0)) / 1000 if ws else None
         state = ("KILL SWITCH" if rs.get("kill_switch") else "CIRCUIT BREAKER" if rs.get("breaker") else
@@ -138,6 +173,8 @@ class TelegramBot:
         return out
 
     async def cmd_balance(self, uid: int) -> str:
+        if await self._experiment():
+            return await self.cmd_challenge(uid)
         ws = await self._ws()
         if ws.get("equity") is None:
             return "No balance reported yet."
@@ -145,6 +182,10 @@ class TelegramBot:
                 f"Exposure: {ws.get('exposure', 0):.2f}\nMode: {ws.get('mode')}{' (virtual)' if ws.get('paper', True) else ''}")
 
     async def cmd_positions(self, uid: int) -> str:
+        view = await self._experiment()
+        if view:
+            return self._paper_reply([f"{html.escape(a['name'])}: {p['symbol']} {'long' if p['dir'] > 0 else 'short'} "
+                                      f"{p['qty']:g} @ {p['entry']:g}" for a in view["accounts"] if (p := a["position"])])
         ws = await self._ws()
         async with self.db.session() as s:
             rows = (await s.execute(select(PositionRow).where(PositionRow.mode == ws.get("mode", "paper"), PositionRow.status == "open"))).scalars().all()
@@ -167,6 +208,10 @@ class TelegramBot:
             return list((await s.execute(q)).scalars().all())
 
     async def cmd_profit(self, uid: int) -> str:
+        view = await self._experiment()
+        if view:
+            return self._paper_reply([f"{html.escape(a['name'])}: net {a['stats'].get('net', 0):+.4f} · "
+                                      f"fees {a['stats'].get('fees', 0):.4f}" for a in view["accounts"]])
         now = datetime.now(timezone.utc)
         parts = []
         for label, since in (("Today", now.replace(hour=0, minute=0, second=0, microsecond=0)), ("7 days", now - timedelta(days=7)), ("All time", None)):
@@ -177,6 +222,10 @@ class TelegramBot:
         return "\n".join(parts)
 
     async def cmd_signals(self, uid: int) -> str:
+        view = await self._experiment()
+        if view:
+            return self._paper_reply([f"{html.escape(a['name'])} · {html.escape(str((a['stats'].get('forecast') or {}).get('target', 'HOLD')))} · "
+                                      f"{html.escape((a['stats'].get('signal') or {}).get('reason', 'waiting for analysis'))}" for a in view["accounts"]])
         syms = (await self._ws()).get("symbols", {})
         if not syms:
             return "No analysis yet."
@@ -189,6 +238,11 @@ class TelegramBot:
         return "\n\n".join(out)
 
     async def cmd_history(self, uid: int) -> str:
+        view = await self._experiment()
+        if view:
+            ledger = await exp.report(self.db, view["run"])
+            return self._paper_reply([f"{t['symbol']} · net {t['pnl']:+.4f} · {html.escape(t['close_reason'])[:100]}"
+                                      for t in ledger["trades"][-10:] if t["pnl"] is not None])
         rows = sorted(await self._closed(), key=lambda r: r.closed_at, reverse=True)[:10]
         if not rows:
             return "No closed trades yet."
@@ -204,6 +258,20 @@ class TelegramBot:
                 f"Breaker: {rs.get('breaker_reason') or 'off'}\nKill switch: {rs.get('kill_reason') or 'off'}")
 
     async def cmd_report(self, uid: int) -> str:
+        view = await self._experiment(active_only=False)
+        if view:
+            lines = [f"Run #{view['run']} · target $100 per account"]
+            for account in view["accounts"]:
+                stats = account["stats"]
+                factor = stats.get("profit_factor")
+                pf = "—" if factor is None else f"{factor:.2f}"
+                lines.append(
+                    f"{html.escape(account['name'])} · {account['status']} · "
+                    f"equity ${stats.get('equity', account['cash']):.2f} · trades {stats.get('trade_count', 0)} · "
+                    f"net {stats.get('net', 0):+.4f} · fees {stats.get('fees', 0):.4f} · "
+                    f"drawdown {stats.get('drawdown', 0):.2%} · PF {pf}"
+                )
+            return self._paper_reply(lines)
         rows = await self._closed()
         pnls = [r.pnl or 0 for r in rows]
         wins = [p for p in pnls if p > 0]
@@ -216,11 +284,17 @@ class TelegramBot:
                             "<b>Decisions:</b> " + ", ".join(f"{a} {n}" for a, n in n_dec), await self.cmd_risk(uid)])
 
     async def cmd_pause(self, uid: int) -> str:
+        view = await self._experiment()
+        if view:
+            return await self._experimental_command(uid, view["run"], "pause")
         await st.update_control(self.db, paused=True)
         await self.db.audit(str(uid), "telegram", "trading_pause", {})
         return "Paused: no new positions. Open positions keep their stops."
 
     async def cmd_resume(self, uid: int) -> str:
+        view = await self._experiment()
+        if view:
+            return await self._experimental_command(uid, view["run"], "resume")
         rs = await self.db.kv_get(st.RISK_STATE, {})
         await st.update_control(self.db, paused=False)
         await self.db.audit(str(uid), "telegram", "trading_resume", {})
@@ -232,9 +306,22 @@ class TelegramBot:
         now = time.time()
         if now - self._stop_confirm.get(uid, 0) > 60:
             self._stop_confirm[uid] = now
+            if await self._experiment():
+                return self._paper_reply(["Send /stop again within 60s to halt and close experimental positions."])
             return "Send /stop again within 60s to confirm EMERGENCY STOP (closes all positions, halts trading)."
         self._stop_confirm.pop(uid, None)
+        view = await self._experiment()
+        if view:
+            return await self._experimental_command(uid, view["run"], "emergency")
         await st.update_control(self.db, kill={"requested": True, "reason": "telegram /stop", "by": f"tg:{uid}"}, paused=True)
         await self.db.audit(str(uid), "telegram", "kill_switch_requested", {})
         await self.bus.publish("kill_requested", {"by": f"tg:{uid}"}, "critical")
         return "🛑 Emergency stop requested. Positions are being closed."
+
+    async def _experimental_command(self, uid: int, run: int, action: str) -> str:
+        try:
+            await exp.request_control(self.db, run, action)
+        except ValueError as error:
+            return self._paper_reply([html.escape(str(error))])
+        await self.db.audit(str(uid), "telegram", "experimental_control", {"run": run, "action": action})
+        return self._paper_reply([f"Run {run}: {action} queued."])

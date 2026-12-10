@@ -1,0 +1,110 @@
+import { useState } from "react";
+import { api, fmt, pct, signed } from "../api";
+import { ActionButton, Badge, Card, Empty, ErrorLine, Stat, tone } from "../components/ui";
+import { usePoll } from "../hooks";
+import { AccountDetail } from "./Challenge";
+
+type Instrument = {
+  symbol: string; turnover: number; spread_bps: number; range_24h: number; minimum_notional: number; lot: number; taker_fee: number;
+};
+type Account = {
+  id: number; run: number; name: string; status: string; cash: number;
+  config: { strategy: string; symbol: string | null; market: string; tf: string };
+  position: { symbol?: string; dir?: number; qty?: number; entry?: number; stop?: number; tp?: number };
+  stats: {
+    equity?: number; net?: number; fees?: number; slippage?: number; funding?: number; drawdown?: number; days_left_main?: number;
+    trade_count?: number; profit_factor?: number | null; progress?: number;
+    signal?: { symbol: string; category: string; reason: string };
+    forecast?: { symbol: string; target: string; regime: string; timeframe: string };
+    forecast_quality?: { resolved: number; correct: number };
+    hypotheses?: { trade_id: number; cause: string; regime: string; strategy: string }[];
+  };
+};
+type Overview = {
+  mode: string; run: number; target: number; accounts: Account[]; unavailable: Record<string, string>;
+  status: { heartbeat_ms?: number; quote_ms?: number; feed?: string; universe?: Instrument[] };
+};
+
+export function Experimental() {
+  const data = usePoll<Overview>("/experimental", 3000);
+  const [password, setPassword] = useState("");
+  const [run, setRun] = useState<number | null>(null);
+  const [detail, setDetail] = useState<number | null>(null);
+  const [notice, setNotice] = useState("");
+  const d = data.data;
+  if (!d) return <ErrorLine error={data.error} />;
+  const shownRun = run ?? d.run;
+  const accounts = d.accounts.filter((account) => account.run === shownRun);
+  const active = accounts.some((account) => ["running", "paused", "stopping"].includes(account.status));
+  const workerOk = Date.now() - (d.status.heartbeat_ms ?? 0) < 60_000;
+  const wsOk = Date.now() - (d.status.quote_ms ?? 0) < 3_000;
+  const action = async (command: string) => {
+    await api.post(command === "start" ? "/experimental/start" : `/experimental/${shownRun}/control/${command}`, { password });
+    if (command === "start") setRun(null);
+    setNotice(command === "start" ? "Experiment created." : "Command accepted. The worker applies it on its next cycle.");
+    await data.reload();
+  };
+  const download = async () => {
+    const report = await api.get<unknown>(`/experimental/${shownRun}/report`);
+    const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `experimental-${shownRun}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  return <div className="page">
+    <h2>Experimental Paper Trading</h2>
+    <p className="banner warn">Virtual accounts on live OKX market data. Each attempt starts at $10 and targets $100.</p>
+    <ErrorLine error={data.error} />
+    <Card title="Connection and controls">
+      <div className="stats">
+        <Stat label="Worker" value={workerOk ? "Online" : "Offline"} />
+        <Stat label="OKX order book" value={wsOk ? "WebSocket connected" : "Waiting for fresh quotes"} />
+        <Stat label="Last quote" value={d.status.quote_ms ? new Date(d.status.quote_ms).toLocaleTimeString() : "—"} />
+      </div>
+      <div className="filters">
+        <label>Attempt history <select aria-label="Attempt history" value={shownRun} onChange={(e) => { setRun(Number(e.target.value)); setDetail(null); }}>
+          {[...new Set(d.accounts.map((a) => a.run))].map((id) => <option key={id} value={id}>Run {id}</option>)}
+          {d.run === 0 && <option value={0}>No attempts</option>}
+        </select></label>
+        <label>Password <input autoComplete="current-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
+        <ActionButton onClick={() => action("start")} disabled={!password || d.accounts.some((a) => ["running", "paused", "stopping"].includes(a.status))}>Start experiment</ActionButton>
+        <ActionButton onClick={() => action("pause")} disabled={!active || !password}>Pause</ActionButton>
+        <ActionButton onClick={() => action("resume")} disabled={!active || !password}>Resume</ActionButton>
+        <ActionButton onClick={() => action("stop")} disabled={!active || !password} confirm="Close open virtual positions and stop this attempt?">Stop</ActionButton>
+        <ActionButton variant="danger" onClick={() => action("emergency")} disabled={!active || !password}
+          confirm="Halt this experimental attempt and request immediate virtual liquidation?">Emergency stop</ActionButton>
+        <ActionButton variant="ghost" onClick={download} disabled={!shownRun}>Download report</ActionButton>
+      </div>
+      {notice && <p role="status">{notice}</p>}
+    </Card>
+    {accounts.length === 0 && <Empty>No experimental attempts yet.</Empty>}
+    {detail !== null && <AccountDetail id={detail} onClose={() => setDetail(null)} />}
+    <div className="grid2">{accounts.map((a) => {
+      const equity = a.stats.equity ?? a.cash;
+      const q = a.stats.forecast_quality;
+      return <Card key={a.id} title={<>{a.name} <Badge tone={a.status === "running" ? "ok" : "muted"}>{a.status}</Badge></>}
+        actions={<ActionButton variant="ghost" onClick={async () => setDetail(a.id)}>History and chart</ActionButton>}>
+        <p className="small">{a.config.strategy} · {a.config.symbol ?? "dynamic spot universe"} · {a.config.market} · {a.config.tf}</p>
+        <div className="stats">
+          <Stat label="Virtual equity" value={`$${fmt(equity)} / $${d.target}`}
+            sub={`cash $${fmt(a.cash)} · drawdown ${pct(a.stats.drawdown)} · main period ${fmt(a.stats.days_left_main, 1)} d left`} />
+          <Stat label="Net P&L" value={signed(a.stats.net)} tone={tone(a.stats.net)}
+            sub={`fees $${fmt(a.stats.fees, 4)} · funding $${fmt(a.stats.funding, 4)} · slippage $${fmt(a.stats.slippage, 4)}`} />
+          <Stat label="Closed trades" value={a.stats.trade_count ?? 0} sub={`profit factor ${fmt(a.stats.profit_factor)}`} />
+          <Stat label="Forecast" value={a.stats.forecast?.target ?? "—"} sub={q?.resolved ? `${q.correct}/${q.resolved} correct` : "No scored forecasts yet"} />
+        </div>
+        <p>{a.stats.signal ? <><Badge tone="info">{a.stats.signal.category}</Badge> {a.stats.signal.symbol} · {a.stats.signal.reason}</> : "Waiting for the first decision."}</p>
+        <p className="small">{a.position.symbol ? `${a.position.symbol} ${a.position.dir === 1 ? "long" : "short"} · qty ${a.position.qty} · entry ${a.position.entry} · stop ${a.position.stop} · target ${a.position.tp ?? "—"}` : "No open virtual position."}</p>
+        {!!a.stats.hypotheses?.length && <p className="small muted">Research review: {a.stats.hypotheses.map((h) => `#${h.trade_id} ${h.cause.replaceAll("_", " ")}`).join(", ")}</p>}
+      </Card>;
+    })}</div>
+    <Card title="Liquid spot shortlist">
+      {d.status.universe?.length ? <div className="table-wrap"><table><thead><tr><th>Instrument</th><th>24h turnover</th><th>24h range</th><th>Spread</th><th>Minimum</th><th>Lot</th><th>Taker fee</th></tr></thead>
+        <tbody>{d.status.universe.map((r) => <tr key={r.symbol}><td>{r.symbol}</td><td>{fmt(r.turnover, 0)}</td><td>{pct(r.range_24h)}</td>
+          <td>{fmt(r.spread_bps)} bps</td><td>${fmt(r.minimum_notional, 4)}</td><td>{r.lot}</td><td>{pct(r.taker_fee)}</td></tr>)}</tbody></table></div> : <Empty>Waiting for instrument discovery.</Empty>}
+      {d.unavailable["216"] && <p className="small muted">#216 · {d.unavailable["216"]}</p>}
+    </Card>
+  </div>;
+}

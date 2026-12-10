@@ -16,7 +16,9 @@ gunzip -c -- "$FILE" | psql_db -d "$staged" -q --single-transaction -f -
 psql_db -d "$staged" --single-transaction -f - <<'SQL'
 SELECT version_num FROM alembic_version;
 SELECT count(*) FROM candles;
-DELETE FROM kv WHERE key IN ('live_permission', 'worker_status', 'close_requests');
+DELETE FROM kv WHERE key IN ('live_permission', 'worker_status', 'experimental_status', 'telegram_status', 'close_requests');
+UPDATE virtual_accounts SET status = 'paused' WHERE kind = 'experimental' AND status = 'running';
+DELETE FROM kv WHERE key LIKE 'experimental_control.%' AND value->>'action' IN ('pause', 'resume');
 INSERT INTO kv (key, value, updated_at) VALUES
   ('control.desired_mode', '{"v":"paper"}', now()),
   ('control.paused', '{"v":true}', now()),
@@ -25,14 +27,14 @@ ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.up
 SQL
 running=$("${dc[@]}" ps --status running --services)
 restart_services() {
-  for service in api worker research backup telegram; do
+  for service in api worker research experimental backup telegram; do
     if grep -Fxq "$service" <<< "$running"; then
       "${dc[@]}" --profile telegram start "$service" || return
     fi
   done
 }
 # Explicit profile includes Telegram even when it was originally started with a profile.
-"${dc[@]}" --profile telegram stop worker telegram api research backup
+"${dc[@]}" --profile telegram stop worker experimental telegram api research backup
 if ! psql_db -d postgres --single-transaction -f - <<SQL
 ALTER DATABASE ats RENAME TO $previous;
 ALTER DATABASE $staged RENAME TO ats;

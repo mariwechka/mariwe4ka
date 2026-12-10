@@ -5,6 +5,7 @@ import { api, getToken, setToken } from "./api";
 import { useEvents } from "./hooks";
 import { Challenge } from "./pages/Challenge";
 import { Dashboard } from "./pages/Dashboard";
+import { Experimental } from "./pages/Experimental";
 import { History } from "./pages/History";
 import { Market } from "./pages/Market";
 import { Research } from "./pages/Research";
@@ -42,7 +43,7 @@ const Login = ({ onLogin }: { onLogin: () => void }) => {
   );
 };
 
-const NAV = [["/", "Dashboard"], ["/market", "Market"], ["/history", "History"], ["/strategies", "Strategies"], ["/research", "Research Lab"], ["/challenge", "Small Capital"], ["/risk", "Risk"], ["/settings", "Settings"]] as const;
+const NAV = [["/", "Dashboard"], ["/market", "Market"], ["/history", "History"], ["/strategies", "Strategies"], ["/research", "Research Lab"], ["/challenge", "Validated Challenge"], ["/experimental", "Experimental Paper"], ["/risk", "Risk"], ["/settings", "Settings"]] as const;
 
 const Shell = () => {
   const events = useEvents();
@@ -61,6 +62,7 @@ const Shell = () => {
           <Route path="/strategies" element={<Strategies />} />
           <Route path="/research" element={<Research />} />
           <Route path="/challenge" element={<Challenge />} />
+          <Route path="/experimental" element={<Experimental />} />
           <Route path="/risk" element={<Risk />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" />} />

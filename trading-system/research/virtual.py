@@ -73,7 +73,7 @@ async def funding_cost(mkt: OKXPublic, p: dict, until_ms: int) -> float:
 
 async def open_position(db, mkt: OKXPublic, acc: VirtualAccount, *, symbol: str, market: str, direction: int, qty: float,
                         stop_d: float, tp_d: float | None, reason: str, max_slip_bps: float, decided_ms: int,
-                        source: str = "") -> tuple[bool, str]:
+                        source: str = "", context: dict | None = None, entry_guard=None) -> tuple[bool, str]:
     ins = await mkt.instrument(symbol, market)
     if direction < 0 and not ins.shorts:
         return False, "instrument does not support shorts"
@@ -85,18 +85,28 @@ async def open_position(db, mkt: OKXPublic, acc: VirtualAccount, *, symbol: str,
         await event(db, acc.id, "reject", {"symbol": symbol, "dir": direction, "qty": qty, "reason": f.reason, "source": source})
         return False, f.reason
     async with db.session() as s, s.begin():
-        tr = VirtualTrade(account_id=acc.id, symbol=symbol, direction=direction, qty=f.qty, entry_ts=now_ms(), entry_price=f.avg,
+        current = await s.get(VirtualAccount, acc.id, with_for_update=True)
+        if current is None or current.position or current.status != "running":
+            return False, "account already has a position or is not running"
+        if entry_guard is not None and not await entry_guard(s):
+            return False, "entries paused or stopped"
+        if f.qty * f.avg + f.fee > current.cash + 1e-9:
+            return False, "insufficient virtual balance"
+        ts = now_ms()
+        tr = VirtualTrade(account_id=acc.id, symbol=symbol, direction=direction, qty=f.qty, entry_ts=ts, entry_price=f.avg,
                           fees=f.fee, slippage_cost=f.slippage_cost, reason_open=reason[:1000],
-                          detail={"open_fill": f.to_dict(), "market": market, "source": source, "requested_qty": qty})
+                          detail={"open_fill": f.to_dict(), "market": market, "source": source, "requested_qty": qty,
+                                  "context": context or {}})
         s.add(tr)
         await s.flush()
-        tid = tr.id
-    acc.cash -= f.fee
-    acc.position = {"trade_id": tid, "symbol": symbol, "market": market, "inst_id": ins.inst_id, "dir": direction, "qty": f.qty,
-                    "entry": f.avg, "entry_ts": now_ms(), "stop": f.avg - direction * stop_d,
-                    "tp": (f.avg + direction * tp_d) if tp_d else None, "fees": f.fee, "source": source}
-    await save(db, acc)
-    await event(db, acc.id, "open", {"trade_id": tid, "symbol": symbol, "dir": direction, "fill": f.to_dict(), "reason": reason})
+        current.cash -= f.fee
+        current.position = {"trade_id": tr.id, "symbol": symbol, "market": market, "inst_id": ins.inst_id, "dir": direction,
+                            "qty": f.qty, "entry": f.avg, "entry_ts": ts, "stop": f.avg - direction * stop_d,
+                            "tp": (f.avg + direction * tp_d) if tp_d else None, "fees": f.fee, "source": source}
+        current.state = acc.state
+        s.add(VirtualEvent(account_id=acc.id, ts=ts, kind="open",
+                           detail={"trade_id": tr.id, "symbol": symbol, "dir": direction, "fill": f.to_dict(), "reason": reason}))
+    acc.cash, acc.position = current.cash, current.position
     return True, f"filled {f.qty:g} @ {f.avg:g}" + (" (partial)" if f.partial else "")
 
 
@@ -113,10 +123,16 @@ async def close_position(db, mkt: OKXPublic, acc: VirtualAccount, reason: str, m
         return False
     fund = await funding_cost(mkt, {**p, "qty": f.qty}, now_ms())   # funding on the part being closed
     gross = p["dir"] * (f.avg - p["entry"]) * f.qty
-    acc.cash += gross - f.fee - fund
     left = p["qty"] - f.qty
     partial = left > ins.qty_step / 2
     async with db.session() as s, s.begin():
+        current = await s.get(VirtualAccount, acc.id, with_for_update=True)
+        if current is None or not current.position:
+            acc.position = {}
+            return True
+        if (current.position["trade_id"] != p["trade_id"] or current.position["qty"] != p["qty"]):
+            acc.cash, acc.position = current.cash, current.position
+            return False
         tr = await s.get(VirtualTrade, p["trade_id"])
         d = dict(tr.detail)
         d["gross"] = d.get("gross", 0.0) + gross
@@ -131,23 +147,25 @@ async def close_position(db, mkt: OKXPublic, acc: VirtualAccount, reason: str, m
             d["ret"] = tr.pnl / (p["entry"] * tr.qty)
             d["fee_source"] = FEE_SOURCE
         tr.detail = d
-    if partial:
-        acc.position = {**p, "qty": left}
-    else:
-        acc.position = {}
-    await save(db, acc)
-    await event(db, acc.id, "close", {"trade_id": p["trade_id"], "fill": f.to_dict(), "funding": fund, "gross": gross, "reason": reason,
-                                      "partial": partial})
+        current.cash += gross - f.fee - fund
+        current.position = {**p, "qty": left} if partial else {}
+        s.add(VirtualEvent(account_id=acc.id, ts=now_ms(), kind="close",
+                           detail={"trade_id": p["trade_id"], "fill": f.to_dict(), "funding": fund, "gross": gross,
+                                   "reason": reason, "partial": partial, "cash": current.cash}))
+    acc.cash, acc.position = current.cash, current.position
     return not acc.position
 
 
-async def protective_check(db, mkt: OKXPublic, acc: VirtualAccount) -> str | None:
+async def protective_check(db, mkt: OKXPublic, acc: VirtualAccount, book: dict | None = None,
+                           max_slip_bps: float = 50.0) -> str | None:
     """Stop / take-profit against the live book (exit side). Fills at the book when detected, so a gap
     or a missed poll is paid in full: never at the (no longer quoted) stop price."""
     p = acc.position
     if not p:
         return None
-    book = await mkt.book(p["symbol"], p["market"])
+    book = book if book is not None else await mkt.book(p["symbol"], p["market"])
+    if not book["bids"] or not book["asks"] or not -1000 <= now_ms() - book["ts"] <= 3000:
+        return None
     px = book["bids"][0][0] if p["dir"] > 0 else book["asks"][0][0]
     if (p["dir"] > 0 and px <= p["stop"]) or (p["dir"] < 0 and px >= p["stop"]):
         why = f"stop {p['stop']:.6g} hit (exit-side price {px:.6g})"
@@ -155,6 +173,6 @@ async def protective_check(db, mkt: OKXPublic, acc: VirtualAccount) -> str | Non
         why = f"take-profit {p['tp']:.6g} hit (exit-side price {px:.6g})"
     else:
         return None
-    if await close_position(db, mkt, acc, why):
+    if await close_position(db, mkt, acc, why, max_slip_bps):
         return why
     return None

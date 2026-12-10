@@ -1,6 +1,6 @@
 # Развёртывание на VPS с нуля
 
-Инструкция для Ubuntu 22.04/24.04. Результаты последней проверки приведены в [отчёте этапа 20](PAPER_READINESS_REPORT.md).
+Инструкция для Ubuntu 22.04/24.04. Результаты последней проверки приведены в [отчёте этапов 20–25](PRODUCTION_READINESS_REPORT.md).
 
 ## 0. Что понадобится
 
@@ -26,7 +26,7 @@ PasswordAuthentication no
 
 Скопируйте и запустите скрипт подготовки (Docker, ufw 22/80/443, fail2ban, автообновления безопасности, NTP):
 ```bash
-sudo bash install_ubuntu.sh
+sudo bash deployment/install_ubuntu.sh
 sudo usermod -aG docker trader   # перелогиньтесь после этого
 ```
 
@@ -40,10 +40,7 @@ cd ~/ats/trading-system
 ## 3. Секреты (`.env`)
 
 ```bash
-python3 deployment/init_paper_env.py
-chmod 600 .env
-install -d -m 0700 deployment/backups
-deployment/check_secrets.sh
+./setup.sh
 ```
 Скрипт создаёт файл с правами 0600, генерирует пароль PostgreSQL и JWT-секрет и сохраняет scrypt-хэш введённого пароля панели. Укажите `DOMAIN` и `ACME_EMAIL`. Оставьте `LIVE_TRADING_ALLOWED=false`, `HARD_MAX_LEVERAGE=1` и пустые `EXCHANGE_API_*`. Для Paper оставьте `TESTNET_*` пустыми. Токен и разрешённые ID Telegram задаются только при подключении бота.
 
@@ -52,19 +49,16 @@ Docker передаёт значения из `.env` как переменные
 ## 4. Запуск
 
 ```bash
-alias dc='docker compose -f deployment/docker-compose.yml --env-file .env'
-dc build
-dc up -d                     # postgres, redis, api, worker, research, web (Caddy), autoheal, backup
-dc --profile telegram up -d  # если нужен Telegram-бот
-dc ps
+./start.sh
+./status.sh
 curl --fail --silent https://trade.example.com/api/health
 ```
 
-Откройте `https://DOMAIN`, войдите (`ADMIN_USERNAME` / ваш пароль). Вверху панели — баннер PAPER.
+Откройте `https://DOMAIN`, войдите (`ADMIN_USERNAME` / ваш пароль). Для отдельного экспериментального счёта откройте Experimental Paper и запустите попытку. При заданном токене Telegram скрипт автоматически включает профиль бота.
 
 Что делает Compose:
 * `restart: unless-stopped` + `systemctl enable docker` — автозапуск после перезагрузки и после падения процесса;
-* `autoheal` перезапускает помеченные контейнеры API, worker и research при `unhealthy`. Worker считается нездоровым, если его heartbeat в БД старше 90 с. Доступ autoheal к сокету Docker даёт полномочия администратора Docker.
+* `autoheal` перезапускает помеченные контейнеры API, worker, research и experimental при `unhealthy`. Worker считается нездоровым, если его heartbeat в БД старше 90 с. Доступ autoheal к сокету Docker даёт полномочия администратора Docker.
 * логи — json-file, 5 × 10 МБ на контейнер;
 * Postgres/Redis/API наружу не публикуются, только Caddy на 80/443;
 * `backup` — ежесуточный `pg_dump` в `deployment/backups/`, хранение 14 дней (`BACKUP_KEEP_DAYS`).

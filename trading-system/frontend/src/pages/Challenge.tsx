@@ -33,8 +33,8 @@ const t = (ms: number) => new Date(ms).toISOString().replace("T", " ").slice(0, 
 const n = (v: unknown) => (typeof v === "number" ? v : null);
 const usd = (v: number | null | undefined, d = 2) => (v === null || v === undefined ? "—" : `$${fmt(v, d)}`);
 
-const AccountDetail = ({ id, onClose }: { id: number; onClose: () => void }) => {
-  const d = usePoll<Detail>(`/virtual/${id}`, 30000);
+export const AccountDetail = ({ id, onClose }: { id: number; onClose: () => void }) => {
+  const d = usePoll<Detail>(`/virtual/${id}`, 5000);
   if (!d.data) return <Card title={`Account #${id}`}><ErrorLine error={d.error} /></Card>;
   const a = d.data;
   const fees = a.trades.reduce((s, x) => s + x.fees, 0), slip = a.trades.reduce((s, x) => s + x.slippage_cost, 0);
@@ -47,7 +47,7 @@ const AccountDetail = ({ id, onClose }: { id: number; onClose: () => void }) => 
         <Stat label="Config hash" value={<span className="mono small">{a.config_hash.slice(0, 16)}</span>} sub={`code ${a.version} · started ${a.started_at.slice(0, 16)}`} />
       </div>
       <h4>Balance</h4>
-      {a.equity.length > 1 ? <LineChart points={a.equity.map((p) => ({ t: new Date(p.ts).toISOString(), v: p.equity }))} height={180} /> : <Empty>Not enough equity points yet (one every 10 minutes).</Empty>}
+      {a.equity.length > 1 ? <LineChart points={a.equity.map((p) => ({ t: new Date(p.ts).toISOString(), v: p.equity }))} height={180} /> : <Empty>Waiting for equity history.</Empty>}
       <h4>Virtual trades</h4>
       {a.trades.length === 0 ? <Empty>No virtual trades.</Empty> : (
         <div className="table-wrap"><table>

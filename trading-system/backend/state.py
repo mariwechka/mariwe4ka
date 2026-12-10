@@ -38,7 +38,8 @@ async def get_limits(db: Database) -> RiskLimits:
 
 async def get_decision_cfg(db: Database) -> DecisionConfig:
     d = await db.kv_get(DECISION, {})
-    return DecisionConfig(**{k: v for k, v in d.items() if k in DecisionConfig.__dataclass_fields__})
+    return DecisionConfig(**{k: v for k, v in d.items() if k in DecisionConfig.__dataclass_fields__ and k != "require_validated"},
+                          require_validated=True)
 
 
 def decision_defaults() -> dict:

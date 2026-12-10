@@ -22,6 +22,7 @@ COPY telegram_bot telegram_bot
 COPY database database
 COPY monitoring monitoring
 COPY research research
+COPY docs/research/experiments_2026-12-10_stage19.csv docs/research/
 COPY tests tests
 COPY pyproject.toml .
 RUN useradd --uid 10001 --create-home ats && mkdir -p /app/data && chown ats /app/data
