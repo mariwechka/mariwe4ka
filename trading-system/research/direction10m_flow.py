@@ -95,6 +95,22 @@ def compare(candles: pd.DataFrame, volumes: pd.DataFrame, rules: Rules, now_ms: 
     return result
 
 
+def load_market_history(candles_dir: Path, archives_dir: Path, symbol: str,
+                        from_day: date, through_day: date) -> tuple[pd.DataFrame, pd.DataFrame]:
+    if through_day < from_day:
+        raise ValueError("--through-day cannot precede --from-day")
+    instrument = symbol.replace("/", "-")
+    days = pd.date_range(from_day, through_day)
+    paths = [archives_dir / f"{instrument}-trades-{day:%Y-%m-%d}.zip" for day in days]
+    missing = [path.name for path in paths if not path.is_file()]
+    if missing:
+        raise ValueError("missing trade archives: " + ", ".join(missing))
+    candles = load(candles_dir, symbol, "1m")
+    if candles.empty:
+        raise ValueError("minute candle cache is empty")
+    return candles, pd.concat(minute_volumes(path, instrument) for path in paths)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candles-dir", type=Path, required=True, help="root of the existing OKX candle cache")
@@ -105,19 +121,12 @@ def main() -> None:
     parser.add_argument("--through-day", type=date.fromisoformat, required=True)
     parser.add_argument("--calibrate", action="store_true", help="compare claimed probabilities before and after calibration")
     args = parser.parse_args()
-    rules = Rules(args.symbol, args.payout)
-    if args.through_day < args.from_day:
-        parser.error("--through-day cannot precede --from-day")
-    instrument = rules.symbol.replace("/", "-")
-    days = pd.date_range(args.from_day, args.through_day)
-    paths = [args.archives_dir / f"{instrument}-trades-{day:%Y-%m-%d}.zip" for day in days]
-    missing = [path.name for path in paths if not path.is_file()]
-    if missing:
-        parser.error("missing trade archives: " + ", ".join(missing))
-    candles = load(args.candles_dir, rules.symbol, "1m")
-    if candles.empty:
-        parser.error("minute candle cache is empty")
-    volumes = pd.concat(minute_volumes(path, instrument) for path in paths)
+    try:
+        rules = Rules(args.symbol, args.payout)
+        candles, volumes = load_market_history(args.candles_dir, args.archives_dir, rules.symbol,
+                                               args.from_day, args.through_day)
+    except ValueError as error:
+        parser.error(str(error))
     now_ms = time.time_ns() // 1_000_000
     if args.calibrate:
         _, features, quality = matched_features(candles, volumes, now_ms)
