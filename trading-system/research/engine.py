@@ -200,6 +200,17 @@ class Experiment:
                    and v["oos_trades"] >= MIN_REGIME_TRADES and v["oos_mean"] > 0]
         return {"by_regime": out, "allowed": allowed}
 
+    def crash_days(self, res: Result) -> dict:
+        """Historical stress: the strategy on the 5 % worst days of the underlying in the OOS period (reported)."""
+        lo, hi = self.split.val[0], self.split.hold[1]
+        strat = daily_returns(res.bar_ret[lo:hi], res.ts[lo:hi])
+        c = self.F.close.iloc[lo:hi]
+        under = c.groupby(pd.to_datetime(self.F.df["ts"].iloc[lo:hi], unit="ms", utc=True).dt.floor("1D").to_numpy()).last().pct_change().dropna()
+        worst = under[under <= under.quantile(0.05)].index
+        s = strat.reindex(worst).fillna(0)
+        return {"days": int(len(worst)), "underlying_mean": float(under.loc[worst].mean()) if len(worst) else 0.0,
+                "strategy_mean": float(s.mean()) if len(s) else 0.0, "strategy_worst_day": float(s.min()) if len(s) else 0.0}
+
     def baseline(self) -> dict:
         c = self.F.close.to_numpy()
         a, b = self.split.val[0], self.split.hold[1] - 1
@@ -269,6 +280,7 @@ class Experiment:
         chk["monte_carlo"] = stats.monte_carlo(oos["_trade_rets"])
         if chk["monte_carlo"] and chk["monte_carlo"]["dd_p95"] > MAX_MC_DD_P95:
             reasons.append(f"Monte Carlo 95th percentile drawdown {chk['monte_carlo']['dd_p95']:.0%} > {MAX_MC_DD_P95:.0%}")
+        chk["crash_days"] = self.crash_days(res)
         chk["regimes"] = self.regimes(res)
         if not chk["regimes"]["allowed"]:
             reasons.append("no market regime with a positive edge on both development and OOS data")

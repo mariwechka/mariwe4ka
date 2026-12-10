@@ -67,6 +67,8 @@ const ExperimentDetail = ({ id, onClose, onChange }: { id: number; onClose: () =
               {"sensitivity" in checks && <tr><td>±20% parameter variants profitable</td><td>{pct(checks.sensitivity.positive_share as number, 0)}</td></tr>}
               {"walk_forward" in checks && <tr><td>Walk-forward folds positive / compounded</td><td>{pct(checks.walk_forward.positive_share as number, 0)} / {pct(checks.walk_forward.compounded_return as number)}</td></tr>}
               {"monte_carlo" in checks && <tr><td>Monte Carlo drawdown median / 95th pct, P(loss)</td><td>{pct(checks.monte_carlo.dd_median as number)} / {pct(checks.monte_carlo.dd_p95 as number)}, {pct(checks.monte_carlo.p_loss as number)}</td></tr>}
+              {"crash_days" in checks && <tr><td>Stress: {String(checks.crash_days.days)} worst days of the asset (asset / strategy mean)</td><td>{pct(checks.crash_days.underlying_mean as number)} / {pct(checks.crash_days.strategy_mean as number)}</td></tr>}
+              {"fee_curve" in checks && <tr><td>OOS return at fee multiples ×0.5 / ×1 / ×1.5 / ×2 / ×3</td><td>{(checks.fee_curve as unknown as { oos_return: number }[]).map((f) => pct(f.oos_return, 1)).join(" / ")}</td></tr>}
               {"regimes" in checks && <tr><td>Market states with an edge</td><td>{((checks.regimes.allowed as string[]) ?? []).join(", ") || "none"}</td></tr>}
               {"baseline" in checks && <tr><td>Buy & hold over the same OOS period</td><td>{pct(checks.baseline.buy_and_hold_oos as number)}</td></tr>}
             </tbody>

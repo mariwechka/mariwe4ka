@@ -7,8 +7,10 @@ ML-прогноз (только как фильтр), движок решени�
 **По умолчанию система работает только в Paper Trading** (виртуальный счёт, реальные котировки OKX).
 Реальная торговля выключена на нескольких независимых уровнях — см. [docs/LIVE_READINESS.md](docs/LIVE_READINESS.md).
 
-> Торговля сопряжена с риском потери капитала. Результаты бэктестов на реальных данных OKX
-> **отрицательные** (см. [docs/WORKLOG.md](docs/WORKLOG.md)). Система не является проверенно прибыльной.
+> Торговля сопряжена с риском потери капитала. Исследование стратегий на реальных данных OKX
+> (этап 18, [docs/STRATEGY_RESEARCH_REPORT.md](docs/STRATEGY_RESEARCH_REPORT.md)) **не нашло ни одной стратегии
+> с устойчивым преимуществом после издержек**. Поэтому система по умолчанию **не торгует вовсе**: она открывает
+> сделки только по стратегиям, прошедшим независимую проверку и одобренным пользователем.
 
 ## Быстрый старт (локально, Paper)
 
@@ -27,11 +29,22 @@ python -m backend.main all                       # worker + api + bot в одн�
 
 Продакшн на VPS (Docker Compose, HTTPS, бэкапы, автоперезапуск): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
+## Strategy Research Lab
+
+```bash
+python -m research.data BTC/USDT,ETH/USDT 1h,4h ./data          # история OKX (публичный API, без ключей)
+python -m research.runner BTC/USDT,ETH/USDT 1h,4h "" 80 3        # эксперименты: стратегии x рынки, 80 trials, 3 процесса
+python -m backend.main research                                  # круглосуточный режим (в Docker это сервис research)
+```
+Результаты — в БД, в панели (раздел Research Lab) и в `data/reports/research_latest.md`.
+Протокол проверки и критерии описаны в `research/engine.py` и в отчёте.
+
 ## Тесты
 
 ```bash
 python -m pytest -q                       # офлайн: реальные исторические данные OKX в tests/data + синтетика
 RUN_NETWORK_TESTS=1 python -m pytest -q   # + живые публичные API OKX (REST, WebSocket, бумажный ордер по реальному стакану)
+RUN_DEMO_TESTS=1 python -m pytest -v tests/test_okx_demo.py   # OKX Demo Trading, нужны TESTNET_* ключи
 (cd frontend && npm run build)            # строгая проверка типов TypeScript + сборка
 ```
 
@@ -49,6 +62,7 @@ RUN_NETWORK_TESTS=1 python -m pytest -q   # + живые публичные API 
 | `risk_management/` | лимиты, размер позиции, стопы, трейлинг, circuit breaker, kill switch |
 | `execution_engine/` | write-ahead ордера, идемпотентные client id, подтверждение исполнения, восстановление, сверка с биржей |
 | `paper_trading/` | симулятор исполнения по реальному стакану |
+| `research/` | Strategy Research Engine: история OKX, быстрый симулятор, 11 стратегий, Optuna, независимая проверка, ML-исследование, анализ капитала $10, 24/7 процесс |
 | `backtesting/` | бэктестер с издержками/частичными исполнениями/фандингом, метрики, baseline, walk-forward, стресс-тесты |
 | `backend/` | FastAPI, торговый сервис (worker), ворота live-режима, аутентификация |
 | `frontend/` | тёмная адаптивная панель (React + TypeScript) |
@@ -63,7 +77,7 @@ RUN_NETWORK_TESTS=1 python -m pytest -q   # + живые публичные API 
 * Python 3.12 в Docker-образе (локальная разработка проверялась и на 3.13).
 * Основной адаптер — OKX, а не Binance: из среды разработки Binance отвечал 451, Bybit — 403; у OKX есть официальный demo-режим (testnet).
 * Telegram — прямой HTTP Bot API через `httpx` вместо отдельного фреймворка (меньше зависимостей).
-* Миграции: `create_all` вместо Alembic (см. `shortcut:` в `database/models.py`).
+* Optuna + numba для исследования стратегий (тысячи конфигураций за минуты).
 
 ## Документация
 
@@ -72,4 +86,5 @@ RUN_NETWORK_TESTS=1 python -m pytest -q   # + живые публичные API 
 * [docs/ADAPTERS.md](docs/ADAPTERS.md) — биржевые адаптеры, ключи, testnet
 * [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) — аудит безопасности
 * [docs/LIVE_READINESS.md](docs/LIVE_READINESS.md) — проверка готовности к реальной торговле (не активирована)
+* [docs/STRATEGY_RESEARCH_REPORT.md](docs/STRATEGY_RESEARCH_REPORT.md) — исследование стратегий (этап 18)
 * [docs/WORKLOG.md](docs/WORKLOG.md) — журнал работ и результаты всех проверок

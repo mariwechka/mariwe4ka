@@ -62,7 +62,7 @@ cp .env.example .env && chmod 600 .env
 ```bash
 alias dc='docker compose -f deployment/docker-compose.yml --env-file .env'
 dc build
-dc up -d                     # postgres, redis, api, worker, web (Caddy), autoheal, backup
+dc up -d                     # postgres, redis, api, worker, research, web (Caddy), autoheal, backup
 dc --profile telegram up -d  # если нужен Telegram-бот
 dc ps                        # все сервисы должны стать healthy за ~1 мин
 curl -s https://$DOMAIN/api/health
@@ -76,6 +76,8 @@ curl -s https://$DOMAIN/api/health
 * логи — json-file, 5 × 10 МБ на контейнер;
 * Postgres/Redis/API наружу не публикуются, только Caddy на 80/443;
 * `backup` — ежесуточный `pg_dump` в `deployment/backups/`, хранение 14 дней (`BACKUP_KEEP_DAYS`).
+* `research` — круглосуточный исследовательский процесс (Strategy Research Lab): докачивает историю OKX, раз в `RESEARCH_REFRESH_DAYS` перепроверяет все стратегии, пишет отчёт `data/reports/research_latest.md` в том `ats_data`. Ограничен `RESEARCH_CPUS` (по умолчанию 1 ядро) и 3 ГБ памяти, чтобы не мешать торговому процессу. Первый полный прогон на 2 vCPU занимает несколько часов (скачивание ~1–2 ч + эксперименты). Сам ничего не торгует.
+* Схема БД обновляется миграциями Alembic автоматически при старте (`database/migrations`).
 
 После рестарта worker **никогда** не включает live самостоятельно, если разрешение отозвано, сработал breaker/kill switch или не проходит любая проверка — он падает в paper.
 
@@ -89,6 +91,8 @@ curl -s https://$DOMAIN/api/health
 | Восстановление | `deployment/restore.sh deployment/backups/ats-….sql.gz` |
 | Обновление | `deployment/update.sh` — бэкап → `git pull` → сборка → тесты внутри нового образа → перезапуск; при падении тестов старые контейнеры продолжают работать |
 | Экстренная остановка | панель → Risk → Kill switch, или `/stop` в Telegram (двойное подтверждение), или `dc stop worker` |
+| Проверка хранения секретов | `deployment/check_secrets.sh` (права `.env` 600, не в Git и не в истории, JWT/хэш пароля, плечо) |
+| Отчёт исследований | `dc exec research cat /app/data/reports/research_latest.md` или панель → Research Lab |
 | Копия бэкапов вне сервера | `rsync`/`rclone` каталога `deployment/backups/` — настройте сами, на сервере хранится только локальная копия |
 
 ## 6. Проверка после развёртывания
@@ -104,6 +108,11 @@ curl -s https://$DOMAIN/api/health
 1. okx.com → Trade → Demo Trading → Personal center → Demo Trading API → создайте ключ с правом **Trade** (без Withdraw), привяжите IP сервера.
 2. Впишите в `.env` `TESTNET_API_KEY/SECRET/PASSWORD`, `dc up -d`.
 3. Панель → Settings → «Check testnet key» (показывает права ключа; ключ с правом вывода не проходит проверку готовности).
-4. Settings → «Check testnet readiness», затем переключите режим на Testnet.
+4. Сквозная проверка OKX Demo Trading (баланс, уровень комиссий, лимитный ордер с поиском по client id и отменой, защита от дубля client id, рыночная покупка минимального объёма с биржевым OCO стоп-лосс/тейк-профит, закрытие с отменой OCO, сверка):
+   ```bash
+   dc run --rm --no-deps -e RUN_DEMO_TESTS=1 api python -m pytest -v tests/test_okx_demo.py
+   ```
+   Все 4 теста должны пройти. Если OKX отклонит OCO на споте с ошибкой `tdMode`, проверьте режим счёта (Settings → Account mode: «Spot mode» использует `tdMode=cash`).
+5. Settings → «Check testnet readiness», затем переключите режим на Testnet.
 
-Testnet-режим из среды разработки **не проверялся** (нет ключей) — см. [WORKLOG.md](WORKLOG.md).
+Testnet-режим из среды разработки **не проверялся** (нет demo-ключей): тесты подготовлены, но не запускались — см. [WORKLOG.md](WORKLOG.md).
