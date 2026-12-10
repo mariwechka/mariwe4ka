@@ -51,6 +51,20 @@ class ExchangeAdapter(ABC):
     @abstractmethod
     async def fetch_order(self, client_id: str, symbol: str, exchange_id: str | None = None) -> OrderResult | None: ...
 
+    # --- exchange-native protective orders (stop-loss + take-profit as one OCO) -------------------
+    supports_protective: bool = False
+
+    async def place_protective(self, symbol: str, side: str, qty: float, stop: float, take_profit: float,
+                               client_id: str) -> OrderResult:
+        raise ExchangeError("protective orders not supported by this adapter")
+
+    async def cancel_protective(self, symbol: str, exchange_id: str) -> None:
+        raise ExchangeError("protective orders not supported by this adapter")
+
+    async def fetch_protective(self, symbol: str, exchange_id: str) -> OrderResult | None:
+        """Status of the protective order; once triggered, filled/avg_price/fee describe the closing fill."""
+        raise ExchangeError("protective orders not supported by this adapter")
+
     async def check_key_permissions(self) -> dict:
         """{'can_trade': bool|None, 'can_withdraw': bool|None, 'detail': str}. None = unknown."""
         return {"can_trade": None, "can_withdraw": None, "detail": "not supported by adapter"}

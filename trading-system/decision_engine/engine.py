@@ -24,6 +24,9 @@ class DecisionConfig:
     slippage_bps: float = 5.0
     ml_veto_margin: float = 0.10
     ml_weight_cap: float = 0.5
+    # trade only research-validated, user-approved strategies (always enforced outside paper mode);
+    # False = the legacy 8-strategy vote, allowed in PAPER only, for comparison
+    require_validated: bool = True
 
 
 @dataclass

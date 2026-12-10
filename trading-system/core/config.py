@@ -34,6 +34,12 @@ class Settings(BaseSettings):
     timeframes: str = "1m,5m,15m,1h,4h"
     decision_timeframe: str = "15m"
     paper_start_balance: float = 10_000.0
+    # strategy research process (python -m backend.main research)
+    research_symbols: str = "BTC/USDT,ETH/USDT,SOL/USDT,XRP/USDT,DOGE/USDT,NEAR/USDT"
+    research_timeframes: str = "1m,3m,5m,15m,30m,1h,4h"
+    research_trials: int = 80
+    research_workers: int = 2
+    research_refresh_days: float = 7.0
     quote_currency: str = "USDT"
     loop_interval_s: float = 15.0
 

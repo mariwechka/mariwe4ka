@@ -8,6 +8,11 @@ Order lifecycle (write-ahead, so a crash at any point is recoverable):
   4. only confirmed fills create / shrink positions.
 On start-up `recover()` resolves every non-terminal order against the exchange and then
 `reconcile()` compares local positions with the venue; a mismatch trips the breaker.
+
+Protection: where the venue supports it (OKX OCO algo orders), every open position also carries an
+exchange-side stop-loss + take-profit, so it stays protected if this server or its network dies.
+The worker keeps checking stops itself as a second line. `sync_protection()` (every cycle) books
+positions the exchange closed, re-places missing protection and resizes it after partial closes.
 """
 from __future__ import annotations
 
@@ -155,6 +160,7 @@ class ExecutionEngine:
                 await s.flush()
                 row = (await s.execute(select(OrderRow).where(OrderRow.client_id == req.client_id))).scalar_one()
                 row.position_id = pos.id
+            await self._protect(pos.id)
             await self._emit("position_opened", {"symbol": d.symbol, "direction": pos.direction, "qty": pos.qty,
                                                  "price": pos.entry_price, "stop": pos.stop_loss, "target": pos.take_profit,
                                                  "partial": res.status != OrderStatus.FILLED, "slippage_bps": round(slip, 2),
@@ -170,6 +176,10 @@ class ExecutionEngine:
                 return True
             if await self._has_inflight(p.symbol):
                 return False
+            if p.protective_state == "active":
+                state = await self._unprotect(p)
+                if state != "canceled":
+                    return state == "triggered"   # triggered: the exchange closed it; live: retry next cycle
             side = Side.SELL if p.direction == str(Direction.LONG) else Side.BUY
             qty = p.qty
             if getattr(self.adapter, "market_type", "") == "spot" and self.mode in ("testnet", "live"):
@@ -201,6 +211,8 @@ class ExecutionEngine:
                     p.qty = remaining
                     done = False
                 pnl, sym, direction = p.pnl, p.symbol, p.direction
+            if not done:
+                await self._protect(pos_id)   # resize protection to the remaining quantity
             await self._emit("position_closed" if done else "position_reduced",
                              {"symbol": sym, "direction": direction, "price": res.avg_price, "pnl": round(pnl or 0, 4),
                               "reason": reason, "mode": self.mode}, "info")
@@ -209,8 +221,101 @@ class ExecutionEngine:
     async def update_stop(self, pos_id: int, stop: float) -> None:
         async with self.db.session() as s, s.begin():
             p = await s.get(PositionRow, pos_id)
-            if p and p.status == "open":
-                p.stop_loss = stop
+            if not p or p.status != "open":
+                return
+            old = p.stop_loss
+            p.stop_loss = stop
+        # move the exchange stop only for meaningful changes (each move is a cancel + new order)
+        if p.protective_state == "active" and (not old or abs(stop - old) / old > 0.002):
+            async with self._lock:
+                if await self._unprotect(p) == "canceled":
+                    await self._protect(pos_id)
+
+    # --- exchange-native protection ------------------------------------------------------
+    async def _set_protection(self, pos_id: int, exchange_id: str | None, state: str) -> None:
+        async with self.db.session() as s, s.begin():
+            p = await s.get(PositionRow, pos_id)
+            p.protective_id, p.protective_state = exchange_id, state
+
+    async def _protect(self, pos_id: int) -> None:
+        if not self.adapter.supports_protective:
+            return
+        async with self.db.session() as s:
+            p = await s.get(PositionRow, pos_id)
+        if p is None or p.status != "open" or not p.stop_loss or not p.take_profit:
+            return
+        side = "sell" if p.direction == str(Direction.LONG) else "buy"
+        cid = client_id(self.mode, "protect", pos_id, now_ms())
+        try:
+            res = await self.adapter.place_protective(p.symbol, side, p.qty, p.stop_loss, p.take_profit, cid)
+            ok = res.status not in (OrderStatus.REJECTED, OrderStatus.CANCELED) and res.exchange_id
+            await self._set_protection(pos_id, res.exchange_id, "active" if ok else "failed")
+            if not ok:
+                raise ExchangeError(f"protective order {res.status}: {(res.raw or {}).get('error')}")
+        except (ExchangeError, ExchangeUnavailable) as e:
+            if p.protective_state != "failed":
+                await self._set_protection(pos_id, None, "failed")
+            self.risk.record_error(f"protective order for {p.symbol}: {e}")
+            await self._emit("protection_failed", {"symbol": p.symbol, "error": str(e)[:300],
+                                                   "note": "worker-side stop still active; retrying every cycle"}, "error")
+
+    async def _unprotect(self, p: PositionRow) -> str:
+        """Cancel the exchange stop -> 'canceled'; 'triggered' if it already fired (position booked as closed);
+        'live' if it could not be cancelled (nothing else is sent, so the position is never closed twice)."""
+        try:
+            await self.adapter.cancel_protective(p.symbol, p.protective_id)
+        except (ExchangeError, ExchangeUnavailable) as e:
+            log.warning("cancel protection %s: %s", p.protective_id, e)
+        try:
+            res = await self.adapter.fetch_protective(p.symbol, p.protective_id)
+        except (ExchangeError, ExchangeUnavailable) as e:
+            log.warning("protection status unknown %s: %s", p.protective_id, e)
+            return "live"   # unknown state: do not risk a second exit order
+        if res is not None and res.status == OrderStatus.FILLED:
+            await self._book_exchange_exit(p.id, res)
+            return "triggered"
+        if res is None or res.status in (OrderStatus.OPEN, OrderStatus.PENDING, OrderStatus.PARTIALLY_FILLED, OrderStatus.UNKNOWN):
+            if res is not None:
+                await self._emit("protection_cancel_failed", {"symbol": p.symbol, "id": p.protective_id}, "error")
+                return "live"
+        await self._set_protection(p.id, None, "canceled")
+        return "canceled"
+
+    async def _book_exchange_exit(self, pos_id: int, res: OrderResult) -> None:
+        async with self.db.session() as s, s.begin():
+            p = await s.get(PositionRow, pos_id)
+            if p is None or p.status != "open":
+                return
+            px = res.avg_price or p.stop_loss or p.entry_price
+            sign = 1 if p.direction == str(Direction.LONG) else -1
+            p.status, p.exit_price, p.closed_at = "closed", px, datetime.now(timezone.utc)
+            p.pnl = (p.pnl or 0.0) + sign * (px - p.entry_price) * p.qty - p.fees - res.fee
+            p.fees += res.fee
+            hit = "stop-loss" if sign * (px - p.entry_price) < 0 else "take-profit"
+            p.close_reason = f"exchange {hit} triggered at {px:.6g}"
+            p.protective_state = "triggered"
+            sym, direction, pnl, reason = p.symbol, p.direction, p.pnl, p.close_reason
+        await self._emit("position_closed", {"symbol": sym, "direction": direction, "price": px, "pnl": round(pnl, 4),
+                                             "reason": reason, "mode": self.mode}, "info")
+
+    async def sync_protection(self) -> None:
+        if not self.adapter.supports_protective:
+            return
+        async with self.db.session() as s:
+            rows = (await s.execute(select(PositionRow).where(PositionRow.mode == self.mode, PositionRow.status == "open"))).scalars().all()
+        for p in rows:
+            if p.protective_state == "active" and p.protective_id:
+                try:
+                    res = await self.adapter.fetch_protective(p.symbol, p.protective_id)
+                except (ExchangeError, ExchangeUnavailable) as e:
+                    log.warning("protection status %s: %s", p.protective_id, e)
+                    continue
+                if res is not None and res.status == OrderStatus.FILLED:
+                    await self._book_exchange_exit(p.id, res)
+                elif res is None or res.status in (OrderStatus.CANCELED, OrderStatus.REJECTED):
+                    await self._protect(p.id)    # cancelled outside the system: restore it
+            elif p.stop_loss and p.take_profit:
+                await self._protect(p.id)
 
     # --- crash recovery & reconciliation ------------------------------------------------
     async def recover(self) -> list[str]:

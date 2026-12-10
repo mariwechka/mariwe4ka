@@ -101,13 +101,45 @@ def _new_model():
         return HistGradientBoostingClassifier(max_iter=300, learning_rate=0.03, early_stopping=False), "sklearn_hgb"
 
 
+def trade_eval(p: np.ndarray, fwd: np.ndarray, cost: float, horizon: int, margin: float | None = None) -> dict:
+    """Cost-aware check of a probability forecast: go long when p_up - p_down > margin, short when
+    < -margin, hold `horizon` bars, non-overlapping trades, round-trip `cost` deducted.
+    Without `margin` it is chosen on THIS data (use only on validation, then pass it to the test)."""
+    edge = p[:, 2] - p[:, 0]
+
+    def run(m: float) -> np.ndarray:
+        rets, i = [], 0
+        while i < len(edge):
+            if abs(edge[i]) > m and np.isfinite(fwd[i]):
+                rets.append(np.sign(edge[i]) * fwd[i] - cost)
+                i += horizon
+            else:
+                i += 1
+        return np.array(rets)
+
+    if margin is None:
+        best = (-np.inf, 0.5)
+        for m in np.quantile(np.abs(edge), [0.5, 0.7, 0.8, 0.9, 0.95, 0.98]):
+            r = run(m)
+            if len(r) >= 30 and r.mean() > best[0]:
+                best = (r.mean(), float(m))
+        margin = best[1]
+    r = run(margin)
+    from research.stats import bootstrap_mean
+    b = bootstrap_mean(r, n=2000) if len(r) >= 5 else {"lo": float("nan"), "hi": float("nan"), "p": 1.0}
+    return {"margin": float(margin), "trades": int(len(r)), "mean_net": float(r.mean()) if len(r) else 0.0,
+            "total_net": float(np.prod(1 + r) - 1) if len(r) else 0.0, "win_rate": float((r > 0).mean()) if len(r) else 0.0,
+            "ci_lo": b["lo"], "ci_hi": b["hi"], "p": b["p"]}
+
+
 @dataclass
 class TrainResult:
     path: str
     metrics: dict
 
 
-def train(df: pd.DataFrame, horizon: int, out_dir: str, name: str, k_atr: float = 0.5) -> TrainResult:
+def train(df: pd.DataFrame, horizon: int, out_dir: str, name: str, k_atr: float = 0.5,
+          cost_round_trip: float = 0.0016) -> TrainResult:
     feats = make_features(df)
     y = make_labels(df, horizon, k_atr)
     data = feats.join(y.rename("y")).dropna()
@@ -135,7 +167,12 @@ def train(df: pd.DataFrame, horizon: int, out_dir: str, name: str, k_atr: float 
                 "brier": float(np.mean(np.sum((p - np.eye(3)[Y[sl]]) ** 2, axis=1))), "ece": e, "reliability": table}
 
     m_train, m_val, m_test = report(tr, model), report(va, cal), report(te, cal)
-    passes = m_test["logloss"] < m_test["baseline_logloss"] and m_test["ece"] < 0.1
+    # statistical fit is not enough: the forecast must also make money after costs on unseen data
+    fwd = (df["close"].shift(-horizon) / df["close"] - 1).reindex(data.index).to_numpy()
+    tv = trade_eval(cal.predict_proba(X[va]), fwd[va], cost_round_trip, horizon)
+    m_test["trading"] = trade_eval(cal.predict_proba(X[te]), fwd[te], cost_round_trip, horizon, margin=tv["margin"])
+    passes = (m_test["logloss"] < m_test["baseline_logloss"] and m_test["ece"] < 0.1
+              and m_test["trading"]["trades"] >= 30 and m_test["trading"]["ci_lo"] > 0)
     metrics = {
         "kind": kind, "horizon": horizon, "k_atr": k_atr, "features": FEATURES, "class_prior": prior.tolist(),
         "rows": len(data), "period": [str(data.index[0]), str(data.index[-1])],
@@ -144,7 +181,7 @@ def train(df: pd.DataFrame, horizon: int, out_dir: str, name: str, k_atr: float 
         "overfit_gap": m_val["logloss"] - m_train["logloss"],
         "passes": bool(passes),
         "verdict": ("beats class-prior baseline on unseen test data" if passes
-                    else "does NOT beat the naive baseline on test data (or is miscalibrated): not usable"),
+                    else "does NOT beat the naive baseline after costs on test data (or is miscalibrated): not usable"),
     }
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     path = str(Path(out_dir) / f"{name}.joblib")

@@ -1,7 +1,7 @@
 """SQLAlchemy models. Portable between PostgreSQL (production) and SQLite (tests/dev).
 
-shortcut: schema is created with metadata.create_all on start; add Alembic migrations
-before the first schema change on a deployment that holds data you care about.
+Schema changes go through Alembic (database/migrations): change a model, then
+`PYTHONPATH=. alembic -c database/alembic.ini revision --autogenerate -m "..."`, review the file.
 """
 from __future__ import annotations
 
@@ -108,6 +108,9 @@ class PositionRow(Base):
     exit_price: Mapped[float | None] = mapped_column(Float, nullable=True)
     fees: Mapped[float] = mapped_column(Float, default=0.0)
     pnl: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # exchange-native protective order (OCO stop-loss/take-profit) guarding this position
+    protective_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    protective_state: Mapped[str | None] = mapped_column(String(16), nullable=True)
     opened_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
@@ -170,3 +173,32 @@ class IdempotencyRow(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     status_code: Mapped[int] = mapped_column(Integer)
     response: Mapped[dict] = mapped_column(JSON)
+
+
+class ResearchExperiment(Base):
+    __tablename__ = "research_experiments"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    strategy: Mapped[str] = mapped_column(String(64), index=True)
+    symbol: Mapped[str] = mapped_column(String(32))
+    timeframe: Mapped[str] = mapped_column(String(4))
+    market: Mapped[str] = mapped_column(String(8))
+    status: Mapped[str] = mapped_column(String(12), index=True)    # passed | rejected | error
+    stage: Mapped[str] = mapped_column(String(16), default="")      # where it stopped: validation | independent
+    n_trials: Mapped[int] = mapped_column(Integer, default=0)
+    params: Mapped[dict] = mapped_column(JSON, default=dict)
+    result: Mapped[dict] = mapped_column(JSON, default=dict)        # dev/validation/holdout metrics, checks, loss analysis
+    reasons: Mapped[list] = mapped_column(JSON, default=list)
+    approval: Mapped[str] = mapped_column(String(10), default="none")  # none | approved | retired (user decision)
+    approved_regimes: Mapped[list] = mapped_column(JSON, default=list)
+    duration_s: Mapped[float] = mapped_column(Float, default=0.0)
+
+
+class ResearchTrial(Base):
+    __tablename__ = "research_trials"
+    id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True)
+    experiment_id: Mapped[int] = mapped_column(Integer, index=True)
+    number: Mapped[int] = mapped_column(Integer)
+    params: Mapped[dict] = mapped_column(JSON, default=dict)
+    score: Mapped[float] = mapped_column(Float)
+    dev: Mapped[dict] = mapped_column(JSON, default=dict)

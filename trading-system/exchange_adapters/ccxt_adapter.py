@@ -58,13 +58,13 @@ class CCXTAdapter(ExchangeAdapter):
         self._ws = None
         self._markets_loaded = False
 
-    async def _call(self, fn, *args, **kwargs):
+    async def _call(self, fn, *args, retry: bool = True, **kwargs):
         delay = 1.0
-        for attempt in range(self.retries + 1):
+        for attempt in range(self.retries + 1 if retry else 1):
             try:
                 return await fn(*args, **kwargs)
             except RETRYABLE as e:
-                if attempt == self.retries:
+                if attempt == self.retries or not retry:
                     raise ExchangeUnavailable(f"{self.name}: {type(e).__name__}: {str(e)[:200]}") from e
                 await asyncio.sleep(delay * (3 if isinstance(e, ccxt.RateLimitExceeded) else 1))
                 delay *= 2
@@ -192,7 +192,8 @@ class CCXTAdapter(ExchangeAdapter):
             cost = float(f.get("cost") or 0)
             fee += cost * float(avg or 0) if f.get("currency") == base else cost   # normalise to quote ccy
         return OrderResult(client_id, o.get("id"), st, filled, avg, fee,
-                           {k: o.get(k) for k in ("id", "status", "filled", "remaining", "average", "timestamp")})
+                           {**{k: o.get(k) for k in ("id", "status", "filled", "remaining", "average", "timestamp")},
+                            "info": {k: (o.get("info") or {}).get(k) for k in ("ordId", "algoId", "state", "actualPx", "actualSz")}})
 
     async def create_order(self, req: OrderRequest) -> OrderResult:
         if self.mode not in ("testnet", "live"):
@@ -200,8 +201,61 @@ class CCXTAdapter(ExchangeAdapter):
         params: dict = {"clientOrderId": req.client_id}
         if req.reduce_only and self.market_type != "spot":
             params["reduceOnly"] = True
-        o = await self._call(self.ex.create_order, req.symbol, req.type, str(req.side), req.qty, req.price, params)
+        try:
+            # never blindly re-send an order: a timeout does not mean it was not placed
+            o = await self._call(self.ex.create_order, req.symbol, req.type, str(req.side), req.qty, req.price, params, retry=False)
+        except ExchangeUnavailable:
+            found = await self.fetch_order(req.client_id, req.symbol)
+            if found is not None:
+                return found
+            raise   # still ambiguous: the execution engine records UNKNOWN and recovery resolves it
         return self._to_result(req.client_id, o)
+
+    @property
+    def supports_protective(self) -> bool:  # type: ignore[override]
+        # OKX OCO algo orders (ordType=oco) via ccxt; other venues fall back to worker-side stops
+        return self.name == "okx" and self.mode in ("testnet", "live")
+
+    async def place_protective(self, symbol, side, qty, stop, take_profit, client_id) -> OrderResult:
+        params: dict = {"stopLossPrice": stop, "takeProfitPrice": take_profit, "clientOrderId": client_id}
+        if self.market_type != "spot":
+            params["reduceOnly"] = True
+        try:
+            o = await self._call(self.ex.create_order, symbol, "market", side, qty, None, params, retry=False)
+        except ExchangeUnavailable:
+            found = await self._algo(symbol, None, client_id)
+            if found is not None:
+                return found
+            raise
+        return self._to_result(client_id, o)
+
+    async def _algo(self, symbol: str, exchange_id: str | None, client_id: str | None = None) -> OrderResult | None:
+        p: dict = {"trigger": True}
+        if exchange_id is None:
+            p["clientOrderId"] = client_id
+        try:
+            o = await self._call(self.ex.fetch_order, exchange_id, symbol, p)
+        except ExchangeError as e:
+            if "OrderNotFound" in str(e):
+                return None
+            raise
+        return self._to_result(client_id or "", o)
+
+    async def cancel_protective(self, symbol, exchange_id) -> None:
+        await self._call(self.ex.cancel_order, exchange_id, symbol, {"trigger": True})
+
+    async def fetch_protective(self, symbol, exchange_id) -> OrderResult | None:
+        res = await self._algo(symbol, exchange_id)
+        if res is None or res.status != OrderStatus.FILLED:
+            return res
+        # algo "effective" = triggered: read the market order it created for the real fill
+        child = ((res.raw or {}).get("info") or {}).get("ordId")
+        if child:
+            o = await self._call(self.ex.fetch_order, child, symbol)
+            fill = self._to_result(res.client_id, o)
+            fill.exchange_id = exchange_id
+            return fill
+        return res
 
     async def cancel_order(self, client_id, symbol, exchange_id=None) -> OrderResult:
         o = await self._call(self.ex.cancel_order, exchange_id, symbol, {} if exchange_id else {"clientOrderId": client_id})

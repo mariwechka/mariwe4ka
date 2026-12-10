@@ -9,6 +9,20 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from .models import KV, AuditRow, Base, Candle
 
 
+def _upgrade(conn) -> None:
+    from pathlib import Path
+
+    from alembic import command
+    from alembic.config import Config
+    from sqlalchemy import inspect
+    cfg = Config(str(Path(__file__).with_name("alembic.ini")))
+    cfg.attributes["connection"] = conn
+    tables = set(inspect(conn).get_table_names())
+    if "candles" in tables and "alembic_version" not in tables:
+        command.stamp(cfg, "0001")  # database created by the pre-Alembic create_all
+    command.upgrade(cfg, "head")
+
+
 class Database:
     def __init__(self, url: str) -> None:
         kw: dict = {"pool_pre_ping": True} if url.startswith("postgresql") else {}
@@ -17,8 +31,12 @@ class Database:
         self.is_pg = url.startswith("postgresql")
 
     async def create_all(self) -> None:
+        """Bring the schema to the latest Alembic revision (name kept for existing callers)."""
+        from sqlalchemy import text
         async with self.engine.begin() as c:
-            await c.run_sync(Base.metadata.create_all)
+            if self.is_pg:  # api and worker start together: serialise migrations
+                await c.execute(text("select pg_advisory_xact_lock(724100)"))
+            await c.run_sync(_upgrade)
 
     async def close(self) -> None:
         await self.engine.dispose()

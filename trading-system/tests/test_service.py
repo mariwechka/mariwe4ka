@@ -1,4 +1,5 @@
 """Worker integration with a scripted exchange (no network)."""
+import asyncio
 import pytest
 from pydantic import SecretStr
 
@@ -32,6 +33,11 @@ async def test_worker_cycle_persists_decision_and_status(svc_factory, db):
     await svc.start()
     try:
         await svc.cycle()
+        # the background trade loop may be evaluating the same bar concurrently: wait for it
+        for _ in range(100):
+            if svc.status["symbols"]:
+                break
+            await asyncio.sleep(0.05)
         await svc._persist()
         ws = await db.kv_get(st.WORKER_STATUS)
         assert ws["mode"] == "paper" and ws["paper"] is True and "BTC/USDT" in ws["symbols"]

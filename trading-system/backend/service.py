@@ -8,13 +8,14 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+from dataclasses import replace
 from datetime import datetime, timezone
 
 from sqlalchemy import select
 
 from core.config import Settings
 from core.events import EventBus
-from core.types import TF_SECONDS, Action, Direction, Mode, now_ms
+from core.types import TF_SECONDS, Action, Decision, Direction, Mode, now_ms
 from database.models import DecisionRow, EquityRow, ModelRow
 from database.session import Database
 from decision_engine.engine import DataQuality, DecisionEngine
@@ -28,7 +29,9 @@ from monitoring.health import resources
 from paper_trading.simulator import PaperExchange
 from risk_management.engine import RiskEngine, RiskState
 from strategies.base import StrategyContext
+from research import regime as market_state
 from strategies.library import build as build_strategies
+from strategies.validated import exit_signal, load_approved, select_for
 from . import state as st
 from .live_gate import preflight
 
@@ -269,6 +272,8 @@ class TradingService:
             async with self.db.session() as ses, ses.begin():
                 ses.add(EquityRow(mode=str(self.mode), equity=equity, cash=free, exposure=exposure))
 
+        # exchange-side protection: book exchange-closed positions, restore missing stops
+        await self.execution.sync_protection()
         # protective exits on every cycle (not only on bar close)
         for p in await self.execution.open_positions():
             snap = self.collector.snapshots.get(p.symbol)
@@ -319,12 +324,27 @@ class TradingService:
         if df is None or len(df) < 60:
             return
         regime = patterns.detect_regime(df)
+        state = market_state.current(df)
         forecast = await self._forecast(sym, tf, df)
         ctx = StrategyContext(sym, tf, frames, regime, snap, forecast)
-        signals = [s.evaluate(ctx) for s in self.strategies]
         positions = await self.execution.open_positions()
         pos = next((p for p in positions if p.symbol == sym), None)
-        d = self.decider.decide(sym, signals, self.strategies, regime, DataQuality(not issues, issues), info, snap, pos, forecast)
+        quality = DataQuality(not issues, issues)
+        if self.decider.cfg.require_validated or self.mode != Mode.PAPER:
+            approved = await load_approved(self.db, sym, tf)
+            chosen, why = select_for(approved, state)
+            signals = [s.evaluate(ctx) for s in chosen]
+            target = exit_signal(approved, pos.strategy, df) if pos is not None else None
+            if pos is not None and target is not None and quality.ok and target != (1 if pos.direction == Direction.LONG else -1):
+                d = Decision(Action.CLOSE, sym, 1.0, [f"{pos.strategy}: strategy target is now {target:+d}"], details={"market_state": state})
+            elif not chosen and pos is None:
+                d = Decision(Action.HOLD, sym, 0.0, [why], details={"market_state": state, "approved_strategies": len(approved)})
+            else:
+                d = DecisionEngine(replace(self.decider.cfg, min_agree=1)).decide(sym, signals, chosen, regime, quality, info, snap, pos, forecast)
+        else:
+            signals = [s.evaluate(ctx) for s in self.strategies]
+            d = self.decider.decide(sym, signals, self.strategies, regime, quality, info, snap, pos, forecast)
+        d.details["market_state"] = state
         verdict = None
         if d.action in (Action.LONG, Action.SHORT):
             verdict = self.risk.evaluate(d, equity, free, positions, snap, info, now_ms=self.collector.now())
@@ -339,7 +359,7 @@ class TradingService:
             "price": snap.mid if snap else None, "spread_bps": snap.spread_bps if snap else None,
             "imbalance": snap.imbalance if snap else None, "funding_rate": snap.funding_rate if snap else None,
             "open_interest": snap.open_interest if snap else None,
-            "regime": str(regime), "patterns": patterns.summarize(df), "quality_issues": issues,
+            "regime": str(regime), "market_state": state, "patterns": patterns.summarize(df), "quality_issues": issues,
             "forecast": forecast, "decision": d.to_dict() | {"id": decision_id},
             "risk": {"approved": verdict.approved, "reasons": verdict.reasons} if verdict else None,
             "signals": [s.to_dict() for s in signals], "bar": str(df.index[-1]),
