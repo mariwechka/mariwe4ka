@@ -125,3 +125,21 @@ def test_small_capital_zero_edge_never_reaches_10x_under_risk_cap():
     r = challenge(7, 6, 0.02, 1 / 3, 2.0, stop_pct=0.02, fee=0.0005, min_notional=1.0, n=2000)
     assert r["p_reach_target"] == 0.0
     assert required_streak(0.02) == 59
+
+
+async def test_orderbook_study_detects_planted_signal_and_rejects_noise(db):
+    from database.models import SnapshotRow
+    from research.orderbook import study
+    rng = np.random.default_rng(1)
+    n = 2500
+    imb = rng.uniform(-1, 1, n)
+    mid = 100 * np.exp(np.cumsum(np.r_[0, imb[:-1]] * 0.004))       # next move follows the imbalance strongly
+    noise = 100 * np.exp(np.cumsum(rng.normal(0, 0.001, n)))
+    async with db.session() as s, s.begin():
+        for i in range(n):
+            for sym, m in (("SIG/USDT", mid[i]), ("NOISE/USDT", noise[i])):
+                s.add(SnapshotRow(symbol=sym, ts=i * 1000, bid=m - 0.001, ask=m + 0.001, spread_bps=0.2,
+                                  imbalance=float(imb[i]), bid_depth=10.0, ask_depth=10.0))
+    r = (await study(db, horizon_s=1))["symbols"]
+    assert r["SIG/USDT"]["verdict"] == "edge after costs" and r["SIG/USDT"]["ic"] > 0.5
+    assert r["NOISE/USDT"]["verdict"].startswith("no edge")

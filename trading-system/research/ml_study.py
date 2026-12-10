@@ -41,7 +41,7 @@ def _models(seed: int = 0) -> dict:
                                      min_child_weight=50, n_jobs=2, random_state=seed, verbosity=0),
         "lightgbm": lgb.LGBMClassifier(n_estimators=300, learning_rate=0.03, num_leaves=15, min_child_samples=200,
                                        subsample=0.8, subsample_freq=1, colsample_bytree=0.8, verbose=-1, random_state=seed),
-        "catboost": CatBoostClassifier(iterations=300, depth=4, learning_rate=0.05, verbose=0, random_seed=seed, thread_count=2),
+        "catboost": CatBoostClassifier(iterations=300, depth=4, learning_rate=0.05, verbose=0, random_seed=seed, thread_count=2, allow_writing_files=False),
     }
 
 
