@@ -47,7 +47,7 @@ class Rules:
 
 
 def prepare(candles: pd.DataFrame, now_ms: int) -> tuple[pd.DataFrame, pd.DataFrame]:
-    bars = candles.loc[candles["ts"] + MINUTE <= now_ms].copy()
+    bars = candles.loc[candles["ts"] + MINUTE <= now_ms].reset_index(drop=True)
     bars = bars.sort_values("ts").drop_duplicates("ts").set_index("ts", drop=False)
     prices = bars[["open", "high", "low", "close"]]
     valid = np.isfinite(prices).all(axis=1) & prices.gt(0).all(axis=1)

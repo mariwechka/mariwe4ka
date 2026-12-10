@@ -104,7 +104,7 @@ def _prior(frame: pd.DataFrame, boundary_ms: int) -> pd.DataFrame:
     return frame.loc[frame.index + DURATION < boundary_ms]
 
 
-def fit_models(features: pd.DataFrame, rules: Rules) -> tuple[dict | None, dict]:
+def fit_models(features: pd.DataFrame, rules: Rules, *, model_kinds: tuple[str, ...] = MODELS) -> tuple[dict | None, dict]:
     frame = features.dropna().sort_index()
     report = {"symbol": rules.symbol, "horizon_minutes": HORIZON, "bars": len(frame),
               "payout": rules.payout, "stake": rules.stake, "break_even": rules.break_even,
@@ -119,7 +119,7 @@ def fit_models(features: pd.DataFrame, rules: Rules) -> tuple[dict | None, dict]
     if any(train["label"].nunique() < 2 for train, _ in windows):
         return None, report | {"reason": "training needs at least two observed outcomes"}
     candidates = {}
-    for kind in MODELS:
+    for kind in model_kinds:
         signals_by_fold = [_signals(fold, _train(train, kind), rules) for train, fold in windows]
         folds = [_score(signals, rules) for signals in signals_by_fold]
         result = _score([signal for signals in signals_by_fold for signal in signals], rules)
@@ -131,9 +131,10 @@ def fit_models(features: pd.DataFrame, rules: Rules) -> tuple[dict | None, dict]
         lower = score["block_bootstrap_lower"]
         return score["passed"], lower if lower is not None else -float("inf"), score["net_units"]
 
-    chosen = max(MODELS, key=rank)
+    chosen = max(model_kinds, key=rank)
     model = _train(_prior(frame.iloc[:c], frame.index[c]), chosen)
     holdout = _score(_signals(frame.iloc[c:], model, rules), rules)
     return model, report | {"selected_model": chosen, "candidate_validation": candidates,
+                            "holdout_start_ms": int(frame.index[c]),
                             "validation": candidates[chosen], "holdout": holdout,
                             "approved": candidates[chosen]["passed"] and holdout["passed"]}
