@@ -17,14 +17,40 @@ import math
 import time
 from dataclasses import dataclass
 
+import httpx
 from websockets.asyncio.client import connect
 
 from paper_trading.simulator import walk_book
 from research.data import Downloader
+from research.okx_clock import OKXClock, mono_ms, wall_ms
 
 FEES = {"spot": {"maker": 0.0008, "taker": 0.0010}, "swap": {"maker": 0.0002, "taker": 0.0005}}
 FEE_SOURCE = "okx_lv1_public_unconfirmed"
 MAX_BOOK_AGE_MS = 3000
+MAX_FUTURE_MS = 1000
+
+
+def book_age(book: dict, *, at_receipt: bool = False) -> float | None:
+    """Accept only when the full estimated age interval lies inside the freshness window."""
+    if "clock_age" in book:
+        now_wall, now_mono = wall_ms(), mono_ms()
+        if book["clock_age"] is None or book["clock"].current(now_wall, now_mono) is None:
+            return None
+        low, high = book["clock_age"]
+        elapsed = now_mono - book["recv_mono_ms"]
+        if elapsed < 0 or abs(now_wall - book["recv_ms"] - elapsed) > 100:
+            return None
+        low, high = low + elapsed, high + elapsed
+    else:
+        low = high = (book["recv_ms"] if at_receipt else wall_ms()) - book["ts"]
+    return (low + high) / 2 if -MAX_FUTURE_MS <= low <= high <= MAX_BOOK_AGE_MS else None
+
+
+def fresh_book(book: dict | None) -> bool:
+    if not book or not book["bids"] or not book["asks"]:
+        return False
+    bid, ask = book["bids"][0][0], book["asks"][0][0]
+    return math.isfinite(bid) and math.isfinite(ask) and 0 < bid <= ask and book_age(book) is not None
 
 
 def round_trip_budget_bps(fee_open, fee_close, spread_bps, slip_open_bps, slip_close_bps):
@@ -72,9 +98,21 @@ class Fill:
 
 
 class OKXPublic:
-    def __init__(self, root: str = "./data"):
+    def __init__(self, root: str = "./data", *, calibrated_clock: bool = False):
         self.dl = Downloader(root, rate_per_s=8.0)
+        self.clock = OKXClock(self._server_time) if calibrated_clock else None
         self._inst: dict[tuple[str, str], tuple[float, Instrument]] = {}
+
+    async def _server_time(self) -> int:
+        try:
+            response = await self.dl.client.get("/api/v5/public/time", headers={"Cache-Control": "no-cache"})
+            response.raise_for_status()
+        except httpx.HTTPError as exc:
+            raise RuntimeError("OKX public time request failed") from exc
+        body = response.json()
+        if body["code"] != "0":
+            raise RuntimeError("OKX public time unavailable")
+        return int(body["data"][0]["ts"])
 
     async def close(self) -> None:
         await self.dl.close()
@@ -107,11 +145,15 @@ class OKXPublic:
         d = (await self.dl._get("/api/v5/market/books", {"instId": ins.inst_id, "sz": str(depth)}))[0]
         return self._book_data(d, ins)
 
-    @staticmethod
-    def _book_data(data: dict, ins: Instrument) -> dict:
+    def _book_data(self, data: dict, ins: Instrument) -> dict:
         def levels(side: str) -> list:
             return [[float(p), float(q) * ins.ct_val] for p, q, *_ in data[side]]
-        return {"bids": levels("bids"), "asks": levels("asks"), "ts": int(data["ts"]), "recv_ms": time.time() * 1000}
+        recv_ms, recv_mono_ms = wall_ms(), mono_ms()
+        book = {"bids": levels("bids"), "asks": levels("asks"), "ts": int(data["ts"]), "recv_ms": recv_ms}
+        if self.clock is not None:
+            book.update(clock=self.clock, recv_mono_ms=recv_mono_ms,
+                        clock_age=self.clock.age_at(book["ts"], recv_ms, recv_mono_ms))
+        return book
 
     async def watch_books(self, symbol: str, market: str):
         ins = await self.instrument(symbol, market)
@@ -149,9 +191,9 @@ def execute(book: dict, ins: Instrument, side: int, qty: float, max_slip_bps: fl
     """side +1 buy / -1 sell. Pure function of the fetched book (testable offline)."""
     if not ins.live:
         return Fill(False, reason=f"{ins.inst_id} not live")
-    age = book["recv_ms"] - book["ts"]
-    if not -1000 <= age <= MAX_BOOK_AGE_MS:
-        return Fill(False, reason=f"order book timestamp out of bounds ({age:.0f} ms)")
+    age = book_age(book, at_receipt=True)
+    if age is None:
+        return Fill(False, reason="order book timestamp out of bounds or clock unavailable")
     if not book["bids"] or not book["asks"]:
         return Fill(False, reason="empty order book")
     bid, ask = book["bids"][0][0], book["asks"][0][0]

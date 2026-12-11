@@ -20,7 +20,8 @@ from paper_trading import activity, intelligence
 from paper_trading.entry import ENTRY_WINDOW_MS, MIN_DAILY_TURNOVER, capital_check, market_gate, plan_entry, transition, trigger_inputs
 from paper_trading.experimental_control import ACTIVE, ALWAYS_VIRTUAL, KIND, STATUS_KEY, command_key, latest_run, strategy_version
 from research.challenge import HORIZONS, MAIN_DAYS, TARGET
-from research.market import FEES, MAX_BOOK_AGE_MS, OKXPublic
+from research.market import FEES, MAX_FUTURE_MS, OKXPublic, fresh_book as fresh
+from research.okx_clock import OKXClock
 from research.strategies import Features, SPECS, run_spec
 from research.virtual import close_position, config_hash, equity, event, now_ms, open_position, protective_check, save
 from risk_management.engine import RiskEngine, RiskLimits, RiskState
@@ -28,14 +29,7 @@ from risk_management.engine import RiskEngine, RiskLimits, RiskState
 log = logging.getLogger(__name__)
 
 
-def fresh(book: dict | None) -> bool:
-    if not book or not book["bids"] or not book["asks"]:
-        return False
-    bid, ask = book["bids"][0][0], book["asks"][0][0]
-    return math.isfinite(bid) and math.isfinite(ask) and 0 < bid <= ask and -1000 <= now_ms() - book["ts"] <= MAX_BOOK_AGE_MS
-
-
-def assess_ticker(row: dict, market: str) -> dict | None:
+def assess_ticker(row: dict, market: str, clock: OKXClock | None = None) -> dict | None:
     instrument = row.get("instId", "")
     suffix = "-USDT-SWAP" if market == "swap" else "-USDT"
     if not instrument.endswith(suffix):
@@ -43,10 +37,11 @@ def assess_ticker(row: dict, market: str) -> dict | None:
     try:
         bid, ask, last, high, low, volume = (float(row.get(k) or 0) for k in
                                            ("bidPx", "askPx", "last", "high24h", "low24h", "volCcy24h"))
-        age = now_ms() - int(row.get("ts") or 0)
+        ts = int(row.get("ts") or 0)
+        ages = clock.age_bounds(ts) if clock is not None else (now_ms() - ts,) * 2
     except (ValueError, TypeError):
         return None
-    if not (-1000 <= age <= 120_000 and 0 < bid <= ask and 0 < low <= last <= high
+    if not (ages and -MAX_FUTURE_MS <= ages[0] <= ages[1] <= 120_000 and 0 < bid <= ask and 0 < low <= last <= high
             and all(map(math.isfinite, (bid, ask, last, high, low, volume)))):
         return None
     return {"symbol": f"{instrument.removesuffix(suffix)}/USDT", "market": market,
@@ -66,6 +61,7 @@ def limits_for(acc, current: RiskLimits, hard_max_risk: float) -> RiskLimits:
 class ExperimentalWorker:
     def __init__(self, db, market: OKXPublic, bus, settings):
         self.db, self.market, self.bus, self.settings = db, market, bus, settings
+        self.clock = getattr(market, "clock", None)
         self.quotes: dict[tuple[str, str], dict] = {}
         self.feeds: dict[tuple[str, str], asyncio.Task] = {}
         self.open_positions: dict[int, dict] = {}
@@ -93,7 +89,7 @@ class ExperimentalWorker:
         rows = {}
         for market in ("spot", "swap"):
             for raw in await self.market.tickers(market):
-                row = assess_ticker(raw, market)
+                row = assess_ticker(raw, market, self.clock)
                 if row:
                     rows[row["symbol"], market] = row
         instruments = await self.market.spot_usdt()
@@ -160,6 +156,8 @@ class ExperimentalWorker:
         alerts = await self.db.kv_get("experimental_alerts", {})
         quote_age = now_ms() - self.last_quote_ms
         problems = {"disk": self.disk["warning"], "okx_websocket": bool(self.feeds) and quote_age > 120_000}
+        if self.clock is not None:
+            problems["okx_clock"] = self.clock.status()["state"] == "unavailable"
         for problem, raised in problems.items():
             alerted = alerts.get(problem, 0)
             if raised and (not alerted or now_ms() - alerted >= 3_600_000):
@@ -186,7 +184,7 @@ class ExperimentalWorker:
                 async for quote in self.market.watch_books(*key):
                     if fresh(quote) and quote["ts"] > self.quotes.get(key, {}).get("ts", 0):
                         delay = 1
-                        self.last_quote_ms = max(self.last_quote_ms, quote["ts"])
+                        self.last_quote_ms = int(quote["recv_ms"])
                         self.quotes[key] = quote
                         for aid, p in self.open_positions.items():
                             if (p["symbol"], p["market"]) != key:
@@ -533,7 +531,8 @@ class ExperimentalWorker:
             self.ops = asyncio.create_task(self._run_ops())
         current = await trading_state.get_limits(self.db)
         global_ctl = await trading_state.get_control(self.db)
-        if now_ms() - self.last_scan_attempt > 60_000 and (self.scanner is None or self.scanner.done()):
+        clock_ready = self.clock is None or self.clock.status()["state"] == "synchronized"
+        if clock_ready and now_ms() - self.last_scan_attempt > 60_000 and (self.scanner is None or self.scanner.done()):
             self.last_scan_attempt = now_ms()
             self.scanner = asyncio.create_task(self._scan(current))
         async with self.db.session() as ses:
@@ -570,11 +569,12 @@ class ExperimentalWorker:
                 self.open_positions[a.id] = a.position
             else:
                 self.open_positions.pop(a.id, None)
-        latest = max((q["ts"] for q in self.quotes.values() if fresh(q)), default=0)
+        latest = max((int(q["recv_ms"]) for q in self.quotes.values() if fresh(q)), default=0)
         await self.db.kv_set(STATUS_KEY, {"heartbeat_ms": now_ms(), "quote_ms": latest, "mode": ALWAYS_VIRTUAL,
                                           "feed": "websocket" if latest else "no fresh websocket",
                                           "universe": self.universe, "active_accounts": len(active),
-                                          "discovery": self.discovery, "started_ms": self.started_ms, "disk": self.disk})
+                                          "discovery": self.discovery, "started_ms": self.started_ms, "disk": self.disk,
+                                          "clock": self.clock.status() if self.clock is not None else None})
 
     async def _check_lease(self) -> None:
         # A broken persistent connection must exit rather than silently reacquire on a pooled connection.
@@ -587,6 +587,7 @@ class ExperimentalWorker:
             if self.db.is_pg and not await lease.scalar(text("SELECT pg_try_advisory_lock(724121)")):
                 raise RuntimeError("another experimental worker holds the database lease")
             await lease.commit()
+            clock_task = asyncio.create_task(self.clock.run()) if self.clock is not None else None
             try:
                 while True:
                     self.wake.clear()
@@ -596,7 +597,7 @@ class ExperimentalWorker:
                     except TimeoutError:
                         pass
             finally:
-                tasks = list(self.feeds.values()) + [task for task in (self.scanner, self.prefetch, self.ops) if task]
+                tasks = list(self.feeds.values()) + [task for task in (self.scanner, self.prefetch, self.ops, clock_task) if task]
                 for task in tasks:
                     task.cancel()
                 await asyncio.gather(*tasks, return_exceptions=True)
@@ -610,7 +611,7 @@ async def run() -> None:
     from database.session import Database
 
     settings = Settings(_env_file=None)
-    db, market = Database(settings.database_url), OKXPublic(settings.data_dir)
+    db, market = Database(settings.database_url), OKXPublic(settings.data_dir, calibrated_clock=True)
     try:
         await db.create_all()
         worker = asyncio.create_task(ExperimentalWorker(db, market, EventBus(settings.redis_url), settings).run())

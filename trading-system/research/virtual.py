@@ -14,7 +14,7 @@ import time
 from sqlalchemy import select
 
 from database.models import VirtualAccount, VirtualEvent, VirtualTrade
-from research.market import FEE_SOURCE, OKXPublic, execute
+from research.market import FEE_SOURCE, OKXPublic, execute, fresh_book
 
 log = logging.getLogger("research.virtual")
 FUNDING_EVERY_MS = 8 * 3600_000
@@ -169,7 +169,7 @@ async def protective_check(db, mkt: OKXPublic, acc: VirtualAccount, book: dict |
     if not p:
         return None
     book = book if book is not None else await mkt.book(p["symbol"], p["market"])
-    if not book["bids"] or not book["asks"] or not -1000 <= now_ms() - book["ts"] <= 3000:
+    if not fresh_book(book):
         return None
     px = book["bids"][0][0] if p["dir"] > 0 else book["asks"][0][0]
     if (p["dir"] > 0 and px <= p["stop"]) or (p["dir"] < 0 and px >= p["stop"]):

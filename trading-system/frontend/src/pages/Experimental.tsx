@@ -26,6 +26,7 @@ type Overview = {
   mode: string; run: number; target: number; accounts: Account[]; unavailable: Record<string, string>;
   status: { heartbeat_ms?: number; quote_ms?: number; feed?: string; universe?: Instrument[];
     started_ms?: number; discovery?: { seen: number; eligible: number; excluded: Record<string, number> };
+    clock?: { state: string; offset_ms?: number; uncertainty_ms?: number } | null;
     disk?: { free_bytes: number; warning: boolean } };
 };
 
@@ -64,6 +65,9 @@ function TradingActivity({ run, accounts, status }: { run: number; accounts: Acc
         sub="Eligible / live USDT listings" />
       <Stat label="Signals · 1h" value={a?.signals ?? "—"} sub={a ? `${a.accepted} risk-approved · ${a.executed} filled · ${a.rejected} declined` : undefined} />
       <Stat label="Last completed cycle" value={time(status.heartbeat_ms)} sub={status.feed} />
+      <Stat label="OKX clock" value={status.clock?.state ?? "—"}
+        sub={status.clock?.state === "synchronized" ? `${status.clock.offset_ms} ± ${status.clock.uncertainty_ms} ms` :
+          status.clock ? "Quotes blocked until time is verified" : undefined} />
       <Stat label="Worker uptime" value={status.started_ms ? `${fmt(Math.max(0, Date.now() - status.started_ms) / 3600000, 1)} h` : "—"} />
       <Stat label="Last virtual trade" value={a?.last_trade?.symbol ?? "—"} sub={time(a?.last_trade?.exit_ts ?? a?.last_trade?.entry_ts)} />
       <Stat label="Open positions" value={positions.length} sub={positions.map((p) => p.position.symbol).join(", ")} />
@@ -87,8 +91,10 @@ function TradingActivity({ run, accounts, status }: { run: number; accounts: Acc
         <td>{s.reason}<details><summary>Entry and exit</summary>{s.entry}<br />{s.exit}<br />Stop distance {value(s.stop_distance_pct)}</details></td>
       </tr>)}</tbody>
     </table></div>}
-    {!!a?.daily.length && <p className="small">Recorded milestones: {a.daily.filter((r) => r.milestone).map((r) =>
-      `day ${r.day} · net ${signed(r.accounts.reduce((sum, account) => sum + account.net, 0))}`).join(" • ")}</p>}
+    {!!a?.daily.length && <details><summary>Daily reports · {a.daily.length}</summary>
+      {a.daily.map((r) => <p key={r.day}>Day {r.day}{r.milestone ? " milestone" : ""} · net {
+        signed(r.accounts.reduce((sum, account) => sum + account.net, 0))}</p>)}
+    </details>}
     {a?.intelligence && <>
       <details><summary>Signal funnel · last 24 hours</summary>
         {Object.entries(a.intelligence.accounts).map(([name, row]) => <p key={name}>
