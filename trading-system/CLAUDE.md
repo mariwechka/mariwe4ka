@@ -1,0 +1,60 @@
+# Autonomous Trading System — постоянный контекст Claude Code
+
+Принят от OpenAI Codex после этапа 37 (коммит `e2414d8`, 12.12.2026). Не начинать проект заново.
+
+## Назначение и цель
+Автономная система краткосрочного прогнозирования и **виртуальной** торговли Fixed Time UP/DOWN на публичных данных OKX
+(BTC/ETH/SOL-USDT спот), экспирации 1–10 и 15 минут. Исследовательская цель — найти устойчивое положительное
+матожидание и проверить рост виртуального капитала 10 → 100 USDT. **Прибыльность не доказана**: ни одна стратегия
+и модель не прошла независимую проверку; калиброванных ключей 0.
+
+## Архитектура (кратко)
+Docker Compose (`deployment/docker-compose.yml`), 10 контейнеров: postgres, redis, api (FastAPI), worker, research,
+experimental, web (Caddy HTTPS + React/Vite), backup, autoheal, fixed-time (профиль `fixed-time`).
+Хост пользователя — Windows + Docker Desktop (`--context desktop-linux`), Watchdog `deployment/watch-paper-windows.ps1`
+в задаче Планировщика `ATS-Paper-Watchdog` (каждые 3 мин). Панель: https://localhost:18443/fixed-time.
+Подробно: `docs/TRADING_ARCHITECTURE.md`, `docs/ARCHITECTURE.md`.
+
+## Данные
+- PostgreSQL (том `pg_data`): основной worker, 5 спотовых Experimental-счетов (`virtual_accounts`), Alembic `0004`.
+- SQLite `/app/data/fixed_time.sqlite3` (том `ats_data`): 6 защищённых Fixed Time (`accounts`/`wagers`),
+  23 лабораторных + 3 A/B/C (`lab_accounts`/`lab_bets`), тени (`lab_scans`, `lab_forecasts`). Суммы — целые 10⁻⁶ USDT.
+- Бэкапы: `deployment/backups/ats-*.sql.gz` (pg_dump ежесуточно), `deployment/backups/fixed-time-latest.sqlite3`.
+
+## Правила виртуального исполнения (заморожены, `research/fixed_lab.py`)
+Ставка 0,10 USDT, выплата 85% (безубыточность 54,05% решающих исходов), один queued/open контракт на счёт;
+вход — первый тик через 100–1800 мс, сдвиг цены ≤15 bp; срок от фактического входа; расчёт — первый тик в
+[экспирация, +2000 мс]; FLAT/VOID возвращают ставку; стоп при балансе ≤8 USDT или просадке ≥20% (и при 100 USDT).
+
+## Запреты (без отдельного явного задания пользователя)
+- Не менять замороженные стратегии, формулы, пороги, ставки, выплаты, лимиты риска без независимой проверки.
+- Не пересоздавать счета/базы, не сбрасывать балансы, не удалять и не править финансовую историю, не скрывать убытки.
+- Никогда: `docker compose down -v`, удаление томов, `git reset --hard`/`git clean` на чужих изменениях, force push, PR.
+- Live Trading выключен (`LIVE_TRADING_ALLOWED=false`) и не включается; реальные деньги и мартингейл запрещены.
+- Секреты (.env, ключи, токены, пароли) не выводить в отчёты и не коммитить.
+- Перед изменяющими действиями — резервные копии штатными средствами (`docs/OPERATIONS_RUNBOOK.md`).
+- Остановка стека: сначала `Disable-ScheduledTask -TaskName ATS-Paper-Watchdog`, затем включить обратно.
+
+## Команды
+```bash
+python -m pytest -q                               # офлайн; эталон: 198 passed, 9 skipped
+RUN_NETWORK_TESTS=1 python -m pytest -q           # + 5 тестов публичного OKX; эталон: 203 passed, 4 skipped (OKX Demo без ключей)
+(cd frontend && npm ci && npm run build)          # strict TS + Vite
+```
+Пропущенные тесты не считать пройденными; тесты не менять ради зелёного результата.
+
+## Git
+Рабочая ветка `claude/autonomous-trading-system-dwftys`, код в `trading-system/`. Обычный push, без force и без PR.
+Коммит — отдельный и осмысленный; торговую логику ради коммита не трогать.
+
+## Порядок работы над задачей
+1 изучить актуальное состояние → 2 проверить существующие решения → 3 реализовать → 4 тесты →
+5 сверить бухгалтерию (балансы = старт + Σpnl − резерв) → 6 безопасность → 7 живая инфраструктура →
+8 документация (`docs/WORKLOG.md` + отчёт этапа) → 9 commit → 10 push → 11 фактический отчёт (без приукрашивания).
+
+## Документы
+`docs/CLAUDE_HANDOVER.md` · `docs/PROJECT_HISTORY.md` · `docs/CURRENT_STATE.md` · `docs/TRADING_ARCHITECTURE.md` ·
+`docs/KNOWN_ISSUES.md` · `docs/DEVELOPMENT_ROADMAP.md` · `docs/OPERATIONS_RUNBOOK.md` · `docs/WORKLOG.md`.
+
+## Текущая точка
+Этап 37 завершён. Этап 38 «Predictive Trading Engine — Profitability First» **не начат** — ждать отдельного задания.

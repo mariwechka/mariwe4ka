@@ -105,3 +105,5 @@ RUN_DEMO_TESTS=1 python -m pytest -v tests/test_okx_demo.py   # OKX Demo Trading
 * [Этап 32 — автономное наблюдение и проверка новых данных](docs/AUTONOMOUS_RESEARCH_REPORT.md)
 * [Этап 33 — Fixed Time Paper по публичным сделкам OKX](docs/FIXED_TIME_REPORT.md)
 * [Этап 34 — активная Paper-лаборатория и адаптивные минутные экспирации](docs/FIXED_TIME_LAB_REPORT.md)
+* [Этапы 35–37 — тени и исполнение A/B/C](docs/FIXED_TIME_EXECUTION_REPORT.md)
+* Передача в Claude Code: [CLAUDE.md](CLAUDE.md) · [отчёт передачи](docs/CLAUDE_HANDOVER.md) · [история 1–37](docs/PROJECT_HISTORY.md) · [текущее состояние](docs/CURRENT_STATE.md) · [архитектура Fixed Time](docs/TRADING_ARCHITECTURE.md) · [известные проблемы](docs/KNOWN_ISSUES.md) · [дорожная карта](docs/DEVELOPMENT_ROADMAP.md) · [эксплуатация](docs/OPERATIONS_RUNBOOK.md)
