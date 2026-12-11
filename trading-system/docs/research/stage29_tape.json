@@ -1,0 +1,91 @@
+{
+  "seconds_requested": 180,
+  "subscriptions": [
+    [
+      "AAVE-USDT",
+      "books5"
+    ],
+    [
+      "AAVE-USDT",
+      "trades"
+    ],
+    [
+      "ADA-USDT",
+      "books5"
+    ],
+    [
+      "ADA-USDT",
+      "trades"
+    ],
+    [
+      "AVAX-USDT",
+      "books5"
+    ],
+    [
+      "AVAX-USDT",
+      "trades"
+    ],
+    [
+      "UNI-USDT",
+      "books5"
+    ],
+    [
+      "UNI-USDT",
+      "trades"
+    ]
+  ],
+  "markets": {
+    "ADA-USDT": {
+      "book_snapshots": 755,
+      "trade_messages": 4,
+      "first_book_ms": 1796979528003,
+      "last_book_ms": 1796979707503,
+      "median_spread_bps": 8.054772452678442,
+      "spread_bps_min": 8.048289738429698,
+      "spread_bps_max": 16.116035455278464,
+      "median_book_imbalance": -0.08254505772022372,
+      "taker_imbalance": -0.9709375039353643,
+      "nonoverlapping_minutes": 2,
+      "predictive_status": "coverage probe only; insufficient independent outcomes"
+    },
+    "AVAX-USDT": {
+      "book_snapshots": 670,
+      "trade_messages": 5,
+      "first_book_ms": 1796979528002,
+      "last_book_ms": 1796979707402,
+      "median_spread_bps": 3.5971223021578766,
+      "spread_bps_min": 1.7977528089877677,
+      "spread_bps_max": 5.40102619497725,
+      "median_book_imbalance": 0.026407784669177946,
+      "taker_imbalance": 0.599403882646111,
+      "nonoverlapping_minutes": 2,
+      "predictive_status": "coverage probe only; insufficient independent outcomes"
+    },
+    "AAVE-USDT": {
+      "book_snapshots": 556,
+      "trade_messages": 5,
+      "first_book_ms": 1796979528009,
+      "last_book_ms": 1796979707509,
+      "median_spread_bps": 4.53617600362965,
+      "spread_bps_min": 1.1341083073439313,
+      "spread_bps_max": 6.810442678774379,
+      "median_book_imbalance": -0.36201524688493275,
+      "taker_imbalance": 0.6901557054704734,
+      "nonoverlapping_minutes": 2,
+      "predictive_status": "coverage probe only; insufficient independent outcomes"
+    },
+    "UNI-USDT": {
+      "book_snapshots": 633,
+      "trade_messages": 76,
+      "first_book_ms": 1796979528005,
+      "last_book_ms": 1796979707405,
+      "median_spread_bps": 2.711129185305381,
+      "spread_bps_min": 2.7081922816516992,
+      "spread_bps_max": 8.128979813033773,
+      "median_book_imbalance": 0.0009954963974534014,
+      "taker_imbalance": 0.4399146095860376,
+      "nonoverlapping_minutes": 2,
+      "predictive_status": "coverage probe only; insufficient independent outcomes"
+    }
+  }
+}

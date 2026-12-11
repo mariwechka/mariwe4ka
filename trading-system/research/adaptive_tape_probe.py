@@ -14,9 +14,9 @@ from websockets.asyncio.client import connect
 SYMBOLS = ("LTC-USDT", "LINK-USDT")
 
 
-async def probe(seconds):
+async def probe(seconds, symbols=SYMBOLS):
     books, flow = defaultdict(dict), defaultdict(dict)
-    channels = [{"channel": channel, "instId": symbol} for channel in ("books5", "trades") for symbol in SYMBOLS]
+    channels = [{"channel": channel, "instId": symbol} for channel in ("books5", "trades") for symbol in symbols]
     acknowledgements = set()
     async with connect("wss://ws.okx.com:8443/ws/v5/public", open_timeout=10) as socket:
         await socket.send(json.dumps({"op": "subscribe", "args": channels}))
@@ -50,7 +50,7 @@ async def probe(seconds):
                     flow[name][row["tradeId"]] = (ts, float(row["sz"]) * float(row["px"]) *
                                                   (1 if row["side"] == "buy" else -1))
     result = {"seconds_requested": seconds, "subscriptions": sorted(acknowledgements), "markets": {}}
-    for name in SYMBOLS:
+    for name in symbols:
         snapshots = books[name]
         trades = flow[name]
         values = list(snapshots.values())
@@ -70,6 +70,7 @@ async def probe(seconds):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seconds", type=int, default=180)
+    parser.add_argument("--symbols", nargs="+", default=SYMBOLS)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    args.output.write_text(json.dumps(asyncio.run(probe(args.seconds)), indent=2, allow_nan=False) + "\n", encoding="utf8")
+    args.output.write_text(json.dumps(asyncio.run(probe(args.seconds, args.symbols)), indent=2, allow_nan=False) + "\n", encoding="utf8")

@@ -27,6 +27,11 @@ FEE_SOURCE = "okx_lv1_public_unconfirmed"
 MAX_BOOK_AGE_MS = 3000
 
 
+def round_trip_budget_bps(fee_open, fee_close, spread_bps, slip_open_bps, slip_close_bps):
+    """Fees are fractions; spread is the full bid/ask gap, not two full crossings."""
+    return (fee_open + fee_close) * 10_000 + spread_bps + slip_open_bps + slip_close_bps
+
+
 def inst_id(symbol: str, market: str) -> str:
     base = symbol.replace("/", "-")
     return base + "-SWAP" if market == "swap" else base

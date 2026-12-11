@@ -7,7 +7,7 @@ import numpy as np
 
 from paper_trading.entry import market_gate, plan_entry
 from research.experimental_replay import proxy_book
-from research.market import FEES, execute, round_down
+from research.market import FEES, execute, round_down, round_trip_budget_bps
 from risk_management.engine import RiskEngine, RiskLimits
 
 SPREAD_BPS = 6
@@ -31,7 +31,8 @@ def maker_entry(mid, extreme, volume, instrument, requested, scenario, *, side=1
 
 
 def eligible(row, limits):
-    cost = 2 * (FEES["spot"]["taker"] + limits.max_slippage_bps / 10_000) + SPREAD_BPS / 10_000
+    fee = FEES["spot"]["taker"]
+    cost = round_trip_budget_bps(fee, fee, SPREAD_BPS, limits.max_slippage_bps, limits.max_slippage_bps) / 10_000
     if row["expected"] <= cost:
         return "expected return below conservative costs"
     if row["entropy"] > ENTROPY_LIMIT:

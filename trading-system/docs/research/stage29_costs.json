@@ -1,0 +1,2582 @@
+{
+  "threshold": {
+    "fee_open_bps": 10.0,
+    "fee_close_bps": 10.0,
+    "full_spread_bps": 6,
+    "slippage_open_bps": 20.0,
+    "slippage_close_bps": 20.0,
+    "extra_uncertainty_bps": 0,
+    "extra_protective_bps": 0,
+    "total_bps": 66.0,
+    "exact_break_even_bps": 66.21834053029075,
+    "base_replay_bps": 36.0,
+    "uncertainty_gate_entropy": 0.95,
+    "fee_source": "okx_lv1_public_unconfirmed"
+  },
+  "discovery": {
+    "seen": 497,
+    "eligible": 44,
+    "excluded": {
+      "liquidity or volatility": 437,
+      "spread": 4,
+      "minimum order above position cap": 4,
+      "missing ticker": 8
+    },
+    "scanned_ms": 1796979513309
+  },
+  "snapshot_ms": 1796979539958,
+  "ranking": [
+    {
+      "symbol": "PONS/USDT",
+      "turnover_24h": 10769745.776338,
+      "quote_status": "complete visible depth",
+      "ts": 1796979518703,
+      "spread_bps": 6.4376695636180274,
+      "ask": 0.10877,
+      "bid": 0.1087,
+      "min_order_qty": 10.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 1.0877000000000001,
+      "size_cap_usdt": 2.4940961,
+      "size_cap_qty": 22.93,
+      "observed_round_trip_loss_usdt": 0.006591687100000015,
+      "visible_depth_break_even_bps": 26.472654807521145,
+      "conservative_break_even_bps": 66.65891795304191,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 155.60276003998874,
+          "median_abs_bps": 115.13157894736948
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 318.32626722655203,
+          "median_abs_bps": 216.06674726774355
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 611.6723295564011,
+          "median_abs_bps": 446.6412116869495
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 941.7197030827454,
+          "median_abs_bps": 713.9163835130742
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 1368.2385879437377,
+          "median_abs_bps": 1334.384474122764
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 1747.4708692322165,
+          "median_abs_bps": 1488.5118482629396
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 1751.463916247876,
+          "median_abs_bps": 1582.1869587764143
+        }
+      },
+      "ratio_24h": 10.709990582445322
+    },
+    {
+      "symbol": "LIT/USDT",
+      "turnover_24h": 5016868.8037826,
+      "quote_status": "complete visible depth",
+      "ts": 1796979525355,
+      "spread_bps": 2.587924743148185,
+      "ask": 1.9323,
+      "bid": 1.9318,
+      "min_order_qty": 1.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 1.9323,
+      "size_cap_usdt": 2.4945992999999995,
+      "size_cap_qty": 1.291,
+      "observed_round_trip_loss_usdt": 0.005634053099999642,
+      "visible_depth_break_even_bps": 22.61346137523601,
+      "conservative_break_even_bps": 62.78425681160993,
+      "depth_only_bps": -1.14926945433623e-12,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 105.02285659014542,
+          "median_abs_bps": 78.84057971014435
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 219.59256512115675,
+          "median_abs_bps": 159.63179074814815
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 371.8688982642635,
+          "median_abs_bps": 260.22763600810737
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 561.5771328042672,
+          "median_abs_bps": 466.3246731891652
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 824.931000710252,
+          "median_abs_bps": 745.1674867971403
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 1047.512236517123,
+          "median_abs_bps": 1032.557767254446
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 1967.7938320494043,
+          "median_abs_bps": 1937.8239974131268
+        }
+      },
+      "ratio_24h": 7.427414082297992
+    },
+    {
+      "symbol": "STRK/USDT",
+      "turnover_24h": 14907164.532217238,
+      "quote_status": "complete visible depth",
+      "ts": 1796979517903,
+      "spread_bps": 7.35023888276254,
+      "ask": 0.04083,
+      "bid": 0.0408,
+      "min_order_qty": 10.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.4083,
+      "size_cap_usdt": 2.495006976,
+      "size_cap_qty": 61.107200000000006,
+      "observed_round_trip_loss_usdt": 0.006821396735999715,
+      "visible_depth_break_even_bps": 27.387681799444508,
+      "conservative_break_even_bps": 67.57761238782135,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 164.1369346007395,
+          "median_abs_bps": 82.09745762711718
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 357.39966849235566,
+          "median_abs_bps": 174.78306131279763
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 672.3428583122266,
+          "median_abs_bps": 338.11456456511905
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 1072.7355738467297,
+          "median_abs_bps": 494.3978015871764
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 1686.6659491615387,
+          "median_abs_bps": 797.8316391424235
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 2308.148432542906,
+          "median_abs_bps": 950.3853966947373
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 3589.7865926908958,
+          "median_abs_bps": 1455.8742700118744
+        }
+      },
+      "ratio_24h": 7.315999842519967
+    },
+    {
+      "symbol": "WLFI/USDT",
+      "turnover_24h": 3267854.94471422,
+      "quote_status": "complete visible depth",
+      "ts": 1796979532759,
+      "spread_bps": 7.877116975186761,
+      "ask": 0.00635,
+      "bid": 0.006345,
+      "min_order_qty": 10.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.0635,
+      "size_cap_usdt": 2.4949785,
+      "size_cap_qty": 392.91,
+      "observed_round_trip_loss_usdt": 0.00695254245000026,
+      "visible_depth_break_even_bps": 27.916016883706707,
+      "conservative_break_even_bps": 68.1080650475674,
+      "depth_only_bps": 1.3664619739872447e-12,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 127.4847453812072,
+          "median_abs_bps": 68.8705234159781
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 274.06905533473974,
+          "median_abs_bps": 141.84790820590155
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 572.343404605799,
+          "median_abs_bps": 320.28717730626875
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 965.2620416607263,
+          "median_abs_bps": 490.54191538593136
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 1613.0344088352356,
+          "median_abs_bps": 730.9043890753037
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 2249.056683582088,
+          "median_abs_bps": 1240.1943000989552
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 5570.261282175702,
+          "median_abs_bps": 5909.821529547363
+        }
+      },
+      "ratio_24h": 7.2024056922382345
+    },
+    {
+      "symbol": "MON/USDT",
+      "turnover_24h": 3433311.7330183,
+      "quote_status": "complete visible depth",
+      "ts": 1796979529553,
+      "spread_bps": 8.274720728175087,
+      "ask": 0.006045,
+      "bid": 0.00604,
+      "min_order_qty": 100.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.6045,
+      "size_cap_usdt": 2.4947715,
+      "size_cap_qty": 412.70000000000005,
+      "observed_round_trip_loss_usdt": 0.007050979499999917,
+      "visible_depth_break_even_bps": 28.314738579637844,
+      "conservative_break_even_bps": 68.50838482644895,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 129.6891422697314,
+          "median_abs_bps": 95.33898305084776
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 270.95008611050156,
+          "median_abs_bps": 183.37971852824154
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 426.06685366740567,
+          "median_abs_bps": 342.43348204699544
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 576.7045317165808,
+          "median_abs_bps": 484.5203656234698
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 746.0912517052698,
+          "median_abs_bps": 666.6728158375889
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 976.0216539663166,
+          "median_abs_bps": 991.9799727593004
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 2003.3887130370185,
+          "median_abs_bps": 2024.5188771644844
+        }
+      },
+      "ratio_24h": 7.072424300337783
+    },
+    {
+      "symbol": "ZEC/USDT",
+      "turnover_24h": 39252726.5435142,
+      "quote_status": "complete visible depth",
+      "ts": 1796979514905,
+      "spread_bps": 2.375944263143832,
+      "ask": 715.59,
+      "bid": 715.42,
+      "min_order_qty": 0.001,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.7155900000000001,
+      "size_cap_usdt": 2.4902532000000006,
+      "size_cap_qty": 0.0034800000000000005,
+      "observed_round_trip_loss_usdt": 0.005571514800000254,
+      "visible_depth_break_even_bps": 22.401003782570594,
+      "conservative_break_even_bps": 62.570947685505196,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 114.45570427011349,
+          "median_abs_bps": 76.49412845240344
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 257.4308790161971,
+          "median_abs_bps": 188.13728180233858
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 433.22902925111475,
+          "median_abs_bps": 295.0106703032906
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 569.4170854634505,
+          "median_abs_bps": 430.54857657824516
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 683.0345340375993,
+          "median_abs_bps": 570.6695177476906
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 721.0648211388077,
+          "median_abs_bps": 622.3662011725006
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 1040.585244382123,
+          "median_abs_bps": 920.9749861798372
+        }
+      },
+      "ratio_24h": 6.880966207228845
+    },
+    {
+      "symbol": "XSNDK/USDT",
+      "turnover_24h": 3544447.60344908,
+      "quote_status": "complete visible depth",
+      "ts": 1796979529355,
+      "spread_bps": 2.3934897079937794,
+      "ask": 83.57,
+      "bid": 83.55,
+      "min_order_qty": 0.01,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.8357,
+      "size_cap_usdt": 2.49498235,
+      "size_cap_qty": 0.029855,
+      "observed_round_trip_loss_usdt": 0.005586467600000306,
+      "visible_depth_break_even_bps": 22.41858854665546,
+      "conservative_break_even_bps": 62.588602929609664,
+      "depth_only_bps": 1.7006767251318817e-12,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 91.77766705369089,
+          "median_abs_bps": 66.37417032287152
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 196.8779522541748,
+          "median_abs_bps": 127.71867542107074
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 365.6241893682673,
+          "median_abs_bps": 264.34068091449217
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 512.836146264584,
+          "median_abs_bps": 421.08561411398296
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 778.4844845499375,
+          "median_abs_bps": 702.0168730781118
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 982.6891592236155,
+          "median_abs_bps": 988.314743275251
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 1173.8449057352257,
+          "median_abs_bps": 845.2944837133036
+        }
+      },
+      "ratio_24h": 6.727832135629506
+    },
+    {
+      "symbol": "HYPE/USDT",
+      "turnover_24h": 28460273.9109123,
+      "quote_status": "complete visible depth",
+      "ts": 1796979515103,
+      "spread_bps": 0.8529293859765714,
+      "ask": 58.624,
+      "bid": 58.619,
+      "min_order_qty": 0.01,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.58624,
+      "size_cap_usdt": 2.4915200000000004,
+      "size_cap_qty": 0.0425,
+      "observed_round_trip_loss_usdt": 0.005195327500000411,
+      "visible_depth_break_even_bps": 20.874693421137902,
+      "conservative_break_even_bps": 61.038519847673726,
+      "depth_only_bps": 1.212085558643331e-12,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 83.21751828198558,
+          "median_abs_bps": 58.08016339035049
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 177.45349938101916,
+          "median_abs_bps": 127.99464420845564
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 323.0691747161896,
+          "median_abs_bps": 266.6596724990439
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 431.83205449185897,
+          "median_abs_bps": 409.16916461716244
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 513.2138815454985,
+          "median_abs_bps": 445.74881516839304
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 497.1391217218339,
+          "median_abs_bps": 424.0306904708424
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 666.7294720658218,
+          "median_abs_bps": 557.588258137346
+        }
+      },
+      "ratio_24h": 6.70345817097589
+    },
+    {
+      "symbol": "APE/USDT",
+      "turnover_24h": 2037043.2051148969,
+      "quote_status": "complete visible depth",
+      "ts": 1796979539605,
+      "spread_bps": 4.044489383215205,
+      "ask": 0.04946,
+      "bid": 0.04944,
+      "min_order_qty": 10.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.4946,
+      "size_cap_usdt": 2.4950099473,
+      "size_cap_qty": 50.445004999999995,
+      "observed_round_trip_loss_usdt": 0.005997911094499959,
+      "visible_depth_break_even_bps": 24.073426176984825,
+      "conservative_break_even_bps": 64.25007317568898,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 105.69328095750531,
+          "median_abs_bps": 61.74654513378508
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 236.65927680256505,
+          "median_abs_bps": 141.64367648213772
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 452.12636287148956,
+          "median_abs_bps": 249.0105066668308
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 701.885379393785,
+          "median_abs_bps": 394.5199968832053
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 1161.0879652636218,
+          "median_abs_bps": 579.9355893397235
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 1545.7313674120014,
+          "median_abs_bps": 670.6325631474731
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 2250.0670084517246,
+          "median_abs_bps": 1945.9350611624677
+        }
+      },
+      "ratio_24h": 6.140382063136455
+    },
+    {
+      "symbol": "ENA/USDT",
+      "turnover_24h": 4855426.2200016,
+      "quote_status": "complete visible depth",
+      "ts": 1796979525759,
+      "spread_bps": 3.2073555353598513,
+      "ask": 0.09355,
+      "bid": 0.09352,
+      "min_order_qty": 10.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.9355,
+      "size_cap_usdt": 2.4949785,
+      "size_cap_qty": 26.67,
+      "observed_round_trip_loss_usdt": 0.005789256900000061,
+      "visible_depth_break_even_bps": 23.234312156465986,
+      "conservative_break_even_bps": 63.40759597272427,
+      "depth_only_bps": 1.4836999847986802e-12,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 92.77280257228513,
+          "median_abs_bps": 64.95453182772226
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 205.35906395789272,
+          "median_abs_bps": 132.30747578220792
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 355.72918207587355,
+          "median_abs_bps": 261.6297068109885
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 507.74013961228735,
+          "median_abs_bps": 386.96533808440233
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 669.9236873717332,
+          "median_abs_bps": 579.4091425325604
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 687.6999049449531,
+          "median_abs_bps": 611.4293969792001
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 702.3359011685969,
+          "median_abs_bps": 654.7749371646916
+        }
+      },
+      "ratio_24h": 6.102823047428911
+    },
+    {
+      "symbol": "PUMP/USDT",
+      "turnover_24h": 2627056.791137,
+      "quote_status": "complete visible depth",
+      "ts": 1796979533409,
+      "spread_bps": 4.278074866308873,
+      "ask": 0.002338,
+      "bid": 0.002337,
+      "min_order_qty": 1000.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 2.3379999999999996,
+      "size_cap_usdt": 2.494646,
+      "size_cap_qty": 1067.0,
+      "observed_round_trip_loss_usdt": 0.006055224999999679,
+      "visible_depth_break_even_bps": 24.307576725202118,
+      "conservative_break_even_bps": 64.48516220305845,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 91.94289772198817,
+          "median_abs_bps": 71.69811320754782
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 188.65340337217452,
+          "median_abs_bps": 126.73510196481607
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 338.4940930114891,
+          "median_abs_bps": 259.58874830440345
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 492.3715665770656,
+          "median_abs_bps": 377.98227429056806
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 741.5123895086193,
+          "median_abs_bps": 684.4824523393279
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 786.0233424907686,
+          "median_abs_bps": 647.69665948276
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 1097.1266258914252,
+          "median_abs_bps": 1082.4163609436832
+        }
+      },
+      "ratio_24h": 5.861538707157672
+    },
+    {
+      "symbol": "ALGO/USDT",
+      "turnover_24h": 4841030.588346046,
+      "quote_status": "complete visible depth",
+      "ts": 1796979525959,
+      "spread_bps": 6.096321885794617,
+      "ask": 0.09845,
+      "bid": 0.09839,
+      "min_order_qty": 10.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.9844999999999999,
+      "size_cap_usdt": 2.4950098833,
+      "size_cap_qty": 25.342914,
+      "observed_round_trip_loss_usdt": 0.006509074031759762,
+      "visible_depth_break_even_bps": 26.13040929942745,
+      "conservative_break_even_bps": 66.31530071946612,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 109.84703754116424,
+          "median_abs_bps": 64.11900487304445
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 226.4519705017721,
+          "median_abs_bps": 129.96242134944214
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 427.5683404112292,
+          "median_abs_bps": 240.7280629189662
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 626.0172770560981,
+          "median_abs_bps": 382.778928427554
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 1028.5103798257207,
+          "median_abs_bps": 640.9347655056191
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 1315.7355665092343,
+          "median_abs_bps": 697.4770680348602
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 1965.578833562025,
+          "median_abs_bps": 1298.3336676402273
+        }
+      },
+      "ratio_24h": 5.772105747462795
+    },
+    {
+      "symbol": "VVV/USDT",
+      "turnover_24h": 4030940.251455,
+      "quote_status": "complete visible depth",
+      "ts": 1796979526155,
+      "spread_bps": 9.298000929799896,
+      "ask": 21.52,
+      "bid": 21.5,
+      "min_order_qty": 0.1,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 2.152,
+      "size_cap_usdt": 2.494168,
+      "size_cap_qty": 0.1159,
+      "observed_round_trip_loss_usdt": 0.00730401799999995,
+      "visible_depth_break_even_bps": 29.340968875852802,
+      "conservative_break_even_bps": 69.53872827014429,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 115.86905242270286,
+          "median_abs_bps": 84.88964346349937
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 239.98732946568634,
+          "median_abs_bps": 182.47329046324424
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 410.74267984891327,
+          "median_abs_bps": 317.81383153064553
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 555.9282807069804,
+          "median_abs_bps": 397.53789608255045
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 725.9836318750619,
+          "median_abs_bps": 573.7895224278434
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 746.1540551080789,
+          "median_abs_bps": 618.1020910377804
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 1026.7446763324888,
+          "median_abs_bps": 822.5318462448784
+        }
+      },
+      "ratio_24h": 5.71678409961991
+    },
+    {
+      "symbol": "XMSTR/USDT",
+      "turnover_24h": 5368823.0458734,
+      "quote_status": "complete visible depth",
+      "ts": 1796979522555,
+      "spread_bps": 3.1740993493101293,
+      "ask": 63.02,
+      "bid": 63.0,
+      "min_order_qty": 0.01,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.6302000000000001,
+      "size_cap_usdt": 2.4949618,
+      "size_cap_qty": 0.03959,
+      "observed_round_trip_loss_usdt": 0.005780931800000124,
+      "visible_depth_break_even_bps": 23.200978756534596,
+      "conservative_break_even_bps": 63.374128971991354,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 91.47545618378801,
+          "median_abs_bps": 59.36832106387957
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 194.76067958900938,
+          "median_abs_bps": 128.49208841201443
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 364.68848892983544,
+          "median_abs_bps": 296.04337746127806
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 532.9204284365621,
+          "median_abs_bps": 357.79134163190895
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 727.4314401936961,
+          "median_abs_bps": 503.43778323376
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 816.6030238308459,
+          "median_abs_bps": 561.5205524230682
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 1329.6999820177614,
+          "median_abs_bps": 1234.2388630773444
+        }
+      },
+      "ratio_24h": 5.645700342327977
+    },
+    {
+      "symbol": "UNI/USDT",
+      "turnover_24h": 5615672.651568857,
+      "quote_status": "complete visible depth",
+      "ts": 1796979522305,
+      "spread_bps": 2.7103943623794278,
+      "ask": 3.69,
+      "bid": 3.689,
+      "min_order_qty": 0.09999999999999999,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.36899999999999994,
+      "size_cap_usdt": 2.4950082599999996,
+      "size_cap_qty": 0.6761539999999999,
+      "observed_round_trip_loss_usdt": 0.005665494365999925,
+      "visible_depth_break_even_bps": 22.73620869446269,
+      "conservative_break_even_bps": 62.907496104058765,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 77.08302790243643,
+          "median_abs_bps": 51.10732538330609
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 162.86392952647688,
+          "median_abs_bps": 108.94267959224436
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 280.055324146511,
+          "median_abs_bps": 216.71844932188765
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 396.3418272005335,
+          "median_abs_bps": 324.98815443254836
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 524.4819789222336,
+          "median_abs_bps": 396.6290564711211
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 592.5453701636102,
+          "median_abs_bps": 406.66687500516275
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 1069.1853377571483,
+          "median_abs_bps": 1125.9866844218868
+        }
+      },
+      "ratio_24h": 5.166127640734063
+    },
+    {
+      "symbol": "JTO/USDT",
+      "turnover_24h": 2120415.75837802,
+      "quote_status": "complete visible depth",
+      "ts": 1796979536809,
+      "spread_bps": 13.586956521737633,
+      "ask": 0.1473,
+      "bid": 0.1471,
+      "min_order_qty": 1.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.1473,
+      "size_cap_usdt": 2.49499686,
+      "size_cap_qty": 16.938200000000002,
+      "observed_round_trip_loss_usdt": 0.008374246079999627,
+      "visible_depth_break_even_bps": 33.64343269169679,
+      "conservative_break_even_bps": 73.85843642994105,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 91.22504877639481,
+          "median_abs_bps": 67.25514922236275
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 190.22949020879096,
+          "median_abs_bps": 132.6981051837539
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 325.9487488279014,
+          "median_abs_bps": 237.78594152401132
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 475.70129835106184,
+          "median_abs_bps": 380.92302963004863
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 687.0995743793789,
+          "median_abs_bps": 423.2017730417065
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 837.5488180365866,
+          "median_abs_bps": 470.34703931104536
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 1695.6676533164466,
+          "median_abs_bps": 1642.5111395420654
+        }
+      },
+      "ratio_24h": 5.1574748673616435
+    },
+    {
+      "symbol": "XMU/USDT",
+      "turnover_24h": 2746196.28759861,
+      "quote_status": "complete visible depth",
+      "ts": 1796979533159,
+      "spread_bps": 2.7050306451505857,
+      "ask": 702.49,
+      "bid": 702.3,
+      "min_order_qty": 0.001,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.7024900000000001,
+      "size_cap_usdt": 2.49454199,
+      "size_cap_qty": 0.003551,
+      "observed_round_trip_loss_usdt": 0.0056630992900001936,
+      "visible_depth_break_even_bps": 22.730832783517396,
+      "conservative_break_even_bps": 62.90209864637575,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 75.39912077231429,
+          "median_abs_bps": 51.242717495960655
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 155.286288823663,
+          "median_abs_bps": 96.95291586543254
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 299.1572420120906,
+          "median_abs_bps": 199.94463868869104
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 427.36899260113404,
+          "median_abs_bps": 315.11325184921225
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 600.960945990746,
+          "median_abs_bps": 545.5953064227797
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 636.6020197816936,
+          "median_abs_bps": 610.6228471499619
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 918.6983653786608,
+          "median_abs_bps": 753.9605667079796
+        }
+      },
+      "ratio_24h": 5.009582488188862
+    },
+    {
+      "symbol": "FIL/USDT",
+      "turnover_24h": 3339509.8076776415,
+      "quote_status": "complete visible depth",
+      "ts": 1796979532553,
+      "spread_bps": 2.6195153896526255,
+      "ask": 0.3818,
+      "bid": 0.3817,
+      "min_order_qty": 1.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.3818,
+      "size_cap_usdt": 2.4950099297999997,
+      "size_cap_qty": 6.534860999999999,
+      "observed_round_trip_loss_usdt": 0.005642852473499927,
+      "visible_depth_break_even_bps": 22.645123509674736,
+      "conservative_break_even_bps": 62.8160458483884,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 77.04280548287805,
+          "median_abs_bps": 56.442195406773976
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 168.6202925821974,
+          "median_abs_bps": 114.70633703971777
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 271.97378535689955,
+          "median_abs_bps": 220.57042121746306
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 394.5490030925136,
+          "median_abs_bps": 303.13666005052585
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 537.8137317442047,
+          "median_abs_bps": 338.3462950303373
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 646.9967329649565,
+          "median_abs_bps": 420.00057381537
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 1278.0609245330759,
+          "median_abs_bps": 1138.1859930883725
+        }
+      },
+      "ratio_24h": 4.825783857554018
+    },
+    {
+      "symbol": "XNVDA/USDT",
+      "turnover_24h": 12936786.7059615,
+      "quote_status": "complete visible depth",
+      "ts": 1796979518305,
+      "spread_bps": 0.8057693082474612,
+      "ask": 124.11,
+      "bid": 124.1,
+      "min_order_qty": 0.01,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 1.2411,
+      "size_cap_usdt": 2.4946110000000004,
+      "size_cap_qty": 0.020100000000000003,
+      "observed_round_trip_loss_usdt": 0.005190021000000104,
+      "visible_depth_break_even_bps": 20.82743500954498,
+      "conservative_break_even_bps": 60.99107202361287,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 61.941967318355985,
+          "median_abs_bps": 38.2995021064736
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 136.6123718284722,
+          "median_abs_bps": 86.03049204228164
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 282.45495677485417,
+          "median_abs_bps": 183.49386263522283
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 413.521185267913,
+          "median_abs_bps": 289.7314012046942
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 558.13300715285,
+          "median_abs_bps": 353.5101222092735
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 664.3121407405881,
+          "median_abs_bps": 453.9199446912895
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 981.3147962578923,
+          "median_abs_bps": 1010.7318127085284
+        }
+      },
+      "ratio_24h": 4.750390370127022
+    },
+    {
+      "symbol": "GRAM/USDT",
+      "turnover_24h": 3256680.3116146,
+      "quote_status": "complete visible depth",
+      "ts": 1796979532959,
+      "spread_bps": 5.378512841198816,
+      "ask": 0.7439,
+      "bid": 0.7435,
+      "min_order_qty": 1.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.7439,
+      "size_cap_usdt": 2.4942967,
+      "size_cap_qty": 3.353,
+      "observed_round_trip_loss_usdt": 0.0063284521999998535,
+      "visible_depth_break_even_bps": 25.410750360310708,
+      "conservative_break_even_bps": 65.59275737578307,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 69.0389781187164,
+          "median_abs_bps": 50.61267980820405
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 144.44068796493931,
+          "median_abs_bps": 103.77777377479858
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 275.1210545754315,
+          "median_abs_bps": 213.28442471701237
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 401.7113621237435,
+          "median_abs_bps": 308.14073539341956
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 513.4397205619305,
+          "median_abs_bps": 351.6699740830115
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 605.3042733204885,
+          "median_abs_bps": 377.2575873011774
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 1144.1109598448554,
+          "median_abs_bps": 1221.9918323929437
+        }
+      },
+      "ratio_24h": 4.697785970912476
+    },
+    {
+      "symbol": "PEPE/USDT",
+      "turnover_24h": 12336612.757673275,
+      "quote_status": "complete visible depth",
+      "ts": 1796979518503,
+      "spread_bps": 0.8348058380749678,
+      "ask": 3.5938e-06,
+      "bid": 3.5935e-06,
+      "min_order_qty": 100000.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.35938,
+      "size_cap_usdt": 2.4950064314,
+      "size_cap_qty": 694253.0,
+      "observed_round_trip_loss_usdt": 0.005198080486900162,
+      "visible_depth_break_even_bps": 20.85653205731175,
+      "conservative_break_even_bps": 61.02028569280993,
+      "depth_only_bps": 1.178513415683637e-12,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 85.37776378460207,
+          "median_abs_bps": 58.85962954697676
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 177.98914467515743,
+          "median_abs_bps": 121.49301337113116
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 301.8727652797216,
+          "median_abs_bps": 215.09886815332004
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 426.6658097429527,
+          "median_abs_bps": 280.8294767373892
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 605.8698151220524,
+          "median_abs_bps": 335.3327484463459
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 697.0168563085566,
+          "median_abs_bps": 396.13602315902716
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 572.9538480188187,
+          "median_abs_bps": 466.97957346086446
+        }
+      },
+      "ratio_24h": 4.602231430890852
+    },
+    {
+      "symbol": "XCRCL/USDT",
+      "turnover_24h": 3420199.6604392,
+      "quote_status": "complete visible depth",
+      "ts": 1796979529755,
+      "spread_bps": 2.231395738033697,
+      "ask": 44.82,
+      "bid": 44.81,
+      "min_order_qty": 0.01,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.4482,
+      "size_cap_usdt": 2.4946812,
+      "size_cap_qty": 0.05566,
+      "observed_round_trip_loss_usdt": 0.005545405799999889,
+      "visible_depth_break_even_bps": 22.256132499378634,
+      "conservative_break_even_bps": 62.42549575589118,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 75.7134041126452,
+          "median_abs_bps": 50.44390637610974
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 156.84285279660264,
+          "median_abs_bps": 107.94062881965826
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 271.1610632367878,
+          "median_abs_bps": 226.79203199507782
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 355.0862979523017,
+          "median_abs_bps": 282.59948335332075
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 455.15059992942383,
+          "median_abs_bps": 381.8536052496063
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 508.3449957332529,
+          "median_abs_bps": 398.9963511103062
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 570.8300083674162,
+          "median_abs_bps": 478.1750353750103
+        }
+      },
+      "ratio_24h": 4.526988211009145
+    },
+    {
+      "symbol": "ARB/USDT",
+      "turnover_24h": 2275559.567657808,
+      "quote_status": "complete visible depth",
+      "ts": 1796979536402,
+      "spread_bps": 2.0975353959104486,
+      "ask": 0.09536,
+      "bid": 0.09534,
+      "min_order_qty": 10.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.9536,
+      "size_cap_usdt": 2.495008576,
+      "size_cap_qty": 26.1641,
+      "observed_round_trip_loss_usdt": 0.005512775870000161,
+      "visible_depth_break_even_bps": 22.121975132254335,
+      "conservative_break_even_bps": 62.29080068388626,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 85.4057112950886,
+          "median_abs_bps": 56.813057985390934
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 177.62746268670426,
+          "median_abs_bps": 120.66742638888184
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 302.6309838276724,
+          "median_abs_bps": 215.5293626860971
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 411.31210911158985,
+          "median_abs_bps": 276.2022397497516
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 510.2175363231468,
+          "median_abs_bps": 424.3182003480256
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 550.3962758657791,
+          "median_abs_bps": 463.38778001179855
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 647.1670434453202,
+          "median_abs_bps": 535.3266246655219
+        }
+      },
+      "ratio_24h": 4.4340775317919645
+    },
+    {
+      "symbol": "SOL/USDT",
+      "turnover_24h": 49705884.38164706,
+      "quote_status": "complete visible depth",
+      "ts": 1796979514705,
+      "spread_bps": 1.7610284406089656,
+      "ask": 56.79,
+      "bid": 56.78,
+      "min_order_qty": 0.01,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.5679,
+      "size_cap_usdt": 2.49495507,
+      "size_cap_qty": 0.043933,
+      "observed_round_trip_loss_usdt": 0.005428800809999601,
+      "visible_depth_break_even_bps": 21.784729428262484,
+      "conservative_break_even_bps": 61.9522032937092,
+      "depth_only_bps": -1.2512859659418865e-12,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 65.1133594162965,
+          "median_abs_bps": 41.43449064151872
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 137.59393608075166,
+          "median_abs_bps": 84.79139662452506
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 254.49970380320002,
+          "median_abs_bps": 181.34005912179728
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 371.26545035601606,
+          "median_abs_bps": 271.4534058372026
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 463.1474650551167,
+          "median_abs_bps": 287.96399408071215
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 509.2768432822522,
+          "median_abs_bps": 343.06419883615933
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 958.1127675473518,
+          "median_abs_bps": 853.7793241316994
+        }
+      },
+      "ratio_24h": 4.3816586239922595
+    },
+    {
+      "symbol": "OKB/USDT",
+      "turnover_24h": 8677407.44279892,
+      "quote_status": "complete visible depth",
+      "ts": 1796979518905,
+      "spread_bps": 4.98132004981221,
+      "ask": 80.32,
+      "bid": 80.28,
+      "min_order_qty": 0.01,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.8031999999999999,
+      "size_cap_usdt": 2.4949801599999994,
+      "size_cap_qty": 0.031062999999999997,
+      "observed_round_trip_loss_usdt": 0.006231237799999751,
+      "visible_depth_break_even_bps": 25.012556153560794,
+      "conservative_break_even_bps": 65.19296720026935,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 58.5409621344752,
+          "median_abs_bps": 36.47339957238094
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 122.5984679237628,
+          "median_abs_bps": 80.75981032735825
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 216.28759986140471,
+          "median_abs_bps": 158.0364544420343
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 329.105451561031,
+          "median_abs_bps": 279.73238371391875
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 517.6757879122301,
+          "median_abs_bps": 456.6980134167653
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 607.8052942888265,
+          "median_abs_bps": 447.7316319562441
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 667.4776361942264,
+          "median_abs_bps": 609.1637025308905
+        }
+      },
+      "ratio_24h": 4.29083681456921
+    },
+    {
+      "symbol": "LINK/USDT",
+      "turnover_24h": 5251122.211406158,
+      "quote_status": "complete visible depth",
+      "ts": 1796979525153,
+      "spread_bps": 1.4252120002855182,
+      "ask": 7.017,
+      "bid": 7.016,
+      "min_order_qty": 0.09999999999999999,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.7017,
+      "size_cap_usdt": 2.495006622,
+      "size_cap_qty": 0.355566,
+      "observed_round_trip_loss_usdt": 0.005345223678000119,
+      "visible_depth_break_even_bps": 21.448187069623703,
+      "conservative_break_even_bps": 61.614312067899135,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 62.84457342462026,
+          "median_abs_bps": 44.0763990917592
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 128.58476921117543,
+          "median_abs_bps": 88.42767395096206
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 221.19079225507028,
+          "median_abs_bps": 181.6517130999623
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 322.8115418389517,
+          "median_abs_bps": 263.20683391898245
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 423.2616452080802,
+          "median_abs_bps": 286.625595431596
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 529.6058017048163,
+          "median_abs_bps": 347.343768848159
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 1133.84905467268,
+          "median_abs_bps": 1177.826275754672
+        }
+      },
+      "ratio_24h": 4.271845697618564
+    },
+    {
+      "symbol": "XLM/USDT",
+      "turnover_24h": 6141893.636363911,
+      "quote_status": "complete visible depth",
+      "ts": 1796979521909,
+      "spread_bps": 1.6775708773700826,
+      "ask": 0.11923,
+      "bid": 0.11921,
+      "min_order_qty": 10.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 1.1923,
+      "size_cap_usdt": 2.49500996075,
+      "size_cap_qty": 20.926025,
+      "observed_round_trip_loss_usdt": 0.005408121901000128,
+      "visible_depth_break_even_bps": 21.701090403378753,
+      "conservative_break_even_bps": 61.86822904227007,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 63.15194368269786,
+          "median_abs_bps": 46.46766952823511
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 128.5047137457759,
+          "median_abs_bps": 84.89892747426288
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 215.39847305150016,
+          "median_abs_bps": 172.42730727440812
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 311.8770631020935,
+          "median_abs_bps": 250.8435698088063
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 421.50872544461663,
+          "median_abs_bps": 293.23016895901105
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 498.35084101227983,
+          "median_abs_bps": 362.90732647973056
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 473.78723508063445,
+          "median_abs_bps": 344.83196342931956
+        }
+      },
+      "ratio_24h": 4.05448117219297
+    },
+    {
+      "symbol": "AAVE/USDT",
+      "turnover_24h": 2501827.11307483,
+      "quote_status": "complete visible depth",
+      "ts": 1796979536209,
+      "spread_bps": 4.541841716816879,
+      "ask": 88.09,
+      "bid": 88.05,
+      "min_order_qty": 0.01,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.8809,
+      "size_cap_usdt": 2.49497307,
+      "size_cap_qty": 0.028322999999999997,
+      "observed_round_trip_loss_usdt": 0.006121733220000177,
+      "visible_depth_break_even_bps": 24.571988229000752,
+      "conservative_break_even_bps": 64.7506334724035,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 74.05483437212652,
+          "median_abs_bps": 49.21465968586336
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 161.20815550566076,
+          "median_abs_bps": 111.6868958859113
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 280.58984800984973,
+          "median_abs_bps": 204.92437431696044
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 377.7766334563525,
+          "median_abs_bps": 261.83336551946104
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 571.6167524891939,
+          "median_abs_bps": 455.2503947665232
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 679.7959779116843,
+          "median_abs_bps": 484.3481236848829
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 680.3507380129778,
+          "median_abs_bps": 595.6287573987861
+        }
+      },
+      "ratio_24h": 4.043718979692353
+    },
+    {
+      "symbol": "XPL/USDT",
+      "turnover_24h": 3562582.2333519,
+      "quote_status": "complete visible depth",
+      "ts": 1796979529159,
+      "spread_bps": 4.425757911042086,
+      "ask": 0.0226,
+      "bid": 0.02259,
+      "min_order_qty": 10.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.22599999999999998,
+      "size_cap_usdt": 2.494814,
+      "size_cap_qty": 110.39,
+      "observed_round_trip_loss_usdt": 0.007097328000000044,
+      "visible_depth_break_even_bps": 28.489407940530675,
+      "conservative_break_even_bps": 64.6337986888934,
+      "depth_only_bps": 4.02483772705474,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 95.59311455553247,
+          "median_abs_bps": 52.481959326481366
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 203.18891463289404,
+          "median_abs_bps": 114.44631605942834
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 357.16905185913436,
+          "median_abs_bps": 193.77195963371784
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 529.9081310303903,
+          "median_abs_bps": 259.2154751608433
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 797.6665878243103,
+          "median_abs_bps": 320.73038503900807
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 1045.2797951790587,
+          "median_abs_bps": 367.6473743297437
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 2280.961640535307,
+          "median_abs_bps": 682.4834448968986
+        }
+      },
+      "ratio_24h": 4.010525149675082
+    },
+    {
+      "symbol": "WLD/USDT",
+      "turnover_24h": 2594220.8206894,
+      "quote_status": "complete visible depth",
+      "ts": 1796979536003,
+      "spread_bps": 5.006257822278686,
+      "ask": 0.1998,
+      "bid": 0.1997,
+      "min_order_qty": 1.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.1998,
+      "size_cap_usdt": 2.4949026,
+      "size_cap_qty": 12.487,
+      "observed_round_trip_loss_usdt": 0.006237256500000209,
+      "visible_depth_break_even_bps": 25.037556334501776,
+      "conservative_break_even_bps": 65.21806758233551,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 77.5813824010722,
+          "median_abs_bps": 53.423992229236774
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 157.6888668409729,
+          "median_abs_bps": 105.94326450996338
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 257.4826721186328,
+          "median_abs_bps": 182.19366456519504
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 365.6162137212022,
+          "median_abs_bps": 254.50833315625755
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 505.0949312574145,
+          "median_abs_bps": 333.56256798068085
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 559.04508566799,
+          "median_abs_bps": 368.7647770980129
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 1006.1656402358184,
+          "median_abs_bps": 920.0089047775479
+        }
+      },
+      "ratio_24h": 3.902420641871208
+    },
+    {
+      "symbol": "SUI/USDT",
+      "turnover_24h": 3930006.30578791,
+      "quote_status": "complete visible depth",
+      "ts": 1796979528953,
+      "spread_bps": 1.7604084147539831,
+      "ask": 0.5681,
+      "bid": 0.568,
+      "min_order_qty": 1.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.5681,
+      "size_cap_usdt": 2.49498158,
+      "size_cap_qty": 4.3918,
+      "observed_round_trip_loss_usdt": 0.005428703980000439,
+      "visible_depth_break_even_bps": 21.78410805171449,
+      "conservative_break_even_bps": 61.951579426671174,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 70.43077576755387,
+          "median_abs_bps": 45.508174616550875
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 147.09270220482932,
+          "median_abs_bps": 85.93917946777162
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 249.23445849857322,
+          "median_abs_bps": 173.50783167334015
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 329.344406124813,
+          "median_abs_bps": 236.8896267074233
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 432.09327541446413,
+          "median_abs_bps": 325.64830844058474
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 471.59931548885805,
+          "median_abs_bps": 367.9257036461803
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 741.9229423251073,
+          "median_abs_bps": 747.3373418143825
+        }
+      },
+      "ratio_24h": 3.8237867202048834
+    },
+    {
+      "symbol": "ETH/USDT",
+      "turnover_24h": 135890261.5444965,
+      "quote_status": "complete visible depth",
+      "ts": 1796979514503,
+      "spread_bps": 0.06951275037617453,
+      "ask": 1438.59,
+      "bid": 1438.58,
+      "min_order_qty": 9.999999999999999e-05,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.143859,
+      "size_cap_usdt": 2.4945150599999995,
+      "size_cap_qty": 0.0017339999999999999,
+      "observed_round_trip_loss_usdt": 0.00500635277999959,
+      "visible_depth_break_even_bps": 20.089672177143747,
+      "conservative_break_even_bps": 60.25035222595232,
+      "depth_only_bps": -1.580536954321309e-12,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 59.82062466519315,
+          "median_abs_bps": 35.434049842514305
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 130.91976492502286,
+          "median_abs_bps": 76.29220824063921
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 236.06765637981107,
+          "median_abs_bps": 157.03492631213788
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 319.90364598732924,
+          "median_abs_bps": 221.89033774952236
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 431.3465332227341,
+          "median_abs_bps": 307.82993007374023
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 452.5100571444154,
+          "median_abs_bps": 286.7510588612682
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 784.6323176693719,
+          "median_abs_bps": 732.0819815848406
+        }
+      },
+      "ratio_24h": 3.6828056526106914
+    },
+    {
+      "symbol": "DOGE/USDT",
+      "turnover_24h": 14875304.473041678,
+      "quote_status": "complete visible depth",
+      "ts": 1796979518103,
+      "spread_bps": 2.1315144410109905,
+      "ask": 0.04692,
+      "bid": 0.04691,
+      "min_order_qty": 10.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.46920000000000006,
+      "size_cap_usdt": 2.4950099436,
+      "size_cap_qty": 53.17583,
+      "observed_round_trip_loss_usdt": 0.005521246428900162,
+      "visible_depth_break_even_bps": 22.156029403950228,
+      "conservative_break_even_bps": 62.32499144564807,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 64.82502332377422,
+          "median_abs_bps": 40.677966101694274
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 139.44417792036865,
+          "median_abs_bps": 88.49799223973054
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 239.58905052719922,
+          "median_abs_bps": 163.45128793052112
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 354.1303064538239,
+          "median_abs_bps": 227.19150930927745
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 498.7665847602762,
+          "median_abs_bps": 288.69567062087873
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 583.0718098963321,
+          "median_abs_bps": 398.2293413313043
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 1034.5677823671394,
+          "median_abs_bps": 886.883015764276
+        }
+      },
+      "ratio_24h": 3.6452714078172797
+    },
+    {
+      "symbol": "ADA/USDT",
+      "turnover_24h": 3352822.62830369,
+      "quote_status": "complete visible depth",
+      "ts": 1796979532403,
+      "spread_bps": 8.048289738429698,
+      "ask": 0.1243,
+      "bid": 0.1242,
+      "min_order_qty": 10.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 1.2429999999999999,
+      "size_cap_usdt": 2.4949993200000002,
+      "size_cap_qty": 20.072400000000002,
+      "observed_round_trip_loss_usdt": 0.006995231399999781,
+      "visible_depth_break_even_bps": 28.087668989438264,
+      "conservative_break_even_bps": 68.28040513769284,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 63.31297745755188,
+          "median_abs_bps": 41.637751561414134
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 133.65829789033063,
+          "median_abs_bps": 87.89738858764883
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 218.9870021640468,
+          "median_abs_bps": 161.90058321248426
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 322.682924206074,
+          "median_abs_bps": 247.44997285517934
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 447.531216637549,
+          "median_abs_bps": 339.4300553329116
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 495.7442910434881,
+          "median_abs_bps": 376.2207549813124
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 791.6911865572637,
+          "median_abs_bps": 806.8775273678336
+        }
+      },
+      "ratio_24h": 3.6240261368715796
+    },
+    {
+      "symbol": "BCH/USDT",
+      "turnover_24h": 2018648.1439311,
+      "quote_status": "complete visible depth",
+      "ts": 1796979539809,
+      "spread_bps": 3.3429908624917695,
+      "ask": 179.51,
+      "bid": 179.45,
+      "min_order_qty": 0.01,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 1.7951,
+      "size_cap_usdt": 2.4950094899999997,
+      "size_cap_qty": 0.013899,
+      "observed_round_trip_loss_usdt": 0.005823125040000031,
+      "visible_depth_break_even_bps": 23.370263548585513,
+      "conservative_break_even_bps": 63.54409226020374,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 66.9622828427214,
+          "median_abs_bps": 47.51619870410395
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 148.97937453645386,
+          "median_abs_bps": 101.29312088042909
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 259.99302117974054,
+          "median_abs_bps": 151.09390462543723
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 380.06780472114735,
+          "median_abs_bps": 227.81970695974152
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 546.0625446984787,
+          "median_abs_bps": 287.07102670797013
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 652.6813322156048,
+          "median_abs_bps": 418.65812234223085
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 997.0907767233314,
+          "median_abs_bps": 909.3685068662927
+        }
+      },
+      "ratio_24h": 3.5852224629608873
+    },
+    {
+      "symbol": "BTC/USDT",
+      "turnover_24h": 551354631.5015082,
+      "quote_status": "complete visible depth",
+      "ts": 1796979514302,
+      "spread_bps": 0.02150304106727007,
+      "ask": 46505.1,
+      "bid": 46505.0,
+      "min_order_qty": 1e-05,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.46505100000000005,
+      "size_cap_usdt": 2.494998615,
+      "size_cap_qty": 5.365e-05,
+      "observed_round_trip_loss_usdt": 0.004995356864999922,
+      "visible_depth_break_even_bps": 20.041566133381927,
+      "conservative_break_even_bps": 60.20205337239348,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 60.17128039704911,
+          "median_abs_bps": 33.28943639667181
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 133.33868170035686,
+          "median_abs_bps": 79.63156115030401
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 236.2157214288453,
+          "median_abs_bps": 156.47584047991492
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 358.80920382272075,
+          "median_abs_bps": 212.13239932932726
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 518.4021352880131,
+          "median_abs_bps": 261.2367574055702
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 623.6796993829289,
+          "median_abs_bps": 283.0162247328577
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 1168.7829389963042,
+          "median_abs_bps": 1175.349983156117
+        }
+      },
+      "ratio_24h": 3.5236738191824473
+    },
+    {
+      "symbol": "LTC/USDT",
+      "turnover_24h": 6247745.97852727,
+      "quote_status": "complete visible depth",
+      "ts": 1796979521759,
+      "spread_bps": 2.749140893472197,
+      "ask": 36.38,
+      "bid": 36.37,
+      "min_order_qty": 0.01,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.3638,
+      "size_cap_usdt": 2.4949767800000004,
+      "size_cap_qty": 0.068581,
+      "observed_round_trip_loss_usdt": 0.005675077750000351,
+      "visible_depth_break_even_bps": 22.775043396434658,
+      "conservative_break_even_bps": 62.9464864561391,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 60.78165505546239,
+          "median_abs_bps": 43.57798165137483
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 122.26986576597025,
+          "median_abs_bps": 85.7288897445535
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 224.99228237279843,
+          "median_abs_bps": 166.62646731390285
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 327.3745043632915,
+          "median_abs_bps": 218.82259774632874
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 521.8317569915849,
+          "median_abs_bps": 372.8356934147209
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 676.523953255713,
+          "median_abs_bps": 563.4526576842914
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 1288.0420045483081,
+          "median_abs_bps": 1081.010700209356
+        }
+      },
+      "ratio_24h": 3.4763274340785264
+    },
+    {
+      "symbol": "XRP/USDT",
+      "turnover_24h": 19344758.125282995,
+      "quote_status": "complete visible depth",
+      "ts": 1796979515303,
+      "spread_bps": 1.2867528791094254,
+      "ask": 0.7772,
+      "bid": 0.7771,
+      "min_order_qty": 1.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.7772,
+      "size_cap_usdt": 2.4950094088,
+      "size_cap_qty": 3.210254,
+      "observed_round_trip_loss_usdt": 0.0053107231921996085,
+      "visible_depth_break_even_bps": 21.309431938691947,
+      "conservative_break_even_bps": 61.47500080417867,
+      "depth_only_bps": -1.428582673390152e-12,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 60.284117044501755,
+          "median_abs_bps": 39.88677303139454
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 123.26579500191711,
+          "median_abs_bps": 78.85167765815271
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 203.78354731481747,
+          "median_abs_bps": 139.69428219451908
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 310.3501605617836,
+          "median_abs_bps": 207.38207300595502
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 445.2760307329,
+          "median_abs_bps": 255.79245754059457
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 552.7256941425022,
+          "median_abs_bps": 323.68435440064735
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 981.2424665616431,
+          "median_abs_bps": 882.0284594999423
+        }
+      },
+      "ratio_24h": 3.3734374996845635
+    },
+    {
+      "symbol": "AVAX/USDT",
+      "turnover_24h": 2086248.804247629,
+      "quote_status": "complete visible depth",
+      "ts": 1796979537002,
+      "spread_bps": 3.596475454056227,
+      "ask": 5.562,
+      "bid": 5.56,
+      "min_order_qty": 0.09999999999999999,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.5562,
+      "size_cap_usdt": 2.495007522,
+      "size_cap_qty": 0.44858099999999995,
+      "observed_round_trip_loss_usdt": 0.0058862798820002995,
+      "visible_depth_break_even_bps": 23.624343768229306,
+      "conservative_break_even_bps": 63.79919083743913,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 61.9633055580727,
+          "median_abs_bps": 40.29133736246582
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 130.5941233415988,
+          "median_abs_bps": 83.0545675967631
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 219.246458044234,
+          "median_abs_bps": 173.16609832013995
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 296.3313468944638,
+          "median_abs_bps": 214.51536886943455
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 408.6550871987888,
+          "median_abs_bps": 292.92595004797636
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 451.2933276010546,
+          "median_abs_bps": 307.1185272144305
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 793.9962996497138,
+          "median_abs_bps": 819.9295787315441
+        }
+      },
+      "ratio_24h": 3.3623525009278175
+    },
+    {
+      "symbol": "BNB/USDT",
+      "turnover_24h": 3962031.34561573,
+      "quote_status": "complete visible depth",
+      "ts": 1796979528755,
+      "spread_bps": 0.9113693324224303,
+      "ask": 438.92,
+      "bid": 438.88,
+      "min_order_qty": 0.001,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.43892000000000003,
+      "size_cap_usdt": 2.49482128,
+      "size_cap_qty": 0.005684,
+      "observed_round_trip_loss_usdt": 0.005216775200000117,
+      "visible_depth_break_even_bps": 20.93325553041092,
+      "conservative_break_even_bps": 61.09731667482077,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 53.20982392453742,
+          "median_abs_bps": 31.818080679972827
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 116.70563246804225,
+          "median_abs_bps": 70.15113881269187
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 205.06580531815476,
+          "median_abs_bps": 129.52143814258244
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 297.53890171662084,
+          "median_abs_bps": 180.9259910752392
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 431.8304142717548,
+          "median_abs_bps": 241.5586777434214
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 501.8384120654082,
+          "median_abs_bps": 241.78898972010478
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 1063.5066210799991,
+          "median_abs_bps": 1006.0989112800662
+        }
+      },
+      "ratio_24h": 2.9612755669481285
+    },
+    {
+      "symbol": "TRX/USDT",
+      "turnover_24h": 6333454.8501300225,
+      "quote_status": "complete visible depth",
+      "ts": 1796979521559,
+      "spread_bps": 1.48263464175783,
+      "ask": 0.26981,
+      "bid": 0.26977,
+      "min_order_qty": 1.0,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.26981,
+      "size_cap_usdt": 2.49500996585,
+      "size_cap_qty": 9.247285,
+      "observed_round_trip_loss_usdt": 0.005359541440299856,
+      "visible_depth_break_even_bps": 21.505733037776587,
+      "conservative_break_even_bps": 61.67208868121499,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 20.277426314041026,
+          "median_abs_bps": 11.330311916822877
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 45.62919421297337,
+          "median_abs_bps": 29.21497346749291
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 88.72272031013766,
+          "median_abs_bps": 55.27762939217362
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 148.30658476545395,
+          "median_abs_bps": 99.09626499675306
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 246.11066520683048,
+          "median_abs_bps": 162.15788228933658
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 337.12564428265745,
+          "median_abs_bps": 249.1720701670619
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 654.0096620413517,
+          "median_abs_bps": 630.4220692878893
+        }
+      },
+      "ratio_24h": 1.6068251800094666
+    },
+    {
+      "symbol": "XQQQ/USDT",
+      "turnover_24h": 4975627.53071005,
+      "quote_status": "complete visible depth",
+      "ts": 1796979525555,
+      "spread_bps": 0.15962074111895583,
+      "ask": 626.49,
+      "bid": 626.48,
+      "min_order_qty": 0.001,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.62649,
+      "size_cap_usdt": 2.4946831799999996,
+      "size_cap_qty": 0.003981999999999999,
+      "observed_round_trip_loss_usdt": 0.005029146539999963,
+      "visible_depth_break_even_bps": 20.17996159868085,
+      "conservative_break_even_bps": 60.341003528936454,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 26.269345554667893,
+          "median_abs_bps": 17.569454248826943
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 51.83528527039032,
+          "median_abs_bps": 35.40459465451285
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 93.20410930743472,
+          "median_abs_bps": 66.8368682902687
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 126.47454862622938,
+          "median_abs_bps": 96.91180255202548
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 161.6239699456648,
+          "median_abs_bps": 140.16638936996563
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 187.2929024065885,
+          "median_abs_bps": 176.3544940830575
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 304.4035118388071,
+          "median_abs_bps": 307.5444082070388
+        }
+      },
+      "ratio_24h": 1.606068790446144
+    },
+    {
+      "symbol": "XSPY/USDT",
+      "turnover_24h": 2121320.90485027,
+      "quote_status": "complete visible depth",
+      "ts": 1796979536605,
+      "spread_bps": 0.14292758573855552,
+      "ask": 699.66,
+      "bid": 699.65,
+      "min_order_qty": 0.001,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.69966,
+      "size_cap_usdt": 2.4949875599999998,
+      "size_cap_qty": 0.0035659999999999997,
+      "observed_round_trip_loss_usdt": 0.005025599459999967,
+      "visible_depth_break_even_bps": 20.163234770536054,
+      "conservative_break_even_bps": 60.324209659397,
+      "depth_only_bps": 0.0,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 16.703908692968863,
+          "median_abs_bps": 11.171643334941805
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 33.21480168310711,
+          "median_abs_bps": 21.638724089224624
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 57.565465008405255,
+          "median_abs_bps": 38.51967730938432
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 78.82806344052045,
+          "median_abs_bps": 56.70000479326198
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 107.627177366884,
+          "median_abs_bps": 84.69857173770801
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 132.11323186708762,
+          "median_abs_bps": 116.46089648683412
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 238.18408498521708,
+          "median_abs_bps": 228.46318537223743
+        }
+      },
+      "ratio_24h": 0.9399212209061996
+    },
+    {
+      "symbol": "XSOXL/USDT",
+      "turnover_24h": 5815611.0029214,
+      "quote_status": "complete visible depth",
+      "ts": 1796979522155,
+      "spread_bps": 36.40575872910787,
+      "ask": 30.27,
+      "bid": 30.16,
+      "min_order_qty": 0.01,
+      "fee_per_side_bps": 10.0,
+      "min_order_usdt": 0.3027,
+      "size_cap_usdt": 2.4948534,
+      "size_cap_qty": 0.08242000000000001,
+      "observed_round_trip_loss_usdt": 0.01461310630000003,
+      "visible_depth_break_even_bps": 58.84547974997156,
+      "conservative_break_even_bps": 96.87206036801621,
+      "depth_only_bps": 2.2715953445830905,
+      "maker_fill_probability": null,
+      "maker_adverse_selection": null,
+      "movement": {
+        "1": {
+          "n": 503,
+          "mean_abs_bps": 159.52553340039307,
+          "median_abs_bps": 107.21247563352688
+        },
+        "4": {
+          "n": 500,
+          "mean_abs_bps": 326.2749642031526,
+          "median_abs_bps": 197.70965468639935
+        },
+        "12": {
+          "n": 492,
+          "mean_abs_bps": 626.6328627803147,
+          "median_abs_bps": 454.6368490112807
+        },
+        "24": {
+          "n": 480,
+          "mean_abs_bps": 868.3523107214276,
+          "median_abs_bps": 639.5417853751178
+        },
+        "48": {
+          "n": 456,
+          "mean_abs_bps": 1100.1546583893382,
+          "median_abs_bps": 905.5317083392822
+        },
+        "72": {
+          "n": 432,
+          "mean_abs_bps": 1288.887234057805,
+          "median_abs_bps": 1230.0288818918466
+        },
+        "168": {
+          "n": 336,
+          "mean_abs_bps": 1705.2395753482056,
+          "median_abs_bps": 1302.8399210020991
+        }
+      },
+      "ratio_24h": null
+    }
+  ]
+}
