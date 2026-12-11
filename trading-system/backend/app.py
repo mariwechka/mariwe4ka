@@ -707,6 +707,23 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
                 "small_capital": await db.kv_get("research_small_capital"),
                 "criteria": {k: getattr(E, k) for k in dir(E) if k.isupper() and isinstance(getattr(E, k), (int, float))}}
 
+    @app.get("/api/fixed-time")
+    async def fixed_time_status(symbol: str = "BTC-USDT", horizon: int = 60, u: str = Depends(user)):
+        import sqlite3
+        from pathlib import Path
+        from research.fixed_time import HORIZONS, SYMBOLS, database_path
+        from research.fixed_time_models import summary
+
+        if symbol not in SYMBOLS or horizon not in HORIZONS:
+            raise HTTPException(400, "Unsupported fixed-time instrument or horizon")
+        root = Path(s.data_dir).resolve()
+        if not database_path(root).is_file():
+            return {"enabled": False, "symbols": SYMBOLS, "horizons": HORIZONS}
+        try:
+            return {"enabled": True, **await asyncio.to_thread(summary, root, symbol, horizon)}
+        except sqlite3.OperationalError as exc:
+            raise HTTPException(503, "Fixed-time data temporarily unavailable") from exc
+
     @app.get("/api/research/experiments")
     async def research_experiments(u: str = Depends(user), status: str | None = None, strategy: str | None = None,
                                    stage: str | None = None, limit: int = Query(200, le=2000), offset: int = 0):

@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory)][ValidatePattern('^[a-z0-9][a-z0-9_-]+$')][string]$Project,
     [Parameter(Mandatory)][string]$EnvFile,
     [string]$Overrides = '',
+    [switch]$FixedTime,
     [ValidateRange(1, 65535)][int]$HttpsPort = 443
 )
 
@@ -25,6 +26,10 @@ foreach ($file in ($Overrides -split ',')) {
     if ($file) { $compose += @('-f', $file) }
 }
 $compose += @('--env-file', $EnvFile)
+if ($FixedTime) {
+    $services += 'fixed-time'
+    $compose += @('--profile', 'fixed-time')
+}
 $problems = [Collections.Generic.List[string]]::new()
 $reportDay = $null
 

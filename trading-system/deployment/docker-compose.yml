@@ -103,6 +103,25 @@ services:
     mem_limit: 512m
     healthcheck: { test: ["CMD", "python", "-m", "monitoring.healthcheck", "telegram"], interval: 30s, timeout: 8s, retries: 3, start_period: 60s }
 
+  fixed-time:
+    image: ats-backend:latest
+    build: { context: .., dockerfile: deployment/Dockerfile }
+    command: ["python", "-m", "research.fixed_time"]
+    profiles: ["fixed-time"]
+    environment:
+      DATA_DIR: /app/data
+      FIXED_TIME_STAKE: ${FIXED_TIME_STAKE:-0.10}
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    volumes: ["ats_data:/app/data"]
+    init: true
+    restart: unless-stopped
+    logging: *logging
+    labels: { autoheal: "true" }
+    cpus: 0.75
+    mem_limit: 512m
+    healthcheck: { test: ["CMD", "python", "-m", "monitoring.healthcheck", "fixed-time"], interval: 15s, timeout: 5s, retries: 4, start_period: 45s }
+
   web:
     build: { context: .., dockerfile: deployment/Dockerfile.web }
     image: ats-web:latest

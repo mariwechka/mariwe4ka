@@ -13,6 +13,19 @@ def api() -> bool:
         return r.status == 200
 
 
+def fixed_time() -> bool:
+    import json
+    from contextlib import closing
+    from pathlib import Path
+    from core.config import get_settings
+    from research.fixed_time import open_db
+
+    with closing(open_db(Path(get_settings().data_dir).resolve(), readonly=True)) as db:
+        row = db.execute("SELECT value FROM metadata WHERE key='feed'").fetchone()
+    status = json.loads(row[0]) if row else {}
+    return status.get("state") == "connected" and 0 <= time.time() * 1000 - status["heartbeat_ms"] <= 60_000
+
+
 async def worker(max_age_s: float = 90, key: str = "worker_status") -> bool:
     from core.config import get_settings
     from database.session import Database
@@ -42,7 +55,7 @@ async def research(max_age_s: float = 3 * 3600) -> bool:
 if __name__ == "__main__":
     try:
         target = sys.argv[1]
-        checks = {"api": api, "research": lambda: asyncio.run(research()),
+        checks = {"api": api, "fixed-time": fixed_time, "research": lambda: asyncio.run(research()),
                   "worker": lambda: asyncio.run(worker()),
                   "experimental": lambda: asyncio.run(worker(60, "experimental_status")),
                   "telegram": lambda: asyncio.run(worker(90, "telegram_status"))}
