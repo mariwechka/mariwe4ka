@@ -5,7 +5,7 @@ import time
 
 from research.fixed_lab_chart import Chart
 from research.fixed_lab_signals import HORIZONS_MIN, STRATEGIES, VERSION, select_candidate, signal_factors
-from research.fixed_time import PAYOUTS, START, SYMBOLS, SETTLE_WINDOW_MS, trade_outcome
+from research.fixed_time import ENTRY_MAX_MS, PAYOUTS, START, SYMBOLS, SETTLE_WINDOW_MS, trade_outcome
 
 DELAY = 100
 DEADLINE = 1800
@@ -58,6 +58,8 @@ def initialize_lab(db):
     accounts += [(f"adaptive_{payout}pct", "adaptive", 100_000, payout, None) for payout in PAYOUTS if payout != 85]
     accounts.append(("adaptive_25c", "adaptive", 250_000, 85, None))
     with db:
+        if "void_reason" not in {row["name"] for row in db.execute("PRAGMA table_info(lab_bets)")}:
+            db.execute("ALTER TABLE lab_bets ADD COLUMN void_reason TEXT")
         launched = db.execute("SELECT min(decision_ms) FROM lab_bets").fetchone()[0] or int(time.time() * 1000)
         db.execute("INSERT OR IGNORE INTO metadata VALUES('lab_registered_ms',?)", (_json(launched),))
         for name, strategy, stake, payout, fixed in accounts:
@@ -68,28 +70,25 @@ def initialize_lab(db):
                        (name, strategy, START, START, stake, payout, _json(params)))
 
 
-def _close(db, row, outcome, ts=None, price=None):
+def _close(db, row, outcome, ts=None, price=None, *, void_reason=None):
     pnl = (0 if outcome in ("VOID", "FLAT") else row["stake"] * row["payout"] // 100
            if outcome == row["direction"] else -row["stake"])
     balance = db.execute("SELECT balance,peak,max_dd FROM lab_accounts WHERE id=?", (row["account"],)).fetchone()
     equity = balance["balance"] + row["stake"] + pnl
     peak = max(equity, balance["peak"])
     drawdown = max(balance["max_dd"], 1 - equity / peak)
-    db.execute("""UPDATE lab_bets SET state='closed',outcome=?,exit_ms=?,exit=?,pnl=?,balance_after=? WHERE id=?""",
-               (outcome, ts, price, pnl, equity, row["id"]))
+    db.execute("""UPDATE lab_bets SET state='closed',outcome=?,exit_ms=?,exit=?,pnl=?,balance_after=?,void_reason=?
+                  WHERE id=?""", (outcome, ts, price, pnl, equity, void_reason, row["id"]))
     db.execute("UPDATE lab_accounts SET balance=?,peak=?,max_dd=?,stopped=max(stopped,?) WHERE id=?",
                (equity, peak, drawdown, int(equity <= MIN_CASH or drawdown >= .20 or equity >= 100_000_000), row["account"]))
 
 
-def settle_void(db, cause):
+def cancel_queued(db, cause):
     with db:
         db.execute("UPDATE lab_bets SET state='skipped',outcome=? WHERE state='queued'", (cause,))
-        for row in db.execute("SELECT * FROM lab_bets WHERE state='open'").fetchall():
-            _close(db, row, "VOID")
-        db.execute("UPDATE lab_forecasts SET outcome='VOID' WHERE outcome IS NULL")
 
 
-def match_tick(db, symbol, ts, price, lag, lower_now):
+def match_tick(db, symbol, ts, price, lag, lower_now, *, coverage_gap=None):
     """Only an accepted, subsequent venue tick can open or settle a contract."""
     with db:
         for row in db.execute("SELECT * FROM lab_bets WHERE symbol=? AND state IN ('queued','open')", (symbol,)).fetchall():
@@ -113,26 +112,29 @@ def match_tick(db, symbol, ts, price, lag, lower_now):
                     reason = "account_limit"
                 db.execute("UPDATE lab_bets SET state='skipped',outcome=? WHERE id=?", (reason, row["id"]))
             elif ts >= row["expires_ms"]:
-                valid = ts - row["expires_ms"] <= SETTLE_WINDOW_MS
+                valid = not coverage_gap and ts - row["expires_ms"] <= SETTLE_WINDOW_MS
                 _close(db, row, trade_outcome(row["entry"], price) if valid else "VOID",
-                       ts if valid else None, price if valid else None)
+                       ts if valid else None, price if valid else None,
+                       void_reason=None if valid else coverage_gap or "no_tick_in_window")
         labels = db.execute("""SELECT f.issued_ms,f.minutes,f.expires_ms,s.entry
             FROM lab_forecasts f JOIN lab_scans s USING(symbol,issued_ms)
             WHERE f.symbol=? AND f.outcome IS NULL AND f.expires_ms<=?""", (symbol, ts)).fetchall()
         for row in labels:
-            present = ts - row["expires_ms"] <= SETTLE_WINDOW_MS
+            present = not coverage_gap and ts - row["expires_ms"] <= SETTLE_WINDOW_MS
             db.execute("UPDATE lab_forecasts SET outcome=?,exit=?,exit_ms=? WHERE symbol=? AND issued_ms=? AND minutes=?",
                        (trade_outcome(row["entry"], price) if present else "VOID", price if present else None,
                         ts if present else None, symbol, row["issued_ms"], row["minutes"]))
 
 
-def sweep(db, lower_now):
+def sweep(db, lower_now, coverage_gaps):
     with db:
         db.execute("UPDATE lab_bets SET state='skipped',outcome='entry_timeout' WHERE state='queued' AND decision_ms<?",
                    (lower_now - DEADLINE,))
-        cutoff = lower_now - SETTLE_WINDOW_MS
+        # The event-time window is unchanged. Allow an eligible tick for another
+        # symbol to arrive within the existing transport freshness budget.
+        cutoff = lower_now - SETTLE_WINDOW_MS - ENTRY_MAX_MS
         for row in db.execute("SELECT * FROM lab_bets WHERE state='open' AND expires_ms<?", (cutoff,)).fetchall():
-            _close(db, row, "VOID")
+            _close(db, row, "VOID", void_reason=coverage_gaps.get(row["symbol"], "no_tick_in_window"))
         db.execute("UPDATE lab_forecasts SET outcome='VOID' WHERE outcome IS NULL AND expires_ms<?", (cutoff,))
 
 
@@ -145,6 +147,8 @@ class Laboratory:
         self.models = models
         self.last_scan = self.last_sweep = 0
         self.watch = dict.fromkeys(SYMBOLS)
+        for symbol in SYMBOLS:
+            self._watch(symbol)
 
     def _watch(self, symbol):
         row = self.db.execute("""SELECT min(wake) FROM (
@@ -154,13 +158,14 @@ class Laboratory:
                               (DELAY, symbol, symbol)).fetchone()
         self.watch[symbol] = row[0]
 
-    def on_tick(self, symbol, ts, price, size, lag, lower_now, upper_now, tape, fresh):
+    def on_tick(self, symbol, ts, price, size, lag, lower_now, upper_now, tape, fresh, coverage_gaps):
         self.charts[symbol].tick(ts, price, size)
         if self.watch[symbol] is not None and ts >= self.watch[symbol]:
-            match_tick(self.db, symbol, ts, price, lag, lower_now)
+            match_tick(self.db, symbol, ts, price, lag, lower_now, coverage_gap=coverage_gaps.get(symbol))
             self._watch(symbol)
+        coverage_gaps.pop(symbol, None)
         if upper_now - self.last_sweep >= 5000:
-            sweep(self.db, lower_now)
+            sweep(self.db, lower_now, coverage_gaps)
             self.last_sweep = upper_now
         if upper_now - self.last_scan >= SCANS_MS:
             self.last_scan = upper_now

@@ -60,7 +60,7 @@ def summary_lab(root, symbol):
             return {"enabled": False}
         current = _meta(db, "lab_latest", {})
         wagers = _rows(db, """SELECT id,account,symbol,decision_ms,minutes,direction,stake,payout,model,regime,
-            state,entry_ms,entry,expires_ms,exit_ms,exit,outcome,pnl,balance_after,evidence
+            state,entry_ms,entry,expires_ms,exit_ms,exit,outcome,pnl,balance_after,evidence,void_reason
             FROM lab_bets WHERE state IN ('open','closed','skipped') ORDER BY id DESC LIMIT 80""")
         for row in wagers:
             evidence = json.loads(row.pop("evidence"))
@@ -73,10 +73,13 @@ def summary_lab(root, symbol):
               count(*) FILTER(WHERE outcome='VOID') AS voids
               FROM lab_forecasts WHERE symbol=? GROUP BY minutes ORDER BY minutes""", (symbol,))
         reports = _rows(db, "SELECT kind,max(bucket) AS latest FROM lab_reports GROUP BY kind")
+        void_reasons = _rows(db, """SELECT coalesce(void_reason,'legacy_unclassified') AS reason,count(*) AS count
+                                    FROM lab_bets WHERE outcome='VOID' GROUP BY 1 ORDER BY 2 DESC""")
         return {"enabled": True, "chart": current.get("charts", {}).get(symbol), "at_ms": current.get("at_ms"),
                 "decisions": current.get("decisions", {}), "accounts": scoreboard(db), "bets": wagers,
                 "horizons": ranges, "models": _meta(db, "lab_model_status", {}),
-                "breakdown": breakdown(db), "reports": reports, "backup": _meta(db, "lab_backup")}
+                "breakdown": breakdown(db), "reports": reports, "backup": _meta(db, "lab_backup"),
+                "void_reasons": void_reasons}
 
 
 def reports(root, stamp):

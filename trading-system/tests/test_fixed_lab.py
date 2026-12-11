@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from research.deriv_demo import demo_url
-from research.fixed_lab import DELAY, Laboratory, initialize_lab, match_tick, settle_void
+from research.fixed_lab import DELAY, Laboratory, cancel_queued, initialize_lab, match_tick, sweep
 from research.fixed_lab_chart import COLUMNS, Chart
 from research.fixed_lab_models import DAY_MS, embargoed
 from research.fixed_lab_ops import backup, reports, summary_lab
@@ -57,9 +57,9 @@ def test_lab_first_subsequent_tick_fixed_expiry_and_independent_wallets(tmp_path
         match_tick(db, "BTC-USDT", expiry + 100, 1, 30, expiry + 100)
         result = db.execute("SELECT outcome,pnl,balance_after FROM lab_bets WHERE id=?", (row["id"],)).fetchone()
         assert tuple(result) == ("UP", 85000, START + 85000)
-        settle_void(db, "test_reconnect")
+        cancel_queued(db, "test_reconnect")
         assert db.execute("SELECT count(*) FROM accounts WHERE balance=?", (START,)).fetchone()[0] == 6
-        assert db.execute("SELECT count(*) FROM lab_bets WHERE state IN ('open','queued')").fetchone()[0] == 0
+        assert db.execute("SELECT count(*) FROM lab_bets WHERE state='queued'").fetchone()[0] == 0
         registered = int(db.execute("SELECT value FROM metadata WHERE key='lab_registered_ms'").fetchone()[0])
     reports(tmp_path, registered + DAY_MS - 1)
     assert {r["kind"] for r in summary_lab(tmp_path, "BTC-USDT")["reports"]} == {"15min", "hour"}
@@ -67,6 +67,40 @@ def test_lab_first_subsequent_tick_fixed_expiry_and_independent_wallets(tmp_path
     snap = summary_lab(tmp_path, "BTC-USDT")
     assert len(snap["accounts"]) == 23 and len(snap["reports"]) == 3
     assert next(a for a in snap["accounts"] if a["id"] == "book")["net"] == 85_000
+
+
+def test_lab_preserves_expiries_across_reconnect_and_labels_missing_coverage(tmp_path):
+    with closing(open_db(tmp_path)) as db:
+        initialize(db)
+        initialize_lab(db)
+        instant = 100_000
+        Laboratory(db, {}, {}).decide({"BTC-USDT": snapshot()}, instant)
+        start = instant + DELAY + 15
+        match_tick(db, "BTC-USDT", start, 100, 10, start)
+        cancel_queued(db, "feed_interrupted")
+        assert db.execute("SELECT count(*) FROM lab_bets WHERE state='open'").fetchone()[0] > 1
+        lab = Laboratory(db, {}, {})
+        gaps = {"BTC-USDT": "websocket_gap"}
+        expiry = start + 60_000
+        # The recovery tick crosses the book's expiry. A longer contract has
+        # a known stream before expiry and can still complete on a later tick.
+        lab.on_tick("BTC-USDT", expiry + 100, 101, 1, 50, expiry + 150, expiry + 150, {}, None, gaps)
+        book = db.execute("SELECT * FROM lab_bets WHERE account='book'").fetchone()
+        assert (book["outcome"], book["void_reason"], book["pnl"], book["balance_after"]) == (
+            "VOID", "websocket_gap", 0, START)
+        assert "BTC-USDT" not in gaps
+        longer = db.execute("SELECT * FROM lab_bets WHERE state='open' ORDER BY minutes LIMIT 1").fetchone()
+        assert lab.watch["BTC-USDT"] == longer["expires_ms"]
+        later = longer["expires_ms"]
+        sweep(db, later + 2100, {})
+        price = longer["entry"] * (1.01 if longer["direction"] == "UP" else .99)
+        match_tick(db, "BTC-USDT", later + 1900, price, 400, later + 2300)
+        resolved = db.execute("SELECT outcome,void_reason,pnl FROM lab_bets WHERE id=?", (longer["id"],)).fetchone()
+        assert tuple(resolved) == (longer["direction"], None, longer["stake"] * longer["payout"] // 100)
+        latest = db.execute("SELECT max(expires_ms) FROM lab_bets WHERE state='open'").fetchone()[0]
+        assert latest is not None
+        sweep(db, latest + 3501, {})
+        assert db.execute("SELECT count(*) FROM lab_bets WHERE void_reason='no_tick_in_window'").fetchone()[0]
 
 
 def test_completed_context_never_reads_future_candles():

@@ -164,8 +164,9 @@ def _fresh(clock, ts):
     return bounds if bounds and -1000 <= bounds[0] <= bounds[1] and 0 <= bounds[1] <= ENTRY_MAX_MS else None
 
 
-async def consume(db, clock, models, stake, laboratory=None):
+async def consume(db, clock, models, stake, laboratory=None, *, gap_reason="process_gap"):
     tape = {symbol: Tape() for symbol in SYMBOLS}
+    coverage_gaps = dict.fromkeys(SYMBOLS, gap_reason)
     async with connect("wss://ws.okx.com:8443/ws/v5/public", open_timeout=10, max_queue=32) as ws:
         await ws.send(json.dumps({"op": "subscribe", "args": [
             {"channel": channel, "instId": symbol} for symbol in SYMBOLS for channel in ("trades", "books5")
@@ -184,6 +185,8 @@ async def consume(db, clock, models, stake, laboratory=None):
                 ts = int(row["ts"])
                 ages = _fresh(clock, ts)
                 if not ages:
+                    if arg["channel"] == "trades":
+                        coverage_gaps.setdefault(symbol, "trade_freshness_gap")
                     continue
                 if arg["channel"] == "books5" and row["bids"] and row["asks"]:
                     bid, ask = float(row["bids"][0][0]), float(row["asks"][0][0])
@@ -223,7 +226,7 @@ async def consume(db, clock, models, stake, laboratory=None):
                 if laboratory is not None:
                     try:
                         laboratory.on_tick(symbol, ts, price, size, lag, math.floor(ts + ages[0]),
-                                           venue_now, tape, lambda stamp: _fresh(clock, stamp))
+                                           venue_now, tape, lambda stamp: _fresh(clock, stamp), coverage_gaps)
                     except (KeyError, IndexError, TypeError, ValueError, sqlite3.Error):
                         # A lab calculation failure never stops the protected feed.
                         LOG.exception("active Paper lab tick failed")
@@ -238,7 +241,7 @@ async def consume(db, clock, models, stake, laboratory=None):
 async def run(root):
     import fcntl
     from research.fixed_time_models import refresh
-    from research.fixed_lab import Laboratory, initialize_lab, settle_void
+    from research.fixed_lab import Laboratory, cancel_queued, initialize_lab
     from research.fixed_lab_ops import maintain, maintain_backups
 
     path = Path(root)
@@ -251,7 +254,7 @@ async def run(root):
         initialize(db)
         initialize_lab(db)
         resolve(db)
-        settle_void(db, "process_restart")
+        cancel_queued(db, "process_restart")
         models = {}
         lab_models = {}
         seed = {}
@@ -261,20 +264,23 @@ async def run(root):
                  asyncio.create_task(maintain(path, lab_models)), asyncio.create_task(maintain_backups(path)),
                  asyncio.create_task(refresh_context(clients, seed))]
         try:
+            gap_reason = "process_gap"
             while True:
                 try:
-                    await consume(db, clock, models, round(stake_quote * SCALE), Laboratory(db, seed, lab_models))
+                    await consume(db, clock, models, round(stake_quote * SCALE), Laboratory(db, seed, lab_models),
+                                  gap_reason=gap_reason)
                 except asyncio.CancelledError:
                     raise
                 except Exception:
                     LOG.exception("fixed-time public feed interrupted")
                     resolve(db)
-                    settle_void(db, "feed_interrupted")
+                    cancel_queued(db, "feed_interrupted")
+                    gap_reason = "websocket_gap"
                     set_meta(db, "feed", {"state": "reconnecting", "heartbeat_ms": int(wall_ms())})
                     await asyncio.sleep(3)
         finally:
             resolve(db)
-            settle_void(db, "process_stopped")
+            cancel_queued(db, "process_stopped")
             for task in tasks:
                 task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
