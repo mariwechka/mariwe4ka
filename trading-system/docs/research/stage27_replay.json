@@ -1,0 +1,2694 @@
+{
+  "source": "OKX confirmed OHLCV; next-bar open; proxy depth; current instrument rules; no historical funding",
+  "spread_bps": 6,
+  "extra_slippage_bps": 5,
+  "accounts": {
+    "162": {
+      "symbols": [
+        "ETH/USDT"
+      ],
+      "30d_10usd": {
+        "available": true,
+        "start": 1794380400000,
+        "end": 1796972400000,
+        "cash": 10.123825435272002,
+        "equity": 10.123825435272002,
+        "fees": 0.018270609427113484,
+        "spread_and_slip": 0.029233054649675752,
+        "closed": 11,
+        "open": 0,
+        "closed_net": 0.12382543527200067,
+        "drawdown": 0.007503339262185644,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 1440,
+          "bars": 1440,
+          "raw_directional": 362,
+          "transitions": 11,
+          "passed_transition": 11,
+          "passed_timing": 11,
+          "passed_metadata": 11,
+          "passed_market": 11,
+          "passed_minimum": 11,
+          "passed_book": 11,
+          "passed_economics": 11,
+          "passed_risk": 11,
+          "passed_size": 11,
+          "passed_execution": 11
+        },
+        "rejections": []
+      },
+      "30d_25usd": {
+        "available": true,
+        "start": 1794380400000,
+        "end": 1796972400000,
+        "cash": 25.335471526137493,
+        "equity": 25.335471526137493,
+        "fees": 0.05773609344013418,
+        "spread_and_slip": 0.09237797358444277,
+        "closed": 11,
+        "open": 0,
+        "closed_net": 0.33547152613749165,
+        "drawdown": 0.011939461289430105,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 1440,
+          "bars": 1440,
+          "raw_directional": 362,
+          "transitions": 11,
+          "passed_transition": 11,
+          "passed_timing": 11,
+          "passed_metadata": 11,
+          "passed_market": 11,
+          "passed_minimum": 11,
+          "passed_book": 11,
+          "passed_economics": 11,
+          "passed_risk": 11,
+          "passed_size": 11,
+          "passed_execution": 11
+        },
+        "rejections": []
+      },
+      "30d_50usd": {
+        "available": true,
+        "start": 1794380400000,
+        "end": 1796972400000,
+        "cash": 50.88501534687136,
+        "equity": 50.88501534687136,
+        "fees": 0.1271208798855684,
+        "spread_and_slip": 0.20339397291756844,
+        "closed": 11,
+        "open": 0,
+        "closed_net": 0.8850153468713763,
+        "drawdown": 0.011889829417480716,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 1440,
+          "bars": 1440,
+          "raw_directional": 362,
+          "transitions": 11,
+          "passed_transition": 11,
+          "passed_timing": 11,
+          "passed_metadata": 11,
+          "passed_market": 11,
+          "passed_minimum": 11,
+          "passed_book": 11,
+          "passed_economics": 11,
+          "passed_risk": 11,
+          "passed_size": 11,
+          "passed_execution": 11
+        },
+        "rejections": []
+      },
+      "30d_100usd": {
+        "available": true,
+        "start": 1794380400000,
+        "end": 1796972400000,
+        "cash": 101.74066026577457,
+        "equity": 101.74066026577457,
+        "fees": 0.26449943138529214,
+        "spread_and_slip": 0.4232002166326996,
+        "closed": 11,
+        "open": 0,
+        "closed_net": 1.7406602657745598,
+        "drawdown": 0.01189322094406669,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 1440,
+          "bars": 1440,
+          "raw_directional": 362,
+          "transitions": 11,
+          "passed_transition": 11,
+          "passed_timing": 11,
+          "passed_metadata": 11,
+          "passed_market": 11,
+          "passed_minimum": 11,
+          "passed_book": 11,
+          "passed_economics": 11,
+          "passed_risk": 11,
+          "passed_size": 11,
+          "passed_execution": 11
+        },
+        "rejections": []
+      },
+      "90d_10usd": {
+        "available": true,
+        "start": 1789196400000,
+        "end": 1796972400000,
+        "cash": 10.142267495971174,
+        "equity": 10.142267495971174,
+        "fees": 0.042009048209446495,
+        "spread_and_slip": 0.06721459028357114,
+        "closed": 21,
+        "open": 0,
+        "closed_net": 0.1422674959711715,
+        "drawdown": 0.010505452267836479,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 4320,
+          "bars": 4320,
+          "raw_directional": 1168,
+          "transitions": 29,
+          "passed_transition": 29,
+          "passed_timing": 29,
+          "passed_metadata": 29,
+          "passed_market": 29,
+          "passed_minimum": 21,
+          "passed_book": 21,
+          "passed_economics": 21,
+          "passed_risk": 21,
+          "passed_size": 21,
+          "passed_execution": 21
+        },
+        "rejections": [
+          [
+            "exchange minimum exceeds the current position cap",
+            8
+          ]
+        ]
+      },
+      "90d_25usd": {
+        "available": true,
+        "start": 1789196400000,
+        "end": 1796972400000,
+        "cash": 25.33856381306448,
+        "equity": 25.33856381306448,
+        "fees": 0.1471811951934514,
+        "spread_and_slip": 0.23549023039122405,
+        "closed": 29,
+        "open": 0,
+        "closed_net": 0.3385638130644688,
+        "drawdown": 0.011938021606987719,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 4320,
+          "bars": 4320,
+          "raw_directional": 1168,
+          "transitions": 29,
+          "passed_transition": 29,
+          "passed_timing": 29,
+          "passed_metadata": 29,
+          "passed_market": 29,
+          "passed_minimum": 29,
+          "passed_book": 29,
+          "passed_economics": 29,
+          "passed_risk": 29,
+          "passed_size": 29,
+          "passed_execution": 29
+        },
+        "rejections": []
+      },
+      "90d_50usd": {
+        "available": true,
+        "start": 1789196400000,
+        "end": 1796972400000,
+        "cash": 50.88195559765283,
+        "equity": 50.88195559765283,
+        "fees": 0.33154765602502,
+        "spread_and_slip": 0.5304770246187377,
+        "closed": 29,
+        "open": 0,
+        "closed_net": 0.8819555976528334,
+        "drawdown": 0.011890535902115272,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 4320,
+          "bars": 4320,
+          "raw_directional": 1168,
+          "transitions": 29,
+          "passed_transition": 29,
+          "passed_timing": 29,
+          "passed_metadata": 29,
+          "passed_market": 29,
+          "passed_minimum": 29,
+          "passed_book": 29,
+          "passed_economics": 29,
+          "passed_risk": 29,
+          "passed_size": 29,
+          "passed_execution": 29
+        },
+        "rejections": []
+      },
+      "90d_100usd": {
+        "available": true,
+        "start": 1789196400000,
+        "end": 1796972400000,
+        "cash": 101.70814831058894,
+        "equity": 101.70814831058894,
+        "fees": 0.6951498630029549,
+        "spread_and_slip": 1.1122413365827268,
+        "closed": 29,
+        "open": 0,
+        "closed_net": 1.7081483105889623,
+        "drawdown": 0.011896977493037463,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 4320,
+          "bars": 4320,
+          "raw_directional": 1168,
+          "transitions": 29,
+          "passed_transition": 29,
+          "passed_timing": 29,
+          "passed_metadata": 29,
+          "passed_market": 29,
+          "passed_minimum": 29,
+          "passed_book": 29,
+          "passed_economics": 29,
+          "passed_risk": 29,
+          "passed_size": 29,
+          "passed_execution": 29
+        },
+        "rejections": []
+      },
+      "365d_10usd": {
+        "available": true,
+        "start": 1765436400000,
+        "end": 1796972400000,
+        "cash": 9.774823704248863,
+        "equity": 9.774823704248863,
+        "fees": 0.1515893153932111,
+        "spread_and_slip": 0.24254295103610166,
+        "closed": 77,
+        "open": 0,
+        "closed_net": -0.22517629575113227,
+        "drawdown": 0.04890320869771524,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 17520,
+          "bars": 17520,
+          "raw_directional": 4308,
+          "transitions": 114,
+          "passed_transition": 114,
+          "passed_timing": 114,
+          "passed_metadata": 114,
+          "passed_market": 114,
+          "passed_minimum": 77,
+          "passed_book": 77,
+          "passed_economics": 77,
+          "passed_risk": 77,
+          "passed_size": 77,
+          "passed_execution": 77
+        },
+        "rejections": [
+          [
+            "exchange minimum exceeds the current position cap",
+            37
+          ]
+        ]
+      },
+      "365d_25usd": {
+        "available": true,
+        "start": 1765436400000,
+        "end": 1796972400000,
+        "cash": 24.800335247377397,
+        "equity": 24.800335247377397,
+        "fees": 0.589747518432882,
+        "spread_and_slip": 0.9435965414559001,
+        "closed": 114,
+        "open": 0,
+        "closed_net": -0.1996647526226051,
+        "drawdown": 0.05626145966695712,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 17520,
+          "bars": 17520,
+          "raw_directional": 4308,
+          "transitions": 114,
+          "passed_transition": 114,
+          "passed_timing": 114,
+          "passed_metadata": 114,
+          "passed_market": 114,
+          "passed_minimum": 114,
+          "passed_book": 114,
+          "passed_economics": 114,
+          "passed_risk": 114,
+          "passed_size": 114,
+          "passed_execution": 114
+        },
+        "rejections": []
+      },
+      "365d_50usd": {
+        "available": true,
+        "start": 1765436400000,
+        "end": 1796972400000,
+        "cash": 49.61540474579073,
+        "equity": 49.61540474579073,
+        "fees": 1.2834942817049937,
+        "spread_and_slip": 2.0535919894095787,
+        "closed": 114,
+        "open": 0,
+        "closed_net": -0.38459525420927976,
+        "drawdown": 0.05934100051297663,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 17520,
+          "bars": 17520,
+          "raw_directional": 4308,
+          "transitions": 114,
+          "passed_transition": 114,
+          "passed_timing": 114,
+          "passed_metadata": 114,
+          "passed_market": 114,
+          "passed_minimum": 114,
+          "passed_book": 114,
+          "passed_economics": 114,
+          "passed_risk": 114,
+          "passed_size": 114,
+          "passed_execution": 114
+        },
+        "rejections": []
+      },
+      "365d_100usd": {
+        "available": true,
+        "start": 1765436400000,
+        "end": 1796972400000,
+        "cash": 99.32598839575589,
+        "equity": 99.32598839575589,
+        "fees": 2.6989497353633367,
+        "spread_and_slip": 4.31832203703007,
+        "closed": 114,
+        "open": 0,
+        "closed_net": -0.674011604244125,
+        "drawdown": 0.06064755333060642,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 17520,
+          "bars": 17520,
+          "raw_directional": 4308,
+          "transitions": 114,
+          "passed_transition": 114,
+          "passed_timing": 114,
+          "passed_metadata": 114,
+          "passed_market": 114,
+          "passed_minimum": 114,
+          "passed_book": 114,
+          "passed_economics": 114,
+          "passed_risk": 114,
+          "passed_size": 114,
+          "passed_execution": 114
+        },
+        "rejections": []
+      }
+    },
+    "90": {
+      "symbols": [
+        "ETH/USDT"
+      ],
+      "30d_10usd": {
+        "available": true,
+        "start": 1794376800000,
+        "end": 1796968800000,
+        "cash": 9.928677585711949,
+        "equity": 9.928677585711949,
+        "fees": 0.008600989131374531,
+        "spread_and_slip": 0.013761556555630022,
+        "closed": 5,
+        "open": 0,
+        "closed_net": -0.07132241428805108,
+        "drawdown": 0.016091184453853085,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 720,
+          "bars": 720,
+          "raw_directional": 153,
+          "transitions": 7,
+          "passed_transition": 7,
+          "passed_timing": 7,
+          "passed_metadata": 7,
+          "passed_market": 7,
+          "passed_minimum": 7,
+          "passed_book": 7,
+          "passed_economics": 7,
+          "passed_risk": 6,
+          "passed_size": 5,
+          "passed_execution": 5
+        },
+        "rejections": [
+          [
+            "risk budget including costs is below exchange minimum",
+            1
+          ],
+          [
+            "size 0.0 below exchange minimum 0.001",
+            1
+          ]
+        ]
+      },
+      "30d_25usd": {
+        "available": true,
+        "start": 1794376800000,
+        "end": 1796968800000,
+        "cash": 24.92750257596487,
+        "equity": 24.92750257596487,
+        "fees": 0.030198477784316984,
+        "spread_and_slip": 0.04831756015638802,
+        "closed": 7,
+        "open": 0,
+        "closed_net": -0.07249742403512434,
+        "drawdown": 0.015787776421138204,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 720,
+          "bars": 720,
+          "raw_directional": 153,
+          "transitions": 7,
+          "passed_transition": 7,
+          "passed_timing": 7,
+          "passed_metadata": 7,
+          "passed_market": 7,
+          "passed_minimum": 7,
+          "passed_book": 7,
+          "passed_economics": 7,
+          "passed_risk": 7,
+          "passed_size": 7,
+          "passed_execution": 7
+        },
+        "rejections": []
+      },
+      "30d_50usd": {
+        "available": true,
+        "start": 1794376800000,
+        "end": 1796968800000,
+        "cash": 49.89184372123936,
+        "equity": 49.89184372123936,
+        "fees": 0.06526288150261565,
+        "spread_and_slip": 0.10442062488941929,
+        "closed": 7,
+        "open": 0,
+        "closed_net": -0.10815627876061454,
+        "drawdown": 0.017128026015009172,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 720,
+          "bars": 720,
+          "raw_directional": 153,
+          "transitions": 7,
+          "passed_transition": 7,
+          "passed_timing": 7,
+          "passed_metadata": 7,
+          "passed_market": 7,
+          "passed_minimum": 7,
+          "passed_book": 7,
+          "passed_economics": 7,
+          "passed_risk": 7,
+          "passed_size": 7,
+          "passed_execution": 7
+        },
+        "rejections": []
+      },
+      "30d_100usd": {
+        "available": true,
+        "start": 1794376800000,
+        "end": 1796968800000,
+        "cash": 99.7624310032786,
+        "equity": 99.7624310032786,
+        "fees": 0.13717374975268035,
+        "spread_and_slip": 0.21947802503311506,
+        "closed": 7,
+        "open": 0,
+        "closed_net": -0.2375689967213681,
+        "drawdown": 0.0184012184013262,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 720,
+          "bars": 720,
+          "raw_directional": 153,
+          "transitions": 7,
+          "passed_transition": 7,
+          "passed_timing": 7,
+          "passed_metadata": 7,
+          "passed_market": 7,
+          "passed_minimum": 7,
+          "passed_book": 7,
+          "passed_economics": 7,
+          "passed_risk": 7,
+          "passed_size": 7,
+          "passed_execution": 7
+        },
+        "rejections": []
+      },
+      "90d_10usd": {
+        "available": true,
+        "start": 1789192800000,
+        "end": 1796968800000,
+        "cash": 9.828318820686214,
+        "equity": 9.828318820686214,
+        "fees": 0.022468039168099536,
+        "spread_and_slip": 0.03594880177711253,
+        "closed": 11,
+        "open": 0,
+        "closed_net": -0.17168117931378543,
+        "drawdown": 0.02320789811015205,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 2160,
+          "bars": 2160,
+          "raw_directional": 436,
+          "transitions": 19,
+          "passed_transition": 19,
+          "passed_timing": 19,
+          "passed_metadata": 19,
+          "passed_market": 19,
+          "passed_minimum": 14,
+          "passed_book": 14,
+          "passed_economics": 14,
+          "passed_risk": 13,
+          "passed_size": 11,
+          "passed_execution": 11
+        },
+        "rejections": [
+          [
+            "exchange minimum exceeds the current position cap",
+            5
+          ],
+          [
+            "risk budget including costs is below exchange minimum",
+            2
+          ],
+          [
+            "size 0.0 below exchange minimum 0.001",
+            1
+          ]
+        ]
+      },
+      "90d_25usd": {
+        "available": true,
+        "start": 1789192800000,
+        "end": 1796968800000,
+        "cash": 24.836067431460922,
+        "equity": 24.836067431460922,
+        "fees": 0.08897823166754887,
+        "spread_and_slip": 0.14236518234460166,
+        "closed": 19,
+        "open": 0,
+        "closed_net": -0.16393256853906987,
+        "drawdown": 0.024436481231441817,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 2160,
+          "bars": 2160,
+          "raw_directional": 436,
+          "transitions": 19,
+          "passed_transition": 19,
+          "passed_timing": 19,
+          "passed_metadata": 19,
+          "passed_market": 19,
+          "passed_minimum": 19,
+          "passed_book": 19,
+          "passed_economics": 19,
+          "passed_risk": 19,
+          "passed_size": 19,
+          "passed_execution": 19
+        },
+        "rejections": []
+      },
+      "90d_50usd": {
+        "available": true,
+        "start": 1789192800000,
+        "end": 1796968800000,
+        "cash": 49.60304835130798,
+        "equity": 49.60304835130798,
+        "fees": 0.19916109933255338,
+        "spread_and_slip": 0.3186577703583289,
+        "closed": 19,
+        "open": 0,
+        "closed_net": -0.39695164869198873,
+        "drawdown": 0.027005607079173693,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 2160,
+          "bars": 2160,
+          "raw_directional": 436,
+          "transitions": 19,
+          "passed_transition": 19,
+          "passed_timing": 19,
+          "passed_metadata": 19,
+          "passed_market": 19,
+          "passed_minimum": 19,
+          "passed_book": 19,
+          "passed_economics": 19,
+          "passed_risk": 19,
+          "passed_size": 19,
+          "passed_execution": 19
+        },
+        "rejections": []
+      },
+      "90d_100usd": {
+        "available": true,
+        "start": 1789192800000,
+        "end": 1796968800000,
+        "cash": 99.23583431747477,
+        "equity": 99.23583431747477,
+        "fees": 0.42239716025855356,
+        "spread_and_slip": 0.67583551873112,
+        "closed": 19,
+        "open": 0,
+        "closed_net": -0.7641656825251818,
+        "drawdown": 0.027630446232443248,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 2160,
+          "bars": 2160,
+          "raw_directional": 436,
+          "transitions": 19,
+          "passed_transition": 19,
+          "passed_timing": 19,
+          "passed_metadata": 19,
+          "passed_market": 19,
+          "passed_minimum": 19,
+          "passed_book": 19,
+          "passed_economics": 19,
+          "passed_risk": 19,
+          "passed_size": 19,
+          "passed_execution": 19
+        },
+        "rejections": []
+      },
+      "365d_10usd": {
+        "available": true,
+        "start": 1765432800000,
+        "end": 1796968800000,
+        "cash": 9.569131292231498,
+        "equity": 9.569131292231498,
+        "fees": 0.08357050065392366,
+        "spread_and_slip": 0.1337126763324646,
+        "closed": 41,
+        "open": 0,
+        "closed_net": -0.4308687077685023,
+        "drawdown": 0.06332905154388506,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 8760,
+          "bars": 8760,
+          "raw_directional": 1457,
+          "transitions": 67,
+          "passed_transition": 67,
+          "passed_timing": 67,
+          "passed_metadata": 67,
+          "passed_market": 67,
+          "passed_minimum": 43,
+          "passed_book": 43,
+          "passed_economics": 43,
+          "passed_risk": 42,
+          "passed_size": 41,
+          "passed_execution": 41
+        },
+        "rejections": [
+          [
+            "exchange minimum exceeds the current position cap",
+            24
+          ],
+          [
+            "risk budget including costs is below exchange minimum",
+            1
+          ],
+          [
+            "size 0.0 below exchange minimum 0.001",
+            1
+          ]
+        ]
+      },
+      "365d_25usd": {
+        "available": true,
+        "start": 1765432800000,
+        "end": 1796968800000,
+        "cash": 24.924251921403073,
+        "equity": 24.924251921403073,
+        "fees": 0.32440951068227225,
+        "spread_and_slip": 0.5190555154145647,
+        "closed": 67,
+        "open": 0,
+        "closed_net": -0.07574807859692112,
+        "drawdown": 0.050244498736089355,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 8760,
+          "bars": 8760,
+          "raw_directional": 1457,
+          "transitions": 67,
+          "passed_transition": 67,
+          "passed_timing": 67,
+          "passed_metadata": 67,
+          "passed_market": 67,
+          "passed_minimum": 67,
+          "passed_book": 67,
+          "passed_economics": 67,
+          "passed_risk": 67,
+          "passed_size": 67,
+          "passed_execution": 67
+        },
+        "rejections": []
+      },
+      "365d_50usd": {
+        "available": true,
+        "start": 1765432800000,
+        "end": 1796968800000,
+        "cash": 49.479602977432414,
+        "equity": 49.479602977432414,
+        "fees": 0.7317706795988019,
+        "spread_and_slip": 1.1708335890144934,
+        "closed": 67,
+        "open": 0,
+        "closed_net": -0.5203970225675575,
+        "drawdown": 0.06007068408795436,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 8760,
+          "bars": 8760,
+          "raw_directional": 1457,
+          "transitions": 67,
+          "passed_transition": 67,
+          "passed_timing": 67,
+          "passed_metadata": 67,
+          "passed_market": 67,
+          "passed_minimum": 67,
+          "passed_book": 67,
+          "passed_economics": 67,
+          "passed_risk": 67,
+          "passed_size": 67,
+          "passed_execution": 67
+        },
+        "rejections": []
+      },
+      "365d_100usd": {
+        "available": true,
+        "start": 1765432800000,
+        "end": 1796968800000,
+        "cash": 99.04019764721485,
+        "equity": 99.04019764721485,
+        "fees": 1.5453388196279516,
+        "spread_and_slip": 2.4725432389820567,
+        "closed": 67,
+        "open": 0,
+        "closed_net": -0.9598023527851594,
+        "drawdown": 0.06196124504383882,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 8760,
+          "bars": 8760,
+          "raw_directional": 1457,
+          "transitions": 67,
+          "passed_transition": 67,
+          "passed_timing": 67,
+          "passed_metadata": 67,
+          "passed_market": 67,
+          "passed_minimum": 67,
+          "passed_book": 67,
+          "passed_economics": 67,
+          "passed_risk": 67,
+          "passed_size": 67,
+          "passed_execution": 67
+        },
+        "rejections": []
+      }
+    },
+    "12": {
+      "symbols": [
+        "BTC/USDT"
+      ],
+      "30d_10usd": {
+        "available": true,
+        "start": 1794355200000,
+        "end": 1796947200000,
+        "cash": 10.0,
+        "equity": 10.0,
+        "fees": 0.0,
+        "spread_and_slip": 0.0,
+        "closed": 0,
+        "open": 0,
+        "closed_net": 0,
+        "drawdown": 0.0,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 180,
+          "bars": 180,
+          "raw_directional": 1,
+          "transitions": 1,
+          "passed_transition": 1,
+          "passed_timing": 1,
+          "passed_metadata": 1,
+          "passed_market": 1
+        },
+        "rejections": [
+          [
+            "exchange minimum exceeds the current position cap",
+            1
+          ]
+        ]
+      },
+      "30d_25usd": {
+        "available": true,
+        "start": 1794355200000,
+        "end": 1796947200000,
+        "cash": 25.0,
+        "equity": 25.0,
+        "fees": 0.0,
+        "spread_and_slip": 0.0,
+        "closed": 0,
+        "open": 0,
+        "closed_net": 0,
+        "drawdown": 0.0,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 180,
+          "bars": 180,
+          "raw_directional": 1,
+          "transitions": 1,
+          "passed_transition": 1,
+          "passed_timing": 1,
+          "passed_metadata": 1,
+          "passed_market": 1,
+          "passed_minimum": 1,
+          "passed_book": 1,
+          "passed_economics": 1
+        },
+        "rejections": [
+          [
+            "size 0.0 below exchange minimum 0.0001",
+            1
+          ]
+        ]
+      },
+      "30d_50usd": {
+        "available": true,
+        "start": 1794355200000,
+        "end": 1796947200000,
+        "cash": 49.71282046512572,
+        "equity": 49.71282046512572,
+        "fees": 0.005477280626922326,
+        "spread_and_slip": 0.008763513948571926,
+        "closed": 1,
+        "open": 0,
+        "closed_net": -0.28717953487427345,
+        "drawdown": 0.00574359069748553,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 180,
+          "bars": 180,
+          "raw_directional": 1,
+          "transitions": 1,
+          "passed_transition": 1,
+          "passed_timing": 1,
+          "passed_metadata": 1,
+          "passed_market": 1,
+          "passed_minimum": 1,
+          "passed_book": 1,
+          "passed_economics": 1,
+          "passed_risk": 1,
+          "passed_size": 1,
+          "passed_execution": 1
+        },
+        "rejections": []
+      },
+      "30d_100usd": {
+        "available": true,
+        "start": 1794355200000,
+        "end": 1796947200000,
+        "cash": 99.13846139537718,
+        "equity": 99.13846139537718,
+        "fees": 0.016431841880766976,
+        "spread_and_slip": 0.026290541845715783,
+        "closed": 1,
+        "open": 0,
+        "closed_net": -0.8615386046228203,
+        "drawdown": 0.008615386046228224,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 180,
+          "bars": 180,
+          "raw_directional": 1,
+          "transitions": 1,
+          "passed_transition": 1,
+          "passed_timing": 1,
+          "passed_metadata": 1,
+          "passed_market": 1,
+          "passed_minimum": 1,
+          "passed_book": 1,
+          "passed_economics": 1,
+          "passed_risk": 1,
+          "passed_size": 1,
+          "passed_execution": 1
+        },
+        "rejections": []
+      },
+      "90d_10usd": {
+        "available": true,
+        "start": 1789171200000,
+        "end": 1796947200000,
+        "cash": 10.0,
+        "equity": 10.0,
+        "fees": 0.0,
+        "spread_and_slip": 0.0,
+        "closed": 0,
+        "open": 0,
+        "closed_net": 0,
+        "drawdown": 0.0,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 540,
+          "bars": 540,
+          "raw_directional": 117,
+          "transitions": 8,
+          "passed_transition": 8,
+          "passed_timing": 8,
+          "passed_metadata": 8,
+          "passed_market": 8
+        },
+        "rejections": [
+          [
+            "exchange minimum exceeds the current position cap",
+            8
+          ]
+        ]
+      },
+      "90d_25usd": {
+        "available": true,
+        "start": 1789171200000,
+        "end": 1796947200000,
+        "cash": 25.0,
+        "equity": 25.0,
+        "fees": 0.0,
+        "spread_and_slip": 0.0,
+        "closed": 0,
+        "open": 0,
+        "closed_net": 0,
+        "drawdown": 0.0,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 540,
+          "bars": 540,
+          "raw_directional": 117,
+          "transitions": 8,
+          "passed_transition": 8,
+          "passed_timing": 8,
+          "passed_metadata": 8,
+          "passed_market": 8,
+          "passed_minimum": 1,
+          "passed_book": 1,
+          "passed_economics": 1
+        },
+        "rejections": [
+          [
+            "exchange minimum exceeds the current position cap",
+            7
+          ],
+          [
+            "size 0.0 below exchange minimum 0.0001",
+            1
+          ]
+        ]
+      },
+      "90d_50usd": {
+        "available": true,
+        "start": 1789171200000,
+        "end": 1796947200000,
+        "cash": 49.68456296767796,
+        "equity": 49.68456296767796,
+        "fees": 0.06322771737400149,
+        "spread_and_slip": 0.10116425861168099,
+        "closed": 8,
+        "open": 0,
+        "closed_net": -0.31543703232203957,
+        "drawdown": 0.01916006671576656,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 540,
+          "bars": 540,
+          "raw_directional": 117,
+          "transitions": 8,
+          "passed_transition": 8,
+          "passed_timing": 8,
+          "passed_metadata": 8,
+          "passed_market": 8,
+          "passed_minimum": 8,
+          "passed_book": 8,
+          "passed_economics": 8,
+          "passed_risk": 8,
+          "passed_size": 8,
+          "passed_execution": 8
+        },
+        "rejections": []
+      },
+      "90d_100usd": {
+        "available": true,
+        "start": 1789171200000,
+        "end": 1796947200000,
+        "cash": 99.38488745563888,
+        "equity": 99.38488745563888,
+        "fees": 0.17269107441313208,
+        "spread_and_slip": 0.2763055962183789,
+        "closed": 8,
+        "open": 0,
+        "closed_net": -0.6151125443610969,
+        "drawdown": 0.02467312291251866,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 540,
+          "bars": 540,
+          "raw_directional": 117,
+          "transitions": 8,
+          "passed_transition": 8,
+          "passed_timing": 8,
+          "passed_metadata": 8,
+          "passed_market": 8,
+          "passed_minimum": 8,
+          "passed_book": 8,
+          "passed_economics": 8,
+          "passed_risk": 8,
+          "passed_size": 8,
+          "passed_execution": 8
+        },
+        "rejections": []
+      },
+      "365d_10usd": {
+        "available": true,
+        "start": 1765411200000,
+        "end": 1796947200000,
+        "cash": 10.0,
+        "equity": 10.0,
+        "fees": 0.0,
+        "spread_and_slip": 0.0,
+        "closed": 0,
+        "open": 0,
+        "closed_net": 0,
+        "drawdown": 0.0,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 2190,
+          "bars": 2190,
+          "raw_directional": 555,
+          "transitions": 54,
+          "passed_transition": 54,
+          "passed_timing": 54,
+          "passed_metadata": 54,
+          "passed_market": 54
+        },
+        "rejections": [
+          [
+            "exchange minimum exceeds the current position cap",
+            54
+          ]
+        ]
+      },
+      "365d_25usd": {
+        "available": true,
+        "start": 1765411200000,
+        "end": 1796947200000,
+        "cash": 25.225672907286047,
+        "equity": 25.225672907286047,
+        "fees": 0.012629603490455752,
+        "spread_and_slip": 0.020207489223497396,
+        "closed": 2,
+        "open": 0,
+        "closed_net": 0.22567290728604672,
+        "drawdown": 0.0006773457354513449,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 2190,
+          "bars": 2190,
+          "raw_directional": 555,
+          "transitions": 54,
+          "passed_transition": 54,
+          "passed_timing": 54,
+          "passed_metadata": 54,
+          "passed_market": 54,
+          "passed_minimum": 5,
+          "passed_book": 5,
+          "passed_economics": 5,
+          "passed_risk": 4,
+          "passed_size": 2,
+          "passed_execution": 2
+        },
+        "rejections": [
+          [
+            "exchange minimum exceeds the current position cap",
+            49
+          ],
+          [
+            "risk budget including costs is below exchange minimum",
+            2
+          ],
+          [
+            "size 0.0 below exchange minimum 0.0001",
+            1
+          ]
+        ]
+      },
+      "365d_50usd": {
+        "available": true,
+        "start": 1765411200000,
+        "end": 1796947200000,
+        "cash": 48.700738695069845,
+        "equity": 48.700738695069845,
+        "fees": 0.40512685328962866,
+        "spread_and_slip": 0.648202747526425,
+        "closed": 54,
+        "open": 0,
+        "closed_net": -1.2992613049301562,
+        "drawdown": 0.03220616852920221,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 2190,
+          "bars": 2190,
+          "raw_directional": 555,
+          "transitions": 54,
+          "passed_transition": 54,
+          "passed_timing": 54,
+          "passed_metadata": 54,
+          "passed_market": 54,
+          "passed_minimum": 54,
+          "passed_book": 54,
+          "passed_economics": 54,
+          "passed_risk": 54,
+          "passed_size": 54,
+          "passed_execution": 54
+        },
+        "rejections": []
+      },
+      "365d_100usd": {
+        "available": true,
+        "start": 1765411200000,
+        "end": 1796947200000,
+        "cash": 96.90751040854794,
+        "equity": 96.90751040854794,
+        "fees": 1.0942415821901266,
+        "spread_and_slip": 1.7507861476298687,
+        "closed": 54,
+        "open": 0,
+        "closed_net": -3.0924895914520225,
+        "drawdown": 0.037114289130082787,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 2190,
+          "bars": 2190,
+          "raw_directional": 555,
+          "transitions": 54,
+          "passed_transition": 54,
+          "passed_timing": 54,
+          "passed_metadata": 54,
+          "passed_market": 54,
+          "passed_minimum": 54,
+          "passed_book": 54,
+          "passed_economics": 54,
+          "passed_risk": 54,
+          "passed_size": 54,
+          "passed_execution": 54
+        },
+        "rejections": []
+      }
+    },
+    "184": {
+      "symbols": [
+        "XRP/USDT"
+      ],
+      "30d_10usd": {
+        "available": true,
+        "start": 1794380400000,
+        "end": 1796972400000,
+        "cash": 10.314245259816166,
+        "equity": 10.314245259816166,
+        "fees": 0.023096661584187772,
+        "spread_and_slip": 0.03695483639687469,
+        "closed": 13,
+        "open": 0,
+        "closed_net": 0.31424525981616513,
+        "drawdown": 0.006521451525535634,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 1440,
+          "bars": 1440,
+          "raw_directional": 526,
+          "transitions": 13,
+          "passed_transition": 13,
+          "passed_timing": 13,
+          "passed_metadata": 13,
+          "passed_market": 13,
+          "passed_minimum": 13,
+          "passed_book": 13,
+          "passed_economics": 13,
+          "passed_risk": 13,
+          "passed_size": 13,
+          "passed_execution": 13
+        },
+        "rejections": []
+      },
+      "30d_25usd": {
+        "available": true,
+        "start": 1794380400000,
+        "end": 1796972400000,
+        "cash": 25.91231177221241,
+        "equity": 25.91231177221241,
+        "fees": 0.06668060000319154,
+        "spread_and_slip": 0.10668947598575629,
+        "closed": 13,
+        "open": 0,
+        "closed_net": 0.9123117722124054,
+        "drawdown": 0.007821815927094992,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 1440,
+          "bars": 1440,
+          "raw_directional": 526,
+          "transitions": 13,
+          "passed_transition": 13,
+          "passed_timing": 13,
+          "passed_metadata": 13,
+          "passed_market": 13,
+          "passed_minimum": 13,
+          "passed_book": 13,
+          "passed_economics": 13,
+          "passed_risk": 13,
+          "passed_size": 13,
+          "passed_execution": 13
+        },
+        "rejections": []
+      },
+      "30d_50usd": {
+        "available": true,
+        "start": 1794380400000,
+        "end": 1796972400000,
+        "cash": 51.928838989130035,
+        "equity": 51.928838989130035,
+        "fees": 0.14161468661758206,
+        "spread_and_slip": 0.22658459014912669,
+        "closed": 13,
+        "open": 0,
+        "closed_net": 1.9288389891300444,
+        "drawdown": 0.00845526495646756,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 1440,
+          "bars": 1440,
+          "raw_directional": 526,
+          "transitions": 13,
+          "passed_transition": 13,
+          "passed_timing": 13,
+          "passed_metadata": 13,
+          "passed_market": 13,
+          "passed_minimum": 13,
+          "passed_book": 13,
+          "passed_economics": 13,
+          "passed_risk": 13,
+          "passed_size": 13,
+          "passed_execution": 13
+        },
+        "rejections": []
+      },
+      "30d_100usd": {
+        "available": true,
+        "start": 1794380400000,
+        "end": 1796972400000,
+        "cash": 103.9677133558001,
+        "equity": 103.9677133558001,
+        "fees": 0.29047946396408936,
+        "spread_and_slip": 0.4647693868784881,
+        "closed": 13,
+        "open": 0,
+        "closed_net": 3.967713355800102,
+        "drawdown": 0.008631002222995642,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 1440,
+          "bars": 1440,
+          "raw_directional": 526,
+          "transitions": 13,
+          "passed_transition": 13,
+          "passed_timing": 13,
+          "passed_metadata": 13,
+          "passed_market": 13,
+          "passed_minimum": 13,
+          "passed_book": 13,
+          "passed_economics": 13,
+          "passed_risk": 13,
+          "passed_size": 13,
+          "passed_execution": 13
+        },
+        "rejections": []
+      },
+      "90d_10usd": {
+        "available": true,
+        "start": 1789196400000,
+        "end": 1796972400000,
+        "cash": 10.134711725888845,
+        "equity": 10.134711725888845,
+        "fees": 0.05973651347341575,
+        "spread_and_slip": 0.09557854933379539,
+        "closed": 39,
+        "open": 0,
+        "closed_net": 0.13471172588885166,
+        "drawdown": 0.029746137089864413,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 4320,
+          "bars": 4320,
+          "raw_directional": 1749,
+          "transitions": 40,
+          "passed_transition": 39,
+          "passed_timing": 39,
+          "passed_metadata": 39,
+          "passed_market": 39,
+          "passed_minimum": 39,
+          "passed_book": 39,
+          "passed_economics": 39,
+          "passed_risk": 39,
+          "passed_size": 39,
+          "passed_execution": 39
+        },
+        "rejections": [
+          [
+            "position already open",
+            1
+          ]
+        ]
+      },
+      "90d_25usd": {
+        "available": true,
+        "start": 1789196400000,
+        "end": 1796972400000,
+        "cash": 25.089976093682605,
+        "equity": 25.089976093682605,
+        "fees": 0.2025208532056228,
+        "spread_and_slip": 0.32403361862389135,
+        "closed": 39,
+        "open": 0,
+        "closed_net": 0.08997609368259177,
+        "drawdown": 0.04631846680456548,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 4320,
+          "bars": 4320,
+          "raw_directional": 1749,
+          "transitions": 40,
+          "passed_transition": 39,
+          "passed_timing": 39,
+          "passed_metadata": 39,
+          "passed_market": 39,
+          "passed_minimum": 39,
+          "passed_book": 39,
+          "passed_economics": 39,
+          "passed_risk": 39,
+          "passed_size": 39,
+          "passed_execution": 39
+        },
+        "rejections": [
+          [
+            "position already open",
+            1
+          ]
+        ]
+      },
+      "90d_50usd": {
+        "available": true,
+        "start": 1789196400000,
+        "end": 1796972400000,
+        "cash": 50.20966880385448,
+        "equity": 50.20966880385448,
+        "fees": 0.4370734145515077,
+        "spread_and_slip": 0.6993180179541414,
+        "closed": 39,
+        "open": 0,
+        "closed_net": 0.2096688038544719,
+        "drawdown": 0.050027722519274,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 4320,
+          "bars": 4320,
+          "raw_directional": 1749,
+          "transitions": 40,
+          "passed_transition": 39,
+          "passed_timing": 39,
+          "passed_metadata": 39,
+          "passed_market": 39,
+          "passed_minimum": 39,
+          "passed_book": 39,
+          "passed_economics": 39,
+          "passed_risk": 39,
+          "passed_size": 39,
+          "passed_execution": 39
+        },
+        "rejections": [
+          [
+            "position already open",
+            1
+          ]
+        ]
+      },
+      "90d_100usd": {
+        "available": true,
+        "start": 1789196400000,
+        "end": 1796972400000,
+        "cash": 100.47607000752994,
+        "equity": 100.47607000752994,
+        "fees": 0.8899839671067094,
+        "spread_and_slip": 1.4239755008886945,
+        "closed": 39,
+        "open": 0,
+        "closed_net": 0.47607000752997153,
+        "drawdown": 0.0508353838191253,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 4320,
+          "bars": 4320,
+          "raw_directional": 1749,
+          "transitions": 40,
+          "passed_transition": 39,
+          "passed_timing": 39,
+          "passed_metadata": 39,
+          "passed_market": 39,
+          "passed_minimum": 39,
+          "passed_book": 39,
+          "passed_economics": 39,
+          "passed_risk": 39,
+          "passed_size": 39,
+          "passed_execution": 39
+        },
+        "rejections": [
+          [
+            "position already open",
+            1
+          ]
+        ]
+      },
+      "365d_10usd": {
+        "available": true,
+        "start": 1765436400000,
+        "end": 1796972400000,
+        "cash": 9.933421484039634,
+        "equity": 9.933421484039634,
+        "fees": 0.20831974647540208,
+        "spread_and_slip": 0.33331177713981297,
+        "closed": 125,
+        "open": 0,
+        "closed_net": -0.06657851596036012,
+        "drawdown": 0.049227938590438614,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 17520,
+          "bars": 17520,
+          "raw_directional": 6057,
+          "transitions": 133,
+          "passed_transition": 128,
+          "passed_timing": 128,
+          "passed_metadata": 128,
+          "passed_market": 128,
+          "passed_minimum": 128,
+          "passed_book": 128,
+          "passed_economics": 128,
+          "passed_risk": 127,
+          "passed_size": 125,
+          "passed_execution": 125
+        },
+        "rejections": [
+          [
+            "position already open",
+            5
+          ],
+          [
+            "risk budget including costs is below exchange minimum",
+            2
+          ],
+          [
+            "size 0.0 below exchange minimum 1.0",
+            1
+          ]
+        ]
+      },
+      "365d_25usd": {
+        "available": true,
+        "start": 1765436400000,
+        "end": 1796972400000,
+        "cash": 25.18926752642215,
+        "equity": 25.18926752642215,
+        "fees": 0.6872968355518082,
+        "spread_and_slip": 1.0996757402890482,
+        "closed": 128,
+        "open": 0,
+        "closed_net": 0.1892675264221248,
+        "drawdown": 0.06941129124374396,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 17520,
+          "bars": 17520,
+          "raw_directional": 6057,
+          "transitions": 133,
+          "passed_transition": 128,
+          "passed_timing": 128,
+          "passed_metadata": 128,
+          "passed_market": 128,
+          "passed_minimum": 128,
+          "passed_book": 128,
+          "passed_economics": 128,
+          "passed_risk": 128,
+          "passed_size": 128,
+          "passed_execution": 128
+        },
+        "rejections": [
+          [
+            "position already open",
+            5
+          ]
+        ]
+      },
+      "365d_50usd": {
+        "available": true,
+        "start": 1765436400000,
+        "end": 1796972400000,
+        "cash": 50.11089371598945,
+        "equity": 50.11089371598945,
+        "fees": 1.46844959604205,
+        "spread_and_slip": 2.3495209263823407,
+        "closed": 128,
+        "open": 0,
+        "closed_net": 0.11089371598942249,
+        "drawdown": 0.07858860808802365,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 17520,
+          "bars": 17520,
+          "raw_directional": 6057,
+          "transitions": 133,
+          "passed_transition": 128,
+          "passed_timing": 128,
+          "passed_metadata": 128,
+          "passed_market": 128,
+          "passed_minimum": 128,
+          "passed_book": 128,
+          "passed_economics": 128,
+          "passed_risk": 128,
+          "passed_size": 128,
+          "passed_execution": 128
+        },
+        "rejections": [
+          [
+            "position already open",
+            5
+          ]
+        ]
+      },
+      "365d_100usd": {
+        "available": true,
+        "start": 1765436400000,
+        "end": 1796972400000,
+        "cash": 100.32054057695356,
+        "equity": 100.32054057695356,
+        "fees": 3.0044022542202224,
+        "spread_and_slip": 4.807046870369714,
+        "closed": 128,
+        "open": 0,
+        "closed_net": 0.32054057695358823,
+        "drawdown": 0.07869052529970465,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 17520,
+          "bars": 17520,
+          "raw_directional": 6057,
+          "transitions": 133,
+          "passed_transition": 128,
+          "passed_timing": 128,
+          "passed_metadata": 128,
+          "passed_market": 128,
+          "passed_minimum": 128,
+          "passed_book": 128,
+          "passed_economics": 128,
+          "passed_risk": 128,
+          "passed_size": 128,
+          "passed_execution": 128
+        },
+        "rejections": [
+          [
+            "position already open",
+            5
+          ]
+        ]
+      }
+    },
+    "Liquid spot": {
+      "symbols": [
+        "BTC/USDT",
+        "ETH/USDT",
+        "SOL/USDT"
+      ],
+      "30d_10usd": {
+        "available": true,
+        "start": 1794381300000,
+        "end": 1796973300000,
+        "cash": 9.659773208933524,
+        "equity": 9.659773208933524,
+        "fees": 0.13745029736279715,
+        "spread_and_slip": 0.1099601759162106,
+        "closed": 28,
+        "open": 0,
+        "closed_net": -0.3402267910664708,
+        "drawdown": 0.04164015349873836,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 8640,
+          "bars": 8640,
+          "raw_directional": 3070,
+          "transitions": 56,
+          "passed_transition": 28,
+          "passed_timing": 28,
+          "passed_metadata": 28,
+          "passed_market": 28,
+          "passed_minimum": 28,
+          "passed_book": 28,
+          "passed_economics": 28,
+          "passed_risk": 28,
+          "passed_size": 28,
+          "passed_execution": 28
+        },
+        "rejections": [
+          [
+            "position already open",
+            28
+          ]
+        ]
+      },
+      "30d_25usd": {
+        "available": true,
+        "start": 1794381300000,
+        "end": 1796973300000,
+        "cash": 24.14934390316378,
+        "equity": 24.14934390316378,
+        "fees": 0.3436527360299961,
+        "spread_and_slip": 0.2749220338658309,
+        "closed": 28,
+        "open": 0,
+        "closed_net": -0.8506560968362229,
+        "drawdown": 0.041643988150290384,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 8640,
+          "bars": 8640,
+          "raw_directional": 3070,
+          "transitions": 56,
+          "passed_transition": 28,
+          "passed_timing": 28,
+          "passed_metadata": 28,
+          "passed_market": 28,
+          "passed_minimum": 28,
+          "passed_book": 28,
+          "passed_economics": 28,
+          "passed_risk": 28,
+          "passed_size": 28,
+          "passed_execution": 28
+        },
+        "rejections": [
+          [
+            "position already open",
+            28
+          ]
+        ]
+      },
+      "30d_50usd": {
+        "available": true,
+        "start": 1794381300000,
+        "end": 1796973300000,
+        "cash": 48.29861049170671,
+        "equity": 48.29861049170671,
+        "fees": 0.6873198515437169,
+        "spread_and_slip": 0.5498555712917103,
+        "closed": 28,
+        "open": 0,
+        "closed_net": -1.7013895082933022,
+        "drawdown": 0.0416457486845817,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 8640,
+          "bars": 8640,
+          "raw_directional": 3070,
+          "transitions": 56,
+          "passed_transition": 28,
+          "passed_timing": 28,
+          "passed_metadata": 28,
+          "passed_market": 28,
+          "passed_minimum": 28,
+          "passed_book": 28,
+          "passed_economics": 28,
+          "passed_risk": 28,
+          "passed_size": 28,
+          "passed_execution": 28
+        },
+        "rejections": [
+          [
+            "position already open",
+            28
+          ]
+        ]
+      },
+      "30d_100usd": {
+        "available": true,
+        "start": 1794381300000,
+        "end": 1796973300000,
+        "cash": 96.59720326295782,
+        "equity": 96.59720326295782,
+        "fees": 1.3746648129685597,
+        "spread_and_slip": 1.0997312304987712,
+        "closed": 28,
+        "open": 0,
+        "closed_net": -3.402796737042222,
+        "drawdown": 0.04164592552337628,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 8640,
+          "bars": 8640,
+          "raw_directional": 3070,
+          "transitions": 56,
+          "passed_transition": 28,
+          "passed_timing": 28,
+          "passed_metadata": 28,
+          "passed_market": 28,
+          "passed_minimum": 28,
+          "passed_book": 28,
+          "passed_economics": 28,
+          "passed_risk": 28,
+          "passed_size": 28,
+          "passed_execution": 28
+        },
+        "rejections": [
+          [
+            "position already open",
+            28
+          ]
+        ]
+      },
+      "90d_10usd": {
+        "available": true,
+        "start": 1789197300000,
+        "end": 1796973300000,
+        "cash": 9.136191407010436,
+        "equity": 9.136191407010436,
+        "fees": 0.4268613633067375,
+        "spread_and_slip": 0.34148899264748295,
+        "closed": 89,
+        "open": 0,
+        "closed_net": -0.863808592989564,
+        "drawdown": 0.09581619363481195,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 25920,
+          "bars": 25920,
+          "raw_directional": 9693,
+          "transitions": 172,
+          "passed_transition": 100,
+          "passed_timing": 100,
+          "passed_metadata": 100,
+          "passed_market": 100,
+          "passed_minimum": 100,
+          "passed_book": 100,
+          "passed_economics": 89,
+          "passed_risk": 89,
+          "passed_size": 89,
+          "passed_execution": 89
+        },
+        "rejections": [
+          [
+            "position already open",
+            72
+          ],
+          [
+            "projected move does not cover spread, fees and slippage",
+            11
+          ]
+        ]
+      },
+      "90d_25usd": {
+        "available": true,
+        "start": 1789197300000,
+        "end": 1796973300000,
+        "cash": 22.840317003940896,
+        "equity": 22.840317003940896,
+        "fees": 1.0672380277443554,
+        "spread_and_slip": 0.8537901771860578,
+        "closed": 89,
+        "open": 0,
+        "closed_net": -2.1596829960591015,
+        "drawdown": 0.09582474516618346,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 25920,
+          "bars": 25920,
+          "raw_directional": 9693,
+          "transitions": 172,
+          "passed_transition": 100,
+          "passed_timing": 100,
+          "passed_metadata": 100,
+          "passed_market": 100,
+          "passed_minimum": 100,
+          "passed_book": 100,
+          "passed_economics": 89,
+          "passed_risk": 89,
+          "passed_size": 89,
+          "passed_execution": 89
+        },
+        "rejections": [
+          [
+            "position already open",
+            72
+          ],
+          [
+            "projected move does not cover spread, fees and slippage",
+            11
+          ]
+        ]
+      },
+      "90d_50usd": {
+        "available": true,
+        "start": 1789197300000,
+        "end": 1796973300000,
+        "cash": 45.680496453817874,
+        "equity": 45.680496453817874,
+        "fees": 2.134565004504176,
+        "spread_and_slip": 1.707651513584853,
+        "closed": 89,
+        "open": 0,
+        "closed_net": -4.3195035461821485,
+        "drawdown": 0.09582846795734667,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 25920,
+          "bars": 25920,
+          "raw_directional": 9693,
+          "transitions": 172,
+          "passed_transition": 100,
+          "passed_timing": 100,
+          "passed_metadata": 100,
+          "passed_market": 100,
+          "passed_minimum": 100,
+          "passed_book": 100,
+          "passed_economics": 89,
+          "passed_risk": 89,
+          "passed_size": 89,
+          "passed_execution": 89
+        },
+        "rejections": [
+          [
+            "position already open",
+            72
+          ],
+          [
+            "projected move does not cover spread, fees and slippage",
+            11
+          ]
+        ]
+      },
+      "90d_100usd": {
+        "available": true,
+        "start": 1789197300000,
+        "end": 1796973300000,
+        "cash": 91.36083498403772,
+        "equity": 91.36083498403772,
+        "fees": 4.269221957081002,
+        "spread_and_slip": 3.4153765856205185,
+        "closed": 89,
+        "open": 0,
+        "closed_net": -8.63916501596229,
+        "drawdown": 0.09583077546086471,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 25920,
+          "bars": 25920,
+          "raw_directional": 9693,
+          "transitions": 172,
+          "passed_transition": 100,
+          "passed_timing": 100,
+          "passed_metadata": 100,
+          "passed_market": 100,
+          "passed_minimum": 100,
+          "passed_book": 100,
+          "passed_economics": 89,
+          "passed_risk": 89,
+          "passed_size": 89,
+          "passed_execution": 89
+        },
+        "rejections": [
+          [
+            "position already open",
+            72
+          ],
+          [
+            "projected move does not cover spread, fees and slippage",
+            11
+          ]
+        ]
+      },
+      "365d_10usd": {
+        "available": true,
+        "start": 1765437300000,
+        "end": 1796973300000,
+        "cash": 8.493939280967345,
+        "equity": 8.493939280967345,
+        "fees": 0.8238551291968544,
+        "spread_and_slip": 0.6590839931652617,
+        "closed": 180,
+        "open": 0,
+        "closed_net": -1.506060719032658,
+        "drawdown": 0.15062975545518648,
+        "risk_breaker": "max drawdown 15.0% reached",
+        "funnel": {
+          "slots": 105120,
+          "bars": 105120,
+          "raw_directional": 44974,
+          "transitions": 729,
+          "passed_transition": 579,
+          "passed_timing": 579,
+          "passed_metadata": 579,
+          "passed_market": 579,
+          "passed_minimum": 579,
+          "passed_book": 579,
+          "passed_economics": 517,
+          "passed_risk": 180,
+          "passed_size": 180,
+          "passed_execution": 180
+        },
+        "rejections": [
+          [
+            "circuit breaker: max drawdown 15.0% reached",
+            337
+          ],
+          [
+            "position already open",
+            150
+          ],
+          [
+            "projected move does not cover spread, fees and slippage",
+            62
+          ]
+        ]
+      },
+      "365d_25usd": {
+        "available": true,
+        "start": 1765437300000,
+        "end": 1796973300000,
+        "cash": 21.23447815281959,
+        "equity": 21.23447815281959,
+        "fees": 2.0599116081837683,
+        "spread_and_slip": 1.647929011093758,
+        "closed": 180,
+        "open": 0,
+        "closed_net": -3.765521847180393,
+        "drawdown": 0.1506450891094628,
+        "risk_breaker": "max drawdown 15.0% reached",
+        "funnel": {
+          "slots": 105120,
+          "bars": 105120,
+          "raw_directional": 44974,
+          "transitions": 729,
+          "passed_transition": 579,
+          "passed_timing": 579,
+          "passed_metadata": 579,
+          "passed_market": 579,
+          "passed_minimum": 579,
+          "passed_book": 579,
+          "passed_economics": 517,
+          "passed_risk": 180,
+          "passed_size": 180,
+          "passed_execution": 180
+        },
+        "rejections": [
+          [
+            "circuit breaker: max drawdown 15.0% reached",
+            337
+          ],
+          [
+            "position already open",
+            150
+          ],
+          [
+            "projected move does not cover spread, fees and slippage",
+            62
+          ]
+        ]
+      },
+      "365d_50usd": {
+        "available": true,
+        "start": 1765437300000,
+        "end": 1796973300000,
+        "cash": 42.468590942241704,
+        "equity": 42.468590942241704,
+        "fees": 4.120006056929534,
+        "spread_and_slip": 3.2960042945974126,
+        "closed": 180,
+        "open": 0,
+        "closed_net": -7.531409057758231,
+        "drawdown": 0.1506526441031074,
+        "risk_breaker": "max drawdown 15.0% reached",
+        "funnel": {
+          "slots": 105120,
+          "bars": 105120,
+          "raw_directional": 44974,
+          "transitions": 729,
+          "passed_transition": 579,
+          "passed_timing": 579,
+          "passed_metadata": 579,
+          "passed_market": 579,
+          "passed_minimum": 579,
+          "passed_book": 579,
+          "passed_economics": 517,
+          "passed_risk": 180,
+          "passed_size": 180,
+          "passed_execution": 180
+        },
+        "rejections": [
+          [
+            "circuit breaker: max drawdown 15.0% reached",
+            337
+          ],
+          [
+            "position already open",
+            150
+          ],
+          [
+            "projected move does not cover spread, fees and slippage",
+            62
+          ]
+        ]
+      },
+      "365d_100usd": {
+        "available": true,
+        "start": 1765437300000,
+        "end": 1796973300000,
+        "cash": 84.9367962771987,
+        "equity": 84.9367962771987,
+        "fees": 8.240183713848825,
+        "spread_and_slip": 6.592145869128443,
+        "closed": 180,
+        "open": 0,
+        "closed_net": -15.063203722801335,
+        "drawdown": 0.15065649925842695,
+        "risk_breaker": "max drawdown 15.0% reached",
+        "funnel": {
+          "slots": 105120,
+          "bars": 105120,
+          "raw_directional": 44974,
+          "transitions": 729,
+          "passed_transition": 579,
+          "passed_timing": 579,
+          "passed_metadata": 579,
+          "passed_market": 579,
+          "passed_minimum": 579,
+          "passed_book": 579,
+          "passed_economics": 517,
+          "passed_risk": 180,
+          "passed_size": 180,
+          "passed_execution": 180
+        },
+        "rejections": [
+          [
+            "circuit breaker: max drawdown 15.0% reached",
+            337
+          ],
+          [
+            "position already open",
+            150
+          ],
+          [
+            "projected move does not cover spread, fees and slippage",
+            62
+          ]
+        ]
+      }
+    }
+  },
+  "sensitivity": {
+    "162": {
+      "30d": {
+        "available": true,
+        "start": 1794380400000,
+        "end": 1796972400000,
+        "cash": 10.13768871689577,
+        "equity": 10.13768871689577,
+        "fees": 0.0182719477186702,
+        "spread_and_slip": 0.010963183654348539,
+        "closed": 11,
+        "open": 0,
+        "closed_net": 0.1376887168957716,
+        "drawdown": 0.00727725187176344,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 1440,
+          "bars": 1440,
+          "raw_directional": 362,
+          "transitions": 11,
+          "passed_transition": 11,
+          "passed_timing": 11,
+          "passed_metadata": 11,
+          "passed_market": 11,
+          "passed_minimum": 11,
+          "passed_book": 11,
+          "passed_economics": 11,
+          "passed_risk": 11,
+          "passed_size": 11,
+          "passed_execution": 11
+        },
+        "rejections": []
+      },
+      "90d": {
+        "available": true,
+        "start": 1789196400000,
+        "end": 1796972400000,
+        "cash": 10.175353474717426,
+        "equity": 10.175353474717426,
+        "fees": 0.04201265972320058,
+        "spread_and_slip": 0.02520761766555825,
+        "closed": 21,
+        "open": 0,
+        "closed_net": 0.17535347471743104,
+        "drawdown": 0.009664185593308531,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 4320,
+          "bars": 4320,
+          "raw_directional": 1168,
+          "transitions": 29,
+          "passed_transition": 29,
+          "passed_timing": 29,
+          "passed_metadata": 29,
+          "passed_market": 29,
+          "passed_minimum": 21,
+          "passed_book": 21,
+          "passed_economics": 21,
+          "passed_risk": 21,
+          "passed_size": 21,
+          "passed_execution": 21
+        },
+        "rejections": [
+          [
+            "exchange minimum exceeds the current position cap",
+            8
+          ]
+        ]
+      },
+      "365d": {
+        "available": true,
+        "start": 1765436400000,
+        "end": 1796972400000,
+        "cash": 9.899124529383107,
+        "equity": 9.899124529383107,
+        "fees": 0.15402431478552908,
+        "spread_and_slip": 0.0924146019720294,
+        "closed": 78,
+        "open": 0,
+        "closed_net": -0.10087547061687598,
+        "drawdown": 0.04108432652006719,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 17520,
+          "bars": 17520,
+          "raw_directional": 4308,
+          "transitions": 114,
+          "passed_transition": 114,
+          "passed_timing": 114,
+          "passed_metadata": 114,
+          "passed_market": 114,
+          "passed_minimum": 78,
+          "passed_book": 78,
+          "passed_economics": 78,
+          "passed_risk": 78,
+          "passed_size": 78,
+          "passed_execution": 78
+        },
+        "rejections": [
+          [
+            "exchange minimum exceeds the current position cap",
+            36
+          ]
+        ]
+      }
+    },
+    "90": {
+      "30d": {
+        "available": true,
+        "start": 1794376800000,
+        "end": 1796968800000,
+        "cash": 9.936374212332213,
+        "equity": 9.936374212332213,
+        "fees": 0.00860052319380286,
+        "spread_and_slip": 0.005160309428435767,
+        "closed": 5,
+        "open": 0,
+        "closed_net": -0.063625787667785,
+        "drawdown": 0.015835647253506814,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 720,
+          "bars": 720,
+          "raw_directional": 153,
+          "transitions": 7,
+          "passed_transition": 7,
+          "passed_timing": 7,
+          "passed_metadata": 7,
+          "passed_market": 7,
+          "passed_minimum": 7,
+          "passed_book": 7,
+          "passed_economics": 7,
+          "passed_risk": 6,
+          "passed_size": 5,
+          "passed_execution": 5
+        },
+        "rejections": [
+          [
+            "risk budget including costs is below exchange minimum",
+            1
+          ],
+          [
+            "size 0.0 below exchange minimum 0.001",
+            1
+          ]
+        ]
+      },
+      "90d": {
+        "available": true,
+        "start": 1789192800000,
+        "end": 1796968800000,
+        "cash": 9.84869197248535,
+        "equity": 9.84869197248535,
+        "fees": 0.022468150039303535,
+        "spread_and_slip": 0.013480879641271487,
+        "closed": 11,
+        "open": 0,
+        "closed_net": -0.1513080275146481,
+        "drawdown": 0.021531549039375673,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 2160,
+          "bars": 2160,
+          "raw_directional": 436,
+          "transitions": 19,
+          "passed_transition": 19,
+          "passed_timing": 19,
+          "passed_metadata": 19,
+          "passed_market": 19,
+          "passed_minimum": 14,
+          "passed_book": 14,
+          "passed_economics": 14,
+          "passed_risk": 13,
+          "passed_size": 11,
+          "passed_execution": 11
+        },
+        "rejections": [
+          [
+            "exchange minimum exceeds the current position cap",
+            5
+          ],
+          [
+            "risk budget including costs is below exchange minimum",
+            2
+          ],
+          [
+            "size 0.0 below exchange minimum 0.001",
+            1
+          ]
+        ]
+      },
+      "365d": {
+        "available": true,
+        "start": 1765432800000,
+        "end": 1796968800000,
+        "cash": 9.637350341602037,
+        "equity": 9.637350341602037,
+        "fees": 0.08357012738700818,
+        "spread_and_slip": 0.05014205582783415,
+        "closed": 41,
+        "open": 0,
+        "closed_net": -0.36264965839795493,
+        "drawdown": 0.057636135472559726,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 8760,
+          "bars": 8760,
+          "raw_directional": 1457,
+          "transitions": 67,
+          "passed_transition": 67,
+          "passed_timing": 67,
+          "passed_metadata": 67,
+          "passed_market": 67,
+          "passed_minimum": 43,
+          "passed_book": 43,
+          "passed_economics": 43,
+          "passed_risk": 42,
+          "passed_size": 41,
+          "passed_execution": 41
+        },
+        "rejections": [
+          [
+            "exchange minimum exceeds the current position cap",
+            24
+          ],
+          [
+            "risk budget including costs is below exchange minimum",
+            1
+          ],
+          [
+            "size 0.0 below exchange minimum 0.001",
+            1
+          ]
+        ]
+      }
+    },
+    "12": {
+      "30d": {
+        "available": true,
+        "start": 1794355200000,
+        "end": 1796947200000,
+        "cash": 10.0,
+        "equity": 10.0,
+        "fees": 0.0,
+        "spread_and_slip": 0.0,
+        "closed": 0,
+        "open": 0,
+        "closed_net": 0,
+        "drawdown": 0.0,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 180,
+          "bars": 180,
+          "raw_directional": 1,
+          "transitions": 1,
+          "passed_transition": 1,
+          "passed_timing": 1,
+          "passed_metadata": 1,
+          "passed_market": 1
+        },
+        "rejections": [
+          [
+            "exchange minimum exceeds the current position cap",
+            1
+          ]
+        ]
+      },
+      "90d": {
+        "available": true,
+        "start": 1789171200000,
+        "end": 1796947200000,
+        "cash": 10.0,
+        "equity": 10.0,
+        "fees": 0.0,
+        "spread_and_slip": 0.0,
+        "closed": 0,
+        "open": 0,
+        "closed_net": 0,
+        "drawdown": 0.0,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 540,
+          "bars": 540,
+          "raw_directional": 117,
+          "transitions": 8,
+          "passed_transition": 8,
+          "passed_timing": 8,
+          "passed_metadata": 8,
+          "passed_market": 8
+        },
+        "rejections": [
+          [
+            "exchange minimum exceeds the current position cap",
+            8
+          ]
+        ]
+      },
+      "365d": {
+        "available": true,
+        "start": 1765411200000,
+        "end": 1796947200000,
+        "cash": 10.0,
+        "equity": 10.0,
+        "fees": 0.0,
+        "spread_and_slip": 0.0,
+        "closed": 0,
+        "open": 0,
+        "closed_net": 0,
+        "drawdown": 0.0,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 2190,
+          "bars": 2190,
+          "raw_directional": 555,
+          "transitions": 54,
+          "passed_transition": 54,
+          "passed_timing": 54,
+          "passed_metadata": 54,
+          "passed_market": 54
+        },
+        "rejections": [
+          [
+            "exchange minimum exceeds the current position cap",
+            54
+          ]
+        ]
+      }
+    },
+    "184": {
+      "30d": {
+        "available": true,
+        "start": 1794380400000,
+        "end": 1796972400000,
+        "cash": 10.331170777330755,
+        "equity": 10.331170777330755,
+        "fees": 0.02309674631885653,
+        "spread_and_slip": 0.013858080922618199,
+        "closed": 13,
+        "open": 0,
+        "closed_net": 0.33117077733075384,
+        "drawdown": 0.006151601906753843,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 1440,
+          "bars": 1440,
+          "raw_directional": 526,
+          "transitions": 13,
+          "passed_transition": 13,
+          "passed_timing": 13,
+          "passed_metadata": 13,
+          "passed_market": 13,
+          "passed_minimum": 13,
+          "passed_book": 13,
+          "passed_economics": 13,
+          "passed_risk": 13,
+          "passed_size": 13,
+          "passed_execution": 13
+        },
+        "rejections": []
+      },
+      "90d": {
+        "available": true,
+        "start": 1789196400000,
+        "end": 1796972400000,
+        "cash": 10.181377826434328,
+        "equity": 10.181377826434328,
+        "fees": 0.05973786078467384,
+        "spread_and_slip": 0.035842741397063116,
+        "closed": 39,
+        "open": 0,
+        "closed_net": 0.1813778264343275,
+        "drawdown": 0.027605602920165163,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 4320,
+          "bars": 4320,
+          "raw_directional": 1749,
+          "transitions": 40,
+          "passed_transition": 39,
+          "passed_timing": 39,
+          "passed_metadata": 39,
+          "passed_market": 39,
+          "passed_minimum": 39,
+          "passed_book": 39,
+          "passed_economics": 39,
+          "passed_risk": 39,
+          "passed_size": 39,
+          "passed_execution": 39
+        },
+        "rejections": [
+          [
+            "position already open",
+            1
+          ]
+        ]
+      },
+      "365d": {
+        "available": true,
+        "start": 1765436400000,
+        "end": 1796972400000,
+        "cash": 10.295470031536867,
+        "equity": 10.295470031536867,
+        "fees": 0.20954579102666948,
+        "spread_and_slip": 0.12572753138290194,
+        "closed": 125,
+        "open": 0,
+        "closed_net": 0.29547003153686446,
+        "drawdown": 0.03334568023972651,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 17520,
+          "bars": 17520,
+          "raw_directional": 6057,
+          "transitions": 133,
+          "passed_transition": 128,
+          "passed_timing": 128,
+          "passed_metadata": 128,
+          "passed_market": 128,
+          "passed_minimum": 128,
+          "passed_book": 128,
+          "passed_economics": 128,
+          "passed_risk": 127,
+          "passed_size": 125,
+          "passed_execution": 125
+        },
+        "rejections": [
+          [
+            "position already open",
+            5
+          ],
+          [
+            "risk budget including costs is below exchange minimum",
+            2
+          ],
+          [
+            "size 0.0 below exchange minimum 1.0",
+            1
+          ]
+        ]
+      }
+    },
+    "Liquid spot": {
+      "30d": {
+        "available": true,
+        "start": 1794381300000,
+        "end": 1796973300000,
+        "cash": 9.712951912524009,
+        "equity": 9.712951912524009,
+        "fees": 0.13778368448743625,
+        "spread_and_slip": 0.041335095632592724,
+        "closed": 28,
+        "open": 0,
+        "closed_net": -0.2870480874759868,
+        "drawdown": 0.036728739576657066,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 8640,
+          "bars": 8640,
+          "raw_directional": 3070,
+          "transitions": 56,
+          "passed_transition": 28,
+          "passed_timing": 28,
+          "passed_metadata": 28,
+          "passed_market": 28,
+          "passed_minimum": 28,
+          "passed_book": 28,
+          "passed_economics": 28,
+          "passed_risk": 28,
+          "passed_size": 28,
+          "passed_execution": 28
+        },
+        "rejections": [
+          [
+            "position already open",
+            28
+          ]
+        ]
+      },
+      "90d": {
+        "available": true,
+        "start": 1789197300000,
+        "end": 1796973300000,
+        "cash": 9.345150417342037,
+        "equity": 9.345150417342037,
+        "fees": 0.427027531924009,
+        "spread_and_slip": 0.12810825060295983,
+        "closed": 88,
+        "open": 0,
+        "closed_net": -0.6548495826579505,
+        "drawdown": 0.07679269310231715,
+        "risk_breaker": "",
+        "funnel": {
+          "slots": 25920,
+          "bars": 25920,
+          "raw_directional": 9693,
+          "transitions": 172,
+          "passed_transition": 99,
+          "passed_timing": 99,
+          "passed_metadata": 99,
+          "passed_market": 99,
+          "passed_minimum": 99,
+          "passed_book": 99,
+          "passed_economics": 88,
+          "passed_risk": 88,
+          "passed_size": 88,
+          "passed_execution": 88
+        },
+        "rejections": [
+          [
+            "position already open",
+            73
+          ],
+          [
+            "projected move does not cover spread, fees and slippage",
+            11
+          ]
+        ]
+      },
+      "365d": {
+        "available": true,
+        "start": 1765437300000,
+        "end": 1796973300000,
+        "cash": 8.516226030946445,
+        "equity": 8.516226030946445,
+        "fees": 1.0234775702303962,
+        "spread_and_slip": 0.30704325727633525,
+        "closed": 222,
+        "open": 0,
+        "closed_net": -1.4837739690535718,
+        "drawdown": 0.1511361448673546,
+        "risk_breaker": "max drawdown 15.0% reached",
+        "funnel": {
+          "slots": 105120,
+          "bars": 105120,
+          "raw_directional": 44974,
+          "transitions": 729,
+          "passed_transition": 548,
+          "passed_timing": 548,
+          "passed_metadata": 548,
+          "passed_market": 548,
+          "passed_minimum": 548,
+          "passed_book": 548,
+          "passed_economics": 487,
+          "passed_risk": 222,
+          "passed_size": 222,
+          "passed_execution": 222
+        },
+        "rejections": [
+          [
+            "circuit breaker: max drawdown 15.0% reached",
+            265
+          ],
+          [
+            "position already open",
+            181
+          ],
+          [
+            "projected move does not cover spread, fees and slippage",
+            61
+          ]
+        ]
+      }
+    }
+  },
+  "limits": {
+    "max_risk_per_trade": 0.01,
+    "max_daily_loss": 0.03,
+    "max_weekly_loss": 0.07,
+    "max_drawdown": 0.15,
+    "max_open_positions": 1,
+    "max_position_pct": 0.25,
+    "max_total_exposure": 0.6,
+    "max_leverage": 1.0,
+    "max_slippage_bps": 20.0,
+    "max_spread_bps": 15.0,
+    "max_data_age_s": 30.0,
+    "max_orders_per_hour": 30,
+    "max_consecutive_errors": 5,
+    "max_disconnect_s": 120.0,
+    "trailing_stop": true
+  }
+}

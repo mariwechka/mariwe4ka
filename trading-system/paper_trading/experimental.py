@@ -13,21 +13,19 @@ from datetime import timezone
 from sqlalchemy import select, text
 
 from backend import state as trading_state
-from core.types import Action, Decision, MarketInfo, MarketSnapshot, TF_SECONDS
+from core.types import TF_SECONDS
 from database.models import KV, ResearchHypothesis, VirtualAccount, VirtualTrade
 from market_data.quality import validate_candles
-from paper_trading import activity
+from paper_trading import activity, intelligence
+from paper_trading.entry import ENTRY_WINDOW_MS, MIN_DAILY_TURNOVER, capital_check, market_gate, plan_entry, transition, trigger_inputs
 from paper_trading.experimental_control import ACTIVE, ALWAYS_VIRTUAL, KIND, STATUS_KEY, command_key, latest_run, strategy_version
-from research import regime
 from research.challenge import HORIZONS, MAIN_DAYS, TARGET
-from research.market import FEES, MAX_BOOK_AGE_MS, OKXPublic, round_down
+from research.market import FEES, MAX_BOOK_AGE_MS, OKXPublic
 from research.strategies import Features, SPECS, run_spec
 from research.virtual import close_position, config_hash, equity, event, now_ms, open_position, protective_check, save
 from risk_management.engine import RiskEngine, RiskLimits, RiskState
 
 log = logging.getLogger(__name__)
-MIN_DAILY_TURNOVER = 2_000_000
-ENTRY_WINDOW_MS = 90_000
 
 
 def fresh(book: dict | None) -> bool:
@@ -80,6 +78,7 @@ class ExperimentalWorker:
         self.last_scan_attempt = 0
         self.scanner: asyncio.Task | None = None
         self.prefetch: asyncio.Task | None = None
+        self.last_prefetch_ms = 0
         self.spot_cursor = 0
         self.spot_errors: dict[str, tuple[int, str]] = {}
         self.pending_books: dict[tuple[str, str], int] = {}
@@ -119,7 +118,9 @@ class ExperimentalWorker:
             if min_notional * (1 + ins.taker) > 10 * limits.max_position_pct:
                 excluded["minimum order above position cap"] += 1
                 continue
-            universe.append({**row, "minimum_notional": min_notional, "lot": ins.qty_step, "taker_fee": ins.taker})
+            suitability = capital_check(min_qty, row["ask"], ins.taker, row["spread_bps"], 10, limits)
+            universe.append({**row, "minimum_notional": min_notional, "lot": ins.qty_step, "taker_fee": ins.taker,
+                             "capital_check": suitability})
         self.tickers = rows
         self.universe = sorted(universe, key=lambda item: (-item["turnover"], item["spread_bps"], item["symbol"]))
         self.last_scan = now_ms()
@@ -170,6 +171,7 @@ class ExperimentalWorker:
         await self.db.kv_set("experimental_alerts", alerts)
         if run := await latest_run(self.db):
             await activity.build_daily_reports(self.db, run)
+            await intelligence.score_recent(self.db, self.market)
 
     async def _run_ops(self) -> None:
         try:
@@ -296,10 +298,13 @@ class ExperimentalWorker:
             symbols = [symbol for symbol in symbols if symbol != held]
         if not symbols:
             if not self.last_scan or now_ms() - self.last_scan > 120_000:
-                await self._decision(acc, state, None, "data", "waiting for fresh instrument discovery")
+                if not state.get("signal"):
+                    await self._decision(acc, state, None, "data", "waiting for fresh instrument discovery")
             else:
                 await self._decision(acc, state, None, "risk", "no liquid spot market fits the current balance limits")
         if not cfg["symbol"] and symbols:
+            if (state.get("signal") or {}).get("reason") == "waiting for fresh instrument discovery":
+                await self._decision(acc, state, None, "signal", "waiting for the next confirmed candle", stage="transition")
             start = self.spot_cursor % len(symbols)
             scanned = symbols[start:start + 16]
             self.spot_cursor = (start + len(scanned)) % len(symbols)
@@ -331,6 +336,7 @@ class ExperimentalWorker:
                 await self._decision(acc, state, symbol, "data", "candle request failed: " + type(error).__name__)
                 await activity.record(self.db, acc.id, symbol, slot, 0, state["signal"], {})
                 return False
+        observed = now_ms()
         errors = validate_candles(frame, tf, observed, min_bars=120)
         if errors:
             await self._decision(acc, state, symbol, "data", "; ".join(errors))
@@ -342,8 +348,10 @@ class ExperimentalWorker:
         if bars.get(symbol) == ts and symbol not in retries:
             return False
         try:
-            signals, stop, tp, max_hold = run_spec(SPECS[cfg["strategy"]], Features(frame, tf), cfg["params"])
-            prev, direction, regime_now = int(signals[-2]), int(signals[-1]), regime.current(frame)
+            features = Features(frame, tf)
+            signals, stop, tp, max_hold = run_spec(SPECS[cfg["strategy"]], features, cfg["params"])
+            prev, direction, regime_now = int(signals[-2]), int(signals[-1]), str(features.regime().iat[-1])
+            trigger = trigger_inputs(features, cfg["strategy"], cfg["params"], regime_now)
         except (ValueError, FloatingPointError, KeyError, IndexError) as error:
             log.exception("experimental signal calculation failed for %s on account %s", symbol, acc.id)
             await self._decision(acc, state, symbol, "validation", "signal calculation failed: " + type(error).__name__)
@@ -351,7 +359,7 @@ class ExperimentalWorker:
             state["bars"] = bars | {symbol: ts}
             return False
         close_ms = ts + interval
-        candidate = direction if direction and direction != prev else 0
+        candidate = transition(prev, direction)
         old_forecasts = dict(state.get("forecast_slots", {}))
         old = old_forecasts.pop(symbol, None)
         ref = float(frame["close"].iat[-1])
@@ -383,25 +391,33 @@ class ExperimentalWorker:
                   "stop_distance_pct": float(stop[-1] / ref) if math.isfinite(stop[-1]) else None,
                   "entry": "fresh directional transition, live book and risk approval",
                   "exit": "virtual stop, take profit, signal reversal or max hold",
-                  "max_hold_bars": int(max_hold)}
+                  "max_hold_bars": int(max_hold), "raw_target": direction, "previous_target": prev,
+                  "trigger_inputs": trigger,
+                  "turnover": ticker.get("turnover"), "range_24h": ticker.get("range_24h")}
         if acc.position:
             if acc.position["symbol"] == symbol:
                 aged = max_hold and now_ms() - acc.position["entry_ts"] >= max_hold * interval
                 if direction != acc.position["dir"] or aged:
                     await close_position(self.db, self.market, acc, "strategy exit or holding period", risk.limits.max_slippage_bps)
-            await self._decision(acc, state, symbol, "position", "existing position managed; no additional entry")
+            await self._decision(acc, state, symbol, "position", "existing position managed; no additional entry", stage="position")
             filled = False
         else:
             filled = await self._entry(acc, state, risk, eq, symbol, prev, direction, close_ms, stop[-1], tp[-1], regime_now)
         result = state["signal"]
-        if result["reason"] in ("instrument discovery is missing or stale", "no fresh websocket book") and live_signal:
+        detail["stage"] = result.get("stage")
+        detail["checks"] = result.get("checks", {})
+        if live_signal:
+            estimate = await intelligence.forecast(self.db, acc.id, candidate, observed, market, cost_pct)
+            detail["intelligence"] = {**estimate, "initial_reason": result["reason"],
+                                      "initial_disposition": result["category"]}
+        if result.get("stage") in ("metadata", "book") and live_signal:
             retries[symbol] = close_ms
         else:
             retries.pop(symbol, None)
             self.pending_books.pop((symbol, market), None)
         state["pending_entries"] = {s: ms for s, ms in retries.items() if observed - ms <= ENTRY_WINDOW_MS}
         await activity.record(self.db, acc.id, symbol, close_ms, candidate, result, detail,
-                              due_ms=close_ms + interval if live_signal else None, reference=ref)
+                              due_ms=close_ms + interval if live_signal else None, reference=ref, observed_ms=observed)
         return filled
 
     async def _decision(self, acc, state, symbol, category, reason, **detail) -> None:
@@ -413,60 +429,41 @@ class ExperimentalWorker:
     async def _entry(self, acc, state, risk, eq, symbol, prev, direction, close_ms, stop, tp, market_regime) -> bool:
         market = acc.config["market"]
         limits = risk.limits
+        age = now_ms() - close_ms
+        if not transition(prev, direction):
+            await self._decision(acc, state, symbol, "signal", "HOLD: no fresh directional entry", stage="transition")
+            return False
+        if not 0 <= age <= ENTRY_WINDOW_MS:
+            await self._decision(acc, state, symbol, "data", "signal arrived after the entry window", stage="timing",
+                                 checks={"age_ms": age, "remaining_ms": ENTRY_WINDOW_MS - age})
+            return False
         ticker = self.tickers.get((symbol, market))
         if not ticker or now_ms() - self.last_scan > 120_000:
-            await self._decision(acc, state, symbol, "data", "instrument discovery is missing or stale")
+            await self._decision(acc, state, symbol, "data", "instrument discovery is missing or stale", stage="metadata")
             return False
         try:
             ins = await asyncio.wait_for(self.market.instrument(symbol, market), timeout=4)
         except (TimeoutError, RuntimeError, ValueError) as error:
-            await self._decision(acc, state, symbol, "data", "instrument metadata failed: " + type(error).__name__)
+            await self._decision(acc, state, symbol, "data", "instrument metadata failed: " + type(error).__name__, stage="metadata")
             return False
-        if not ins.live or ticker["turnover"] < MIN_DAILY_TURNOVER or ticker["range_24h"] < 0.003:
-            await self._decision(acc, state, symbol, "risk", "market availability, volatility or liquidity requirement")
-        elif ins.min_qty * ticker["ask"] * (1 + ins.taker) > min(acc.cash, eq * limits.max_position_pct):
-            await self._decision(acc, state, symbol, "risk", "exchange minimum exceeds the current position cap",
-                                 min_notional=ins.min_qty * ticker["ask"])
-        elif direction == 0 or direction == prev:
-            await self._decision(acc, state, symbol, "signal", "HOLD: no fresh directional entry")
-        elif not 0 <= now_ms() - close_ms <= ENTRY_WINDOW_MS:
-            await self._decision(acc, state, symbol, "data", "signal arrived after the entry window")
-        else:
-            book = self.quotes.get((symbol, market))
-            if not fresh(book):
-                if market == "spot" and len(self.pending_books) < 16:
-                    self.pending_books[(symbol, market)] = close_ms + ENTRY_WINDOW_MS
-                await self._decision(acc, state, symbol, "data", "no fresh websocket book")
-                return False
-            return await self._size_and_fill(acc, state, risk, eq, symbol, direction, close_ms, stop, tp, market_regime, ins, book)
-        return False
+        if check := market_gate(ticker, ins, eq, acc.cash, limits):
+            await self._decision(acc, state, symbol, check.category, check.reason, stage=check.stage, checks=check.values)
+            return False
+        book = self.quotes.get((symbol, market))
+        if not fresh(book):
+            if market == "spot" and len(self.pending_books) < 16:
+                self.pending_books[(symbol, market)] = close_ms + ENTRY_WINDOW_MS
+            await self._decision(acc, state, symbol, "data", "no fresh websocket book", stage="book")
+            return False
+        if now_ms() - close_ms > ENTRY_WINDOW_MS:
+            await self._decision(acc, state, symbol, "data", "signal arrived after the entry window", stage="timing")
+            return False
+        return await self._size_and_fill(acc, state, risk, eq, symbol, direction, close_ms, stop, tp, market_regime, ins, book)
 
     async def _size_and_fill(self, acc, state, risk, eq, symbol, direction, close_ms, stop, tp, market_regime, ins, book):
-        bid, ask = book["bids"][0][0], book["asks"][0][0]
-        price = ask if direction > 0 else bid
-        target = float(tp) if math.isfinite(tp) and tp > 0 else None
-        cost = ask - bid + 2 * price * (ins.taker + risk.limits.max_slippage_bps / 10_000)
-        if not math.isfinite(stop) or stop <= 0 or price - direction * stop <= 0:
-            await self._decision(acc, state, symbol, "risk", "invalid protective distance")
-            return False
-        if (target or stop) <= cost:
-            await self._decision(acc, state, symbol, "cost", "projected move does not cover spread, fees and slippage",
-                                 planned_move=target or float(stop), total_cost=cost)
-            return False
-        quote = MarketSnapshot(symbol, book["ts"], bid, ask, (bid + ask) / 2,
-                               bid_depth=sum(p * q for p, q in book["bids"] if p >= bid * 0.999),
-                               ask_depth=sum(p * q for p, q in book["asks"] if p <= ask * 1.001))
-        info = MarketInfo(symbol, ins.min_qty, ins.qty_step, ins.min_qty * price, ins.tick, ins.shorts, ins.taker, 0.0)
-        risk.state.last_exchange_ok = book["ts"] / 1000
-        decision = Decision(Action.LONG if direction > 0 else Action.SHORT, symbol, 1, ["frozen strategy on closed candle"],
-                            entry=price, stop_loss=price - direction * stop)
-        verdict = risk.evaluate(decision, eq, acc.cash, [], quote, info)
-        worst_price = price * (1 + risk.limits.max_slippage_bps / 10_000)
-        qty = round_down(min(verdict.qty, eq * risk.limits.max_risk_per_trade / (stop + cost),
-                             eq * risk.limits.max_position_pct / worst_price), ins.qty_step)
-        if not verdict.approved or qty < ins.min_qty:
-            await self._decision(acc, state, symbol, "risk", "; ".join(verdict.reasons) if not verdict.approved
-                                 else "risk budget including costs is below exchange minimum")
+        plan = plan_entry(risk, eq, acc.cash, symbol, direction, stop, tp, ins, book, now_ms())
+        if not plan.qty:
+            await self._decision(acc, state, symbol, plan.category, plan.reason, stage=plan.stage, checks=plan.values)
             return False
         async def guard(session):
             if self.db.is_pg:
@@ -475,16 +472,15 @@ class ExperimentalWorker:
             ctl = await session.get(KV, f"{trading_state.CONTROL}.kill")
             kill = (ctl.value.get("v") or {}) if ctl else {}
             return not (row and row.value["action"] in ("pause", "stop", "emergency") or kill.get("requested"))
-        context = {"regime": market_regime, "signal_close_ms": close_ms, "estimated_cost_per_unit": cost,
-                   "expected_move_per_unit": target or float(stop), "reference_price": price}
+        context = {"regime": market_regime, "signal_close_ms": close_ms, **plan.values}
         acc.state = state
         ok, reason = await open_position(self.db, self.market, acc, symbol=symbol, market=acc.config["market"],
-                                         direction=direction, qty=qty, stop_d=float(stop), tp_d=target,
-                                         reason=f"{acc.config['strategy']} ({market_regime}) · {verdict.reasons[0]}",
+                                         direction=direction, qty=plan.qty, stop_d=float(stop), tp_d=plan.values["target_distance"],
+                                         reason=f"{acc.config['strategy']} ({market_regime}) · {plan.reason}",
                                          max_slip_bps=risk.limits.max_slippage_bps, decided_ms=now_ms(),
                                          source=acc.name, context=context, entry_guard=guard,
-                                         reference_price=price, max_notional=eq * risk.limits.max_position_pct)
-        await self._decision(acc, state, symbol, "open" if ok else "execution", reason)
+                                         reference_price=plan.values["reference_price"], max_notional=plan.values["position_cap"])
+        await self._decision(acc, state, symbol, "open" if ok else "execution", reason, stage="execution", checks=plan.values)
         if ok:
             if risk.limits.trailing_stop:
                 acc.position = {**acc.position, "stop_distance": float(stop)}
@@ -545,7 +541,8 @@ class ExperimentalWorker:
                                                                      VirtualAccount.status.in_(ACTIVE)))).all()
         keys = {(a.config["symbol"], a.config["market"]) for a in active if a.config["symbol"]}
         spot = next((a for a in active if not a.config["symbol"]), None)
-        if spot and (self.prefetch is None or self.prefetch.done()):
+        if spot and now_ms() - self.last_prefetch_ms >= 5_000 and (self.prefetch is None or self.prefetch.done()):
+            self.last_prefetch_ms = now_ms()
             self.prefetch = asyncio.create_task(self._prefetch_spot(spot.id))
         self.pending_books = {key: expiry for key, expiry in self.pending_books.items() if expiry >= now_ms()}
         keys.update(self.pending_books)

@@ -48,12 +48,18 @@ async def pending_spot(db, account_id: int, now: int) -> list[str]:
         return list(rows)
 
 
-async def record(db, account_id, symbol, bar_ms, direction, signal, detail, *, due_ms=None, reference=None) -> None:
-    row = db._insert()(Assessment).values(
-        account_id=account_id, symbol=symbol, bar_ms=bar_ms, observed_ms=now_ms(), direction=direction,
-        disposition=signal["category"], reason=signal["reason"], detail=detail, due_ms=due_ms, reference=reference,
-    )
+async def record(db, account_id, symbol, bar_ms, direction, signal, detail, *, due_ms=None, reference=None,
+                 observed_ms=None) -> None:
     async with db.session() as session, session.begin():
+        if direction:
+            earlier = await session.get(Assessment, (account_id, symbol, bar_ms), with_for_update=True)
+            if earlier and "intelligence" in earlier.detail:
+                detail = {**detail, "intelligence": earlier.detail["intelligence"]}
+        row = db._insert()(Assessment).values(
+            account_id=account_id, symbol=symbol, bar_ms=bar_ms, observed_ms=now_ms() if observed_ms is None else observed_ms,
+            direction=direction,
+            disposition=signal["category"], reason=signal["reason"], detail=detail, due_ms=due_ms, reference=reference,
+        )
         await session.execute(row.on_conflict_do_update(
             index_elements=["account_id", "symbol", "bar_ms"],
             set_={
@@ -78,6 +84,53 @@ async def recent_signals(db, run: int) -> list[dict]:
     return [{**row.detail, "account": name, "symbol": row.symbol, "observed_ms": row.observed_ms,
              "direction": row.direction, "disposition": row.disposition, "reason": row.reason,
              "due_ms": row.due_ms, "outcome": row.outcome} for row, name in rows]
+
+
+async def intelligence_summary(db, run: int) -> dict:
+    from paper_trading.entry import STAGES
+    from paper_trading.intelligence import summarize_rows
+
+    async with db.session() as session:
+        rows = (await session.execute(select(Assessment, VirtualAccount.name)
+            .join(VirtualAccount, VirtualAccount.id == Assessment.account_id)
+            .where(VirtualAccount.kind == "experimental", VirtualAccount.run == run,
+                   Assessment.observed_ms >= now_ms() - DAY_MS))).all()
+    by_account = {}
+    for row, name in rows:
+        out = by_account.setdefault(name, {"evaluations": 0, "raw_triggers": 0, "raw_directional_targets": 0, "transitions": 0,
+                                           "passed": dict.fromkeys(STAGES, 0), "costs": [], "planned_moves": [],
+                                           "forecast_net": [], "cost_headroom": [], "size_headroom": [], "trigger_headroom": {}})
+        out["evaluations"] += 1
+        out["raw_directional_targets"] += int(bool(row.detail.get("raw_target")))
+        trigger = row.detail.get("trigger_inputs") or {}
+        out["raw_triggers"] += int(bool(trigger.get("raw")))
+        for key, val in trigger.items():
+            if key != "raw":
+                out["trigger_headroom"].setdefault(key, []).append(val)
+        out["transitions"] += int(bool(row.direction))
+        stage = row.detail.get("stage")
+        if row.direction:
+            checks = row.detail.get("checks") or {}
+            for key, value in (("costs", row.detail.get("cost_pct")), ("planned_moves", row.detail.get("planned_move_pct")),
+                               ("forecast_net", row.detail.get("expected_net_pct")),
+                               ("cost_headroom", checks.get("cost_headroom")), ("size_headroom", checks.get("size_headroom"))):
+                if value is not None:
+                    out[key].append(value)
+        if not row.direction or stage not in STAGES:
+            continue
+        passed = STAGES.index(stage) + int(row.disposition == "open")
+        for item in STAGES[:passed]:
+            out["passed"][item] += 1
+    def quantiles(values):
+        values = sorted(values)
+        return {name: values[int((len(values) - 1) * q)] for name, q in
+                (("p10", 0.1), ("p50", 0.5), ("p90", 0.9))} if values else None
+
+    for out in by_account.values():
+        for key in ("costs", "planned_moves", "forecast_net", "cost_headroom", "size_headroom"):
+            out[key] = quantiles(out[key])
+        out["trigger_headroom"] = {key: quantiles(values) for key, values in out["trigger_headroom"].items()}
+    return {"window_hours": 24, "accounts": by_account, "quality": summarize_rows([row for row, _ in rows])}
 
 
 async def activity(db, run: int, *, lower_ms: int | None = None, upper_ms: int | None = None) -> dict:

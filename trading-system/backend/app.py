@@ -777,8 +777,9 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
 
     @app.get("/api/experimental/{run}/activity")
     async def experimental_activity(run: int, u: str = Depends(user)):
-        from paper_trading.activity import activity, recent_signals, report_prefix
+        from paper_trading.activity import activity, intelligence_summary, recent_signals, report_prefix
         return {"run": run, **await activity(db, run), "recent_signals": await recent_signals(db, run),
+                "intelligence": await intelligence_summary(db, run),
                 "daily": sorted((await db.kv_prefix(report_prefix(run))).values(), key=lambda day: day["day"])}
 
     def _acc(a: VirtualAccount) -> dict:

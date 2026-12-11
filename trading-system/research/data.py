@@ -23,12 +23,13 @@ DEPTH_DAYS = {"1m": 120, "3m": 240, "5m": 365, "15m": 1095, "30m": 1460, "1h": 2
 COLS = ["ts", "open", "high", "low", "close", "volume", "quote_volume"]
 
 
-def path_for(root: str | Path, symbol: str, tf: str) -> Path:
-    return Path(root) / "history" / "okx" / f"{symbol.replace('/', '-')}_{tf}.parquet"
+def path_for(root: str | Path, symbol: str, tf: str, market: str = "spot") -> Path:
+    suffix = "-SWAP" if market == "swap" else ""
+    return Path(root) / "history" / "okx" / f"{symbol.replace('/', '-')}{suffix}_{tf}.parquet"
 
 
-def load(root: str | Path, symbol: str, tf: str) -> pd.DataFrame:
-    p = path_for(root, symbol, tf)
+def load(root: str | Path, symbol: str, tf: str, market: str = "spot") -> pd.DataFrame:
+    p = path_for(root, symbol, tf, market)
     return pd.read_parquet(p) if p.exists() else pd.DataFrame(columns=COLS)
 
 
@@ -66,10 +67,10 @@ class Downloader:
         rows = [[int(d[0]), *map(float, d[1:5]), float(d[5]), float(d[7])] for d in data if d[8] == "1"]
         return pd.DataFrame(rows, columns=COLS)
 
-    async def update(self, symbol: str, tf: str, depth_days: int | None = None) -> pd.DataFrame:
-        inst = symbol.replace("/", "-")
+    async def update(self, symbol: str, tf: str, depth_days: int | None = None, *, market: str = "spot") -> pd.DataFrame:
+        inst = symbol.replace("/", "-") + ("-SWAP" if market == "swap" else "")
         bar = OKX_BAR[tf]
-        old = load(self.root, symbol, tf)
+        old = load(self.root, symbol, tf, market)
         start = int((time.time() - (depth_days or DEPTH_DAYS[tf]) * 86400) * 1000)
         parts = [old]
         # 1) newer bars than we have (or everything if empty), paging backwards from now
@@ -97,10 +98,13 @@ class Downloader:
                     break  # listing date reached
                 parts.append(self._rows(data))
                 after = int(data[-1][0])
-        out = (pd.concat([p for p in parts if len(p)], ignore_index=True)
+        available = [p for p in parts if len(p)]
+        if not available:
+            return pd.DataFrame(columns=COLS)
+        out = (pd.concat(available, ignore_index=True)
                .drop_duplicates("ts").sort_values("ts").reset_index(drop=True))
         out = out[out["ts"] >= start].reset_index(drop=True)
-        p = path_for(self.root, symbol, tf)
+        p = path_for(self.root, symbol, tf, market)
         p.parent.mkdir(parents=True, exist_ok=True)
         out.to_parquet(p.with_suffix(".tmp"), index=False)
         p.with_suffix(".tmp").replace(p)

@@ -55,7 +55,9 @@ def validate_candles(df: pd.DataFrame, tf: str, now_ms: int, window: int = 100, 
     if bad.any():
         issues.append(f"{tf}: {int(bad.sum())} corrupted candle(s) (OHLC inconsistent)")
     lag = (now_ms - (int(w["ts"].iloc[-1]) + step)) / step
-    if lag > max_lag_bars:
+    if lag < 0:
+        issues.append(f"{tf}: latest candle is still open")
+    elif lag > max_lag_bars:
         issues.append(f"{tf}: stale, last closed candle is {lag:.1f} bars behind")
     return issues
 

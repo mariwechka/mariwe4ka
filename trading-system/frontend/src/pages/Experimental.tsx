@@ -6,6 +6,8 @@ import { AccountDetail } from "./Challenge";
 
 type Instrument = {
   symbol: string; turnover: number; spread_bps: number; range_24h: number; minimum_notional: number; lot: number; taker_fee: number;
+  capital_check?: { minimum_qty: number; fee_open: number; fee_close_estimate: number; breakeven_move: number;
+    position_cap: number; risk_position_cap: number; headroom: number; fits_estimate: boolean };
 };
 type Account = {
   id: number; run: number; name: string; status: string; cash: number;
@@ -35,8 +37,17 @@ type Activity = {
   recent_signals: { account: string; symbol: string; observed_ms: number; direction: number; horizon_ms: number;
     probability: number | null; sample: number; expected_move_pct: number | null; planned_move_pct: number | null;
     cost_pct: number | null; expected_net_pct: number | null; outcome: number | null; reason: string;
-    entry: string; exit: string; stop_distance_pct: number | null }[];
+    entry: string; exit: string; stop_distance_pct: number | null; disposition: string;
+    intelligence?: {
+      initial_reason?: string;
+      forecasts: Record<string, { sample: number; probabilities: {up: number; down: number; flat: number} | null;
+        expected_move: number | null; expected_net: number | null; uncertainty: number | null }>;
+      results: Record<string, { entry: number; exit: number; mfe: number; mae: number; net: number | null; class: string }>;
+    } }[];
   daily: { day: number; milestone: boolean; accounts: { net: number }[] }[];
+  intelligence?: { window_hours: number;
+    accounts: Record<string, { evaluations: number; raw_triggers: number; raw_directional_targets: number; transitions: number; passed: Record<string, number> }>;
+    quality: Record<string, { resolved: number; scored: number; brier: number | null; shadow: number; mean_shadow_net: number | null }> };
 };
 
 function TradingActivity({ run, accounts, status }: { run: number; accounts: Account[]; status: Overview["status"] }) {
@@ -78,6 +89,38 @@ function TradingActivity({ run, accounts, status }: { run: number; accounts: Acc
     </table></div>}
     {!!a?.daily.length && <p className="small">Recorded milestones: {a.daily.filter((r) => r.milestone).map((r) =>
       `day ${r.day} · net ${signed(r.accounts.reduce((sum, account) => sum + account.net, 0))}`).join(" • ")}</p>}
+    {a?.intelligence && <>
+      <details><summary>Signal funnel · last 24 hours</summary>
+        {Object.entries(a.intelligence.accounts).map(([name, row]) => <p key={name}>
+          {name} · {row.evaluations} evaluations · {row.raw_triggers} raw triggers · {row.raw_directional_targets} directional targets · {row.transitions} transitions
+          <br />{Object.entries(row.passed).map(([gate, n]) => `${gate} ${n}`).join(" · ")}
+        </p>)}
+      </details>
+      <h3>Forecasts and Shadow Trading</h3>
+      <div className="table-wrap"><table><thead><tr><th>Horizon</th><th>Resolved</th><th>Probability scored</th><th>Brier</th>
+        <th>Shadow paths</th><th>Mean shadow net</th></tr></thead>
+        <tbody>{Object.entries(a.intelligence.quality).map(([h, row]) => <tr key={h}><td>{h}m</td><td>{row.resolved}</td>
+          <td>{row.scored}</td><td>{fmt(row.brier, 4)}</td><td>{row.shadow}</td><td>{value(row.mean_shadow_net)}</td>
+        </tr>)}</tbody></table></div>
+      {a.recent_signals.filter((s) => s.intelligence).slice(0, 12).map((s) => <details key={`${s.account}-${s.symbol}-${s.observed_ms}`}>
+        <summary>{s.symbol} · {s.direction > 0 ? "UP" : "DOWN"} · {s.reason}</summary>
+        {s.intelligence?.initial_reason && s.intelligence.initial_reason !== s.reason &&
+          <p>Initial decision: {s.intelligence.initial_reason}</p>}
+        <div className="table-wrap"><table><thead><tr><th>Horizon</th><th>Up / Down / Flat</th><th>Expected move / Net</th>
+          <th>Uncertainty</th><th>Observed path</th></tr></thead><tbody>
+          {Object.entries(s.intelligence!.forecasts).map(([h, f]) => {
+            const r = s.intelligence!.results[h];
+            return <tr key={h}><td>{h}m</td>
+              <td>{f.probabilities ? [f.probabilities.up, f.probabilities.down, f.probabilities.flat].map(value).join(" / ")
+                : `Uncertain · ${f.sample} samples`}</td>
+              <td>{value(f.expected_move)} / {value(f.expected_net)}</td><td>{value(f.uncertainty)}</td>
+              <td>{r ? `${r.class} · ${fmt(r.entry, 6)} → ${fmt(r.exit, 6)} · MFE ${value(r.mfe)} · MAE ${value(r.mae)} · net ${value(r.net)}`
+                : "No settled path yet"}</td>
+            </tr>;
+          })}
+        </tbody></table></div>
+      </details>)}
+    </>}
   </Card>;
 }
 
@@ -158,9 +201,16 @@ export function Experimental() {
       </Card>;
     })}</div>
     <Card title="Ranked liquid USDT spot instruments">
-      {d.status.universe?.length ? <div className="table-wrap"><table><thead><tr><th>Instrument</th><th>24h turnover</th><th>24h range</th><th>Spread</th><th>Minimum</th><th>Lot</th><th>Taker fee</th></tr></thead>
-        <tbody>{d.status.universe.map((r) => <tr key={r.symbol}><td>{r.symbol}</td><td>{fmt(r.turnover, 0)}</td><td>{pct(r.range_24h)}</td>
-          <td>{fmt(r.spread_bps)} bps</td><td>${fmt(r.minimum_notional, 4)}</td><td>{r.lot}</td><td>{pct(r.taker_fee)}</td></tr>)}</tbody></table></div> : <Empty>Waiting for instrument discovery.</Empty>}
+      {d.status.universe?.length ? <><p className="small">Ranked by position headroom at $10. Uses the minimum permitted stop distance; an actual signal can require a wider stop.</p>
+        <div className="table-wrap"><table><thead><tr><th>Instrument</th><th>24h turnover</th><th>24h range</th><th>Spread</th><th>Order minimum</th>
+          <th>Lot</th><th>Fee per side</th><th>Maximum position</th><th>Break-even move</th><th>Fits $10</th></tr></thead>
+        <tbody>{[...d.status.universe].sort((a, b) => (b.capital_check?.headroom ?? 0) - (a.capital_check?.headroom ?? 0))
+          .map((r) => <tr key={r.symbol}><td>{r.symbol}</td><td>{fmt(r.turnover, 0)}</td><td>{pct(r.range_24h)}</td>
+          <td>{fmt(r.spread_bps)} bps</td><td>${fmt(r.minimum_notional, 4)} · {r.capital_check?.minimum_qty}</td><td>{r.lot}</td>
+          <td>{pct(r.taker_fee)} · ${fmt(r.capital_check?.fee_open, 6)}</td>
+          <td>${r.capital_check ? fmt(Math.min(r.capital_check.position_cap, r.capital_check.risk_position_cap), 4) : "—"}</td>
+          <td>{pct(r.capital_check?.breakeven_move)}</td><td>{r.capital_check ? (r.capital_check.fits_estimate ? "Fits estimate" : "Below minimum") : "—"}</td>
+        </tr>)}</tbody></table></div></> : <Empty>Waiting for instrument discovery.</Empty>}
       {d.unavailable["216"] && <p className="small muted">#216 · {d.unavailable["216"]}</p>}
     </Card>
   </div>;

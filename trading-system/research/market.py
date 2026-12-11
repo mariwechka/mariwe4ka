@@ -127,6 +127,10 @@ class OKXPublic:
         data = await self.dl._get("/api/v5/market/candles", {"instId": inst_id(symbol, "spot"), "bar": OKX_BAR[tf], "limit": "300"})
         return self.dl._rows(data).sort_values("ts").drop_duplicates("ts")
 
+    async def outcome_candles(self, symbol: str, market: str):
+        data = await self.dl._get("/api/v5/market/candles", {"instId": inst_id(symbol, market), "bar": "1m", "limit": "300"})
+        return self.dl._rows(data).sort_values("ts").drop_duplicates("ts")
+
     async def tickers(self, market: str) -> list[dict]:
         return await self.dl.tickers(market.upper())
 
