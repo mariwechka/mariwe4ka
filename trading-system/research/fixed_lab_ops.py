@@ -10,6 +10,7 @@ import time
 
 from research.fixed_time import open_db, set_meta
 from research.fixed_lab_models import DAY_MS, fit_day
+from research.fixed_lab_shadow import audit as audit_shadow
 
 LOG = logging.getLogger(__name__)
 PERIODS = {"15min": 900_000, "hour": 3_600_000, "daily": DAY_MS}
@@ -75,11 +76,17 @@ def summary_lab(root, symbol):
         reports = _rows(db, "SELECT kind,max(bucket) AS latest FROM lab_reports GROUP BY kind")
         void_reasons = _rows(db, """SELECT coalesce(void_reason,'legacy_unclassified') AS reason,count(*) AS count
                                     FROM lab_bets WHERE outcome='VOID' GROUP BY 1 ORDER BY 2 DESC""")
+        shadow = db.execute("""SELECT issued_ms,json_extract(data,'$.shadow') AS decision
+                               FROM lab_scans WHERE symbol=? AND issued_ms>?
+                               AND json_extract(data,'$.shadow') IS NOT NULL
+                               ORDER BY issued_ms DESC LIMIT 1""",
+                            (symbol, (current.get("at_ms") or 0) - 120_000)).fetchone()
         return {"enabled": True, "chart": current.get("charts", {}).get(symbol), "at_ms": current.get("at_ms"),
                 "decisions": current.get("decisions", {}), "accounts": scoreboard(db), "bets": wagers,
                 "horizons": ranges, "models": _meta(db, "lab_model_status", {}),
                 "breakdown": breakdown(db), "reports": reports, "backup": _meta(db, "lab_backup"),
-                "void_reasons": void_reasons}
+                "void_reasons": void_reasons, "shadow": _meta(db, "lab_shadow_evaluation"),
+                "last_shadow": {**json.loads(shadow["decision"]), "issued_ms": shadow["issued_ms"]} if shadow else None}
 
 
 def reports(root, stamp):
@@ -134,6 +141,18 @@ async def maintain(root, models):
         except Exception:
             LOG.exception("Fixed Time lab maintenance failed")
         await asyncio.sleep(60)
+
+
+async def maintain_shadow(root):
+    while True:
+        stamp = int(time.time() * 1000)
+        try:
+            summary = await asyncio.to_thread(audit_shadow, root, stamp)
+            with closing(open_db(root)) as db:
+                set_meta(db, "lab_shadow_evaluation", {**summary, "at_ms": stamp})
+        except Exception:
+            LOG.exception("Fixed Time shadow evaluation failed")
+        await asyncio.sleep(120)
 
 
 async def maintain_backups(root):

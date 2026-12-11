@@ -165,7 +165,10 @@ def _fresh(clock, ts):
 
 
 async def consume(db, clock, models, stake, laboratory=None, *, gap_reason="process_gap"):
+    from research.fixed_lab_shadow import BookWindow
+
     tape = {symbol: Tape() for symbol in SYMBOLS}
+    shadow_books = {symbol: BookWindow() for symbol in SYMBOLS} if laboratory else {}
     coverage_gaps = dict.fromkeys(SYMBOLS, gap_reason)
     async with connect("wss://ws.okx.com:8443/ws/v5/public", open_timeout=10, max_queue=32) as ws:
         await ws.send(json.dumps({"op": "subscribe", "args": [
@@ -198,6 +201,8 @@ async def consume(db, clock, models, stake, laboratory=None, *, gap_reason="proc
                         speed = ((bid + ask) / (market.lab_book[0] + market.lab_book[1]) - 1) / dt if dt > 0 else 0
                         market.book = (ts, *depths, (ask - bid) / ((ask + bid) / 2))
                         market.lab_book = (bid, ask, delta, speed)
+                        if laboratory is not None:
+                            shadow_books[symbol].record(ts, row["bids"], row["asks"])
                 if arg["channel"] != "trades":
                     continue
                 identity = row["tradeId"]
@@ -226,7 +231,8 @@ async def consume(db, clock, models, stake, laboratory=None, *, gap_reason="proc
                 if laboratory is not None:
                     try:
                         laboratory.on_tick(symbol, ts, price, size, lag, math.floor(ts + ages[0]),
-                                           venue_now, tape, lambda stamp: _fresh(clock, stamp), coverage_gaps)
+                                           venue_now, tape, lambda stamp: _fresh(clock, stamp), coverage_gaps,
+                                           shadow_books)
                     except (KeyError, IndexError, TypeError, ValueError, sqlite3.Error):
                         # A lab calculation failure never stops the protected feed.
                         LOG.exception("active Paper lab tick failed")
@@ -242,7 +248,7 @@ async def run(root):
     import fcntl
     from research.fixed_time_models import refresh
     from research.fixed_lab import Laboratory, cancel_queued, initialize_lab
-    from research.fixed_lab_ops import maintain, maintain_backups
+    from research.fixed_lab_ops import maintain, maintain_backups, maintain_shadow
 
     path = Path(root)
     path.mkdir(parents=True, exist_ok=True)
@@ -262,7 +268,7 @@ async def run(root):
         clock = clients.clock
         tasks = [asyncio.create_task(clock.run()), asyncio.create_task(refresh(path, models)),
                  asyncio.create_task(maintain(path, lab_models)), asyncio.create_task(maintain_backups(path)),
-                 asyncio.create_task(refresh_context(clients, seed))]
+                 asyncio.create_task(refresh_context(clients, seed)), asyncio.create_task(maintain_shadow(path))]
         try:
             gap_reason = "process_gap"
             while True:

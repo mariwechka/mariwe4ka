@@ -5,6 +5,7 @@ import time
 
 from research.fixed_lab_chart import Chart
 from research.fixed_lab_signals import HORIZONS_MIN, STRATEGIES, VERSION, select_candidate, signal_factors
+from research.fixed_lab_shadow import hypotheses
 from research.fixed_time import ENTRY_MAX_MS, PAYOUTS, START, SYMBOLS, SETTLE_WINDOW_MS, trade_outcome
 
 DELAY = 100
@@ -25,6 +26,7 @@ CREATE TABLE IF NOT EXISTS lab_scans (
   symbol TEXT NOT NULL, issued_ms INTEGER NOT NULL, entry REAL NOT NULL, regime TEXT NOT NULL, data TEXT NOT NULL,
   PRIMARY KEY(symbol,issued_ms)
 );
+CREATE INDEX IF NOT EXISTS lab_scans_issued ON lab_scans(issued_ms);
 CREATE TABLE IF NOT EXISTS lab_forecasts (
   symbol TEXT NOT NULL, issued_ms INTEGER NOT NULL, minutes INTEGER NOT NULL, expires_ms INTEGER NOT NULL,
   direction TEXT NOT NULL, outcome TEXT, exit_ms INTEGER, exit REAL,
@@ -158,7 +160,7 @@ class Laboratory:
                               (DELAY, symbol, symbol)).fetchone()
         self.watch[symbol] = row[0]
 
-    def on_tick(self, symbol, ts, price, size, lag, lower_now, upper_now, tape, fresh, coverage_gaps):
+    def on_tick(self, symbol, ts, price, size, lag, lower_now, upper_now, tape, fresh, coverage_gaps, shadow_books=None):
         self.charts[symbol].tick(ts, price, size)
         if self.watch[symbol] is not None and ts >= self.watch[symbol]:
             match_tick(self.db, symbol, ts, price, lag, lower_now, coverage_gap=coverage_gaps.get(symbol))
@@ -169,9 +171,9 @@ class Laboratory:
             self.last_sweep = upper_now
         if upper_now - self.last_scan >= SCANS_MS:
             self.last_scan = upper_now
-            self.scan(tape, upper_now, fresh)
+            self.scan(tape, upper_now, fresh, shadow_books)
 
-    def scan(self, tape, now, fresh):
+    def scan(self, tape, now, fresh, shadow_books=None):
         from research.fixed_time import set_meta
 
         for symbol, frame in self.seed.items():
@@ -201,6 +203,8 @@ class Laboratory:
             regime, factors = signal_factors(technical, micro, moves, price)
             snapshot = {"issued_ms": now, "observed_tick_ms": ts, "price": price, "regime": regime,
                         "technical": technical, "micro": micro, "roc": moves, "signals": factors}
+            if shadow_books and (research := hypotheses(snapshot, shadow_books[symbol].at(now))):
+                snapshot["shadow"] = research
             snapshots[symbol] = snapshot
             if chart.current_minute:
                 current = dict(zip(("t", "open", "high", "low", "close", "volume"), chart.current_minute))

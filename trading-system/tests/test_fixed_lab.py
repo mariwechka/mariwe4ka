@@ -1,4 +1,5 @@
 from contextlib import closing
+import json
 import sqlite3
 
 import pandas as pd
@@ -10,6 +11,7 @@ from research.fixed_lab_chart import COLUMNS, Chart
 from research.fixed_lab_models import DAY_MS, embargoed
 from research.fixed_lab_ops import backup, reports, summary_lab
 from research.fixed_lab_signals import HORIZONS_MIN, expected_value, select_candidate, signal_factors
+from research.fixed_lab_shadow import BookWindow, evaluate, hypotheses
 from research.fixed_time import START, initialize, open_db
 
 
@@ -18,7 +20,8 @@ def snapshot(symbol_price=100.0):
              "imbalance": .8, "flow": .4, "peer_return": .0006}
     technical = {"adx": 30, "ema_trend": .003, "atr_pct": .001, "volume_ratio": 1.4}
     regime, signals = signal_factors(technical, micro, {"5": .0005, "30": .0004}, symbol_price)
-    return {"issued_ms": 100_000, "price": symbol_price, "micro": micro, "regime": regime, "signals": signals}
+    return {"issued_ms": 100_000, "price": symbol_price, "micro": micro, "technical": technical,
+            "regime": regime, "signals": signals}
 
 
 def test_adaptive_whole_minute_selection_uses_context_and_no_fake_probabilities():
@@ -113,6 +116,38 @@ def test_completed_context_never_reads_future_candles():
     second, same_bars = chart.chart_at(as_of)
     assert first == second and bars == same_bars and bars[-1]["close"] < 110
     assert first["rsi"] is not None and first["sma20"] is not None
+
+
+def test_shadow_uses_observed_depth_and_pairs_same_complete_opportunities():
+    book = BookWindow()
+    bids = [(100, 20), (99, 3), (98, 5)]
+    asks = [(101, 2), (102, 2), (103, 2)]
+    for ts in (0, 1000, 2000, 8000):
+        book.record(ts, bids, asks)
+    observed = book.at(2000)
+    assert observed["at_ms"] == 2000 and observed["samples"] == 3
+    assert observed["imbalance_1"] > observed["imbalance_3"] > 0
+    snap = snapshot()
+    snap["micro"].update(cvd_window=10, microprice=100.75)
+    snap["technical"].update(support=90, resistance=110)
+    snap["roc"] = {"5": .0004, "60": .002, "900": .005}
+    result = hypotheses(snap, observed)
+    assert result["directions"]["combined"] == "UP"
+    assert result["minutes"] == 8 and set(result["ranks"]) == set(HORIZONS_MIN)
+    assert result["probabilities"] is None and hypotheses(snap, book.at(9000)) is None
+
+    def row(labels):
+        return {"issued_ms": 100_000, "decision": json.dumps(result), "labels": json.dumps(labels)}
+
+    labels = dict.fromkeys(HORIZONS_MIN, "UP")
+    labels[1] = "DOWN"
+    labels[5] = "VOID"
+    report = evaluate([row(labels), row({1: "UP"})])
+    assert report["opportunities"] == 1
+    assert report["metrics"]["adaptive"]["net"] == .85
+    assert report["metrics"]["fixed_1"]["net"] == -1
+    assert report["metrics"]["fixed_5"]["void"] == 1
+    assert report["paired"]["fixed_1"]["adjusted_sign_p"] is None
 
 
 def test_temporal_embargo_rejects_overlaps_and_cross_boundary():
