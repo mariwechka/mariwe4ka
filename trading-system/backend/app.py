@@ -724,6 +724,23 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
         except sqlite3.OperationalError as exc:
             raise HTTPException(503, "Fixed-time data temporarily unavailable") from exc
 
+    @app.get("/api/fixed-time/lab")
+    async def fixed_time_lab(symbol: str = "BTC-USDT", u: str = Depends(user)):
+        import sqlite3
+        from pathlib import Path
+        from research.fixed_time import SYMBOLS, database_path
+        from research.fixed_lab_ops import summary_lab
+
+        if symbol not in SYMBOLS:
+            raise HTTPException(400, "Unsupported Fixed Time instrument")
+        root = Path(s.data_dir).resolve()
+        if not database_path(root).is_file():
+            return {"enabled": False}
+        try:
+            return await asyncio.to_thread(summary_lab, root, symbol)
+        except sqlite3.OperationalError as exc:
+            raise HTTPException(503, "Fixed-time laboratory data temporarily unavailable") from exc
+
     @app.get("/api/research/experiments")
     async def research_experiments(u: str = Depends(user), status: str | None = None, strategy: str | None = None,
                                    stage: str | None = None, limit: int = Query(200, le=2000), offset: int = 0):

@@ -111,9 +111,10 @@ services:
     environment:
       DATA_DIR: /app/data
       FIXED_TIME_STAKE: ${FIXED_TIME_STAKE:-0.10}
+      FIXED_LAB_BACKUP: /backups/fixed-time-latest.sqlite3
       OMP_NUM_THREADS: "1"
       OPENBLAS_NUM_THREADS: "1"
-    volumes: ["ats_data:/app/data"]
+    volumes: ["ats_data:/app/data", "./backups:/backups"]
     init: true
     restart: unless-stopped
     logging: *logging

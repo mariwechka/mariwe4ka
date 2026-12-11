@@ -88,3 +88,15 @@ label.param { display: inline-flex; margin: 0 8px 4px 0; } label.param input { w
 .progress > div { height: 100%; background: var(--pos, #3fb68b); }
 .journal { list-style: none; padding: 0; margin: 0; max-height: 360px; overflow: auto; }
 .journal li { padding: 3px 0; border-bottom: 1px solid #ffffff0d; }
+.fixed-modes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+  margin-bottom: 1rem;
+}
+
+.fixed-modes button[aria-pressed="true"] {
+  border-color: #58a6ff;
+  color: #79b8ff;
+}

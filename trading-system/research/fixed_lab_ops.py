@@ -1,0 +1,149 @@
+"""Read-only lab reporting and checked online backups outside the data volume."""
+import asyncio
+from contextlib import closing
+import json
+import logging
+import os
+from pathlib import Path
+import sqlite3
+import time
+
+from research.fixed_time import open_db, set_meta
+from research.fixed_lab_models import DAY_MS, fit_day
+
+LOG = logging.getLogger(__name__)
+PERIODS = {"15min": 900_000, "hour": 3_600_000, "daily": DAY_MS}
+
+
+def _rows(db, query, args=()):
+    return [dict(row) for row in db.execute(query, args)]
+
+
+def scoreboard(db):
+    return _rows(db, """
+        WITH stats AS (
+          SELECT account,count(*) FILTER(WHERE state='closed') AS closed,
+           count(*) FILTER(WHERE pnl>0) AS wins, count(*) FILTER(WHERE pnl<0) AS losses,
+           count(*) FILTER(WHERE outcome='FLAT') AS flats,count(*) FILTER(WHERE outcome='VOID') AS voids,
+           coalesce(sum(pnl),0) AS net,
+           coalesce(sum(pnl) FILTER(WHERE pnl>0),0) AS gross_win,
+           coalesce(-sum(pnl) FILTER(WHERE pnl<0),0) AS gross_loss,
+           avg(minutes) FILTER(WHERE state='closed') AS average_minutes,
+           coalesce(sum(stake) FILTER(WHERE state='open'),0) AS reserved,
+           count(*) FILTER(WHERE state='skipped') AS skipped
+          FROM lab_bets GROUP BY account
+        )
+        SELECT a.id,a.strategy,a.balance,a.stake,a.payout,a.max_dd,a.stopped,
+         coalesce(s.closed,0) AS closed,coalesce(s.wins,0) AS wins,coalesce(s.losses,0) AS losses,
+         coalesce(s.flats,0) AS flats,coalesce(s.voids,0) AS voids,coalesce(s.net,0) AS net,
+         coalesce(s.reserved,0) AS reserved,coalesce(s.skipped,0) AS skipped,s.average_minutes,
+         CASE WHEN s.wins+s.losses>=20 AND s.gross_loss>0 THEN 1.0*s.gross_win/s.gross_loss END AS profit_factor
+        FROM lab_accounts a LEFT JOIN stats s ON s.account=a.id ORDER BY a.id
+    """)
+
+
+def _meta(db, key, fallback=None):
+    row = db.execute("SELECT value FROM metadata WHERE key=?", (key,)).fetchone()
+    return json.loads(row[0]) if row else fallback
+
+
+def breakdown(db):
+    return _rows(db, """SELECT symbol,minutes,regime,count(*) AS bets,
+                       count(*) FILTER(WHERE pnl<0) AS losses,coalesce(sum(pnl),0) AS pnl
+                       FROM lab_bets WHERE state='closed' GROUP BY symbol,minutes,regime
+                       ORDER BY bets DESC LIMIT 100""")
+
+
+def summary_lab(root, symbol):
+    with closing(open_db(root, readonly=True)) as db:
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='lab_accounts'").fetchone():
+            return {"enabled": False}
+        current = _meta(db, "lab_latest", {})
+        wagers = _rows(db, """SELECT id,account,symbol,decision_ms,minutes,direction,stake,payout,model,regime,
+            state,entry_ms,entry,expires_ms,exit_ms,exit,outcome,pnl,balance_after,evidence
+            FROM lab_bets WHERE state IN ('open','closed','skipped') ORDER BY id DESC LIMIT 80""")
+        for row in wagers:
+            evidence = json.loads(row.pop("evidence"))
+            row["explanation"] = {key: evidence[key] for key in (
+                "basis", "signal", "expected_value", "uncertainty", "probabilities", "supporting",
+                "opposing", "lower_rank", "rejected")}
+        ranges = _rows(db, """SELECT minutes,count(*) AS forecasts,
+              count(*) FILTER(WHERE outcome IN ('UP','DOWN','FLAT') AND direction IN ('UP','DOWN')) AS scored,
+              count(*) FILTER(WHERE outcome=direction AND direction IN ('UP','DOWN')) AS correct,
+              count(*) FILTER(WHERE outcome='VOID') AS voids
+              FROM lab_forecasts WHERE symbol=? GROUP BY minutes ORDER BY minutes""", (symbol,))
+        reports = _rows(db, "SELECT kind,max(bucket) AS latest FROM lab_reports GROUP BY kind")
+        return {"enabled": True, "chart": current.get("charts", {}).get(symbol), "at_ms": current.get("at_ms"),
+                "decisions": current.get("decisions", {}), "accounts": scoreboard(db), "bets": wagers,
+                "horizons": ranges, "models": _meta(db, "lab_model_status", {}),
+                "breakdown": breakdown(db), "reports": reports, "backup": _meta(db, "lab_backup")}
+
+
+def reports(root, stamp):
+    with closing(open_db(root)) as db:
+        launched = _meta(db, "lab_registered_ms")
+        for kind, period in PERIODS.items():
+            bucket = launched + (stamp - launched) // period * period
+            if bucket <= launched:
+                continue
+            if db.execute("SELECT 1 FROM lab_reports WHERE kind=? AND bucket=?", (kind, bucket)).fetchone():
+                continue
+            activity = _rows(db, """SELECT count(*) AS forecasts,count(DISTINCT symbol) AS instruments,
+                                       count(*) FILTER(WHERE outcome='VOID') AS voids
+                                    FROM lab_forecasts WHERE issued_ms>=? AND issued_ms<?""", (bucket - period, bucket))
+            out = {"activity": activity[0], "captured_ms": stamp, "accounts": scoreboard(db), "breakdown": breakdown(db),
+                   "models": _meta(db, "lab_model_status", {}).get("through_ms")}
+            with db:
+                db.execute("INSERT OR IGNORE INTO lab_reports VALUES(?,?,?)", (kind, bucket, json.dumps(out)))
+
+
+def backup(root, target):
+    target = Path(target)
+    if target.resolve().is_relative_to(Path(root).resolve()):
+        raise ValueError("lab backup must be outside the data volume")
+    temp = target.with_suffix(".sqlite3.tmp")
+    with closing(open_db(root, readonly=True)) as source, closing(sqlite3.connect(temp)) as copy:
+        # One SQLite step takes a coherent read snapshot while the WAL writer
+        # runs. Small steps can restart indefinitely under continuous writes.
+        source.backup(copy)
+        if copy.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+            raise RuntimeError("fixed-time snapshot failed integrity check")
+    os.replace(temp, target)
+    return {"at_ms": int(time.time() * 1000), "bytes": target.stat().st_size, "integrity": "ok"}
+
+
+async def maintain(root, models):
+    fit_cut = None
+    while True:
+        stamp = int(time.time() * 1000)
+        try:
+            await asyncio.to_thread(reports, root, stamp)
+            completed_day = stamp // DAY_MS * DAY_MS
+            if fit_cut != completed_day:
+                result, audit = await asyncio.to_thread(fit_day, root, completed_day)
+                with closing(open_db(root)) as db:
+                    set_meta(db, "lab_model_status", {"through_ms": completed_day, "active": len(result),
+                                                      "ready": sum(v["state"] == "reviewed" for v in audit.values())})
+                    set_meta(db, f"lab_model_version.{completed_day}", audit)
+                models.clear()
+                models.update(result)
+                fit_cut = completed_day
+        except Exception:
+            LOG.exception("Fixed Time lab maintenance failed")
+        await asyncio.sleep(60)
+
+
+async def maintain_backups(root):
+    target = os.environ.get("FIXED_LAB_BACKUP")
+    if not target:
+        return
+    while True:
+        try:
+            snapshot = await asyncio.to_thread(backup, root, target)
+            with closing(open_db(root)) as db:
+                set_meta(db, "lab_backup", snapshot)
+        except Exception:
+            LOG.exception("Fixed Time lab backup failed")
+            await asyncio.sleep(60)
+        else:
+            await asyncio.sleep(PERIODS["15min"] / 1000)

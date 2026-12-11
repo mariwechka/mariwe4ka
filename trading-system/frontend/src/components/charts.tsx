@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import {
-  CandlestickSeries, ColorType, HistogramSeries, LineSeries, LineStyle, createChart,
-  type IChartApi, type UTCTimestamp,
+  CandlestickSeries, ColorType, HistogramSeries, LineSeries, LineStyle, createChart, createSeriesMarkers,
+  type IChartApi, type SeriesMarker, type UTCTimestamp,
 } from "lightweight-charts";
 
 const theme = {
@@ -47,12 +47,15 @@ export type Candle = {
 
 export type Level = { price: number; touches: number };
 
-export const CandleChart = ({ candles, levels, show }: { candles: Candle[]; levels: Level[]; show: Record<string, boolean> }) => {
+export const CandleChart = ({ candles, levels, show, marks = [] }: {
+  candles: Candle[]; levels: Level[]; show: Record<string, boolean>; marks?: SeriesMarker<UTCTimestamp>[];
+}) => {
   const ref = useChart(420, (c) => {
     const k = c.addSeries(CandlestickSeries, {
       upColor: "#3fb68b", downColor: "#e5534b", borderVisible: false, wickUpColor: "#3fb68b", wickDownColor: "#e5534b",
     });
     k.setData(candles.map((x) => ({ time: x.t as UTCTimestamp, open: x.open, high: x.high, low: x.low, close: x.close })));
+    if (marks.length) createSeriesMarkers(k, marks);
     const line = (key: keyof Candle, color: string, style = LineStyle.Solid) => {
       if (!show[key as string]) return;
       const s = c.addSeries(LineSeries, { color, lineWidth: 1, lineStyle: style, priceLineVisible: false, lastValueVisible: false });
@@ -69,7 +72,7 @@ export const CandleChart = ({ candles, levels, show }: { candles: Candle[]; leve
     const v = c.addSeries(HistogramSeries, { priceScaleId: "vol", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
     c.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     v.setData(candles.map((x) => ({ time: x.t as UTCTimestamp, value: x.volume, color: x.close >= x.open ? "#3fb68b55" : "#e5534b55" })));
-  }, [candles, levels, show]);
+  }, [candles, levels, show, marks]);
   return <div ref={ref} className="chart" style={{ height: 420 }} />;
 };
 

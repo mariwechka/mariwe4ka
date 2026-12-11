@@ -3,6 +3,7 @@ import { fmt, pct, signed } from "../api";
 import { LineChart } from "../components/charts";
 import { Card, Empty, ErrorLine, Stat } from "../components/ui";
 import { usePoll } from "../hooks";
+import { FixedLab } from "./FixedLab";
 
 const SCALE = 1_000_000;
 const PAYOUTS = [70, 75, 80, 85, 90, 95];
@@ -28,6 +29,7 @@ export function FixedTime() {
   const [symbol, setSymbol] = useState("BTC-USDT");
   const [horizon, setHorizon] = useState(60);
   const [payout, setPayout] = useState(85);
+  const [mode, setMode] = useState<"lab" | "protected">("lab");
   const [now, setNow] = useState(Date.now);
   const { data, error } = usePoll<TimeData>(`/fixed-time?symbol=${symbol}&horizon=${horizon}`, 2000);
   useEffect(() => {
@@ -55,6 +57,14 @@ export function FixedTime() {
 
   return <section className="stack">
     <h2>Fixed Time Trading · Paper</h2>
+    <nav className="fixed-modes" aria-label="Fixed time modes">
+      <button className="btn" aria-pressed={mode === "lab"} onClick={() => setMode("lab")}>Active Paper lab</button>
+      <button className="btn" aria-pressed={mode === "protected"} onClick={() => setMode("protected")}>Protected Fixed Time</button>
+      {mode === "lab" && <label>Asset <select value={symbol} onChange={(e) => setSymbol(e.target.value)}>
+        {["BTC-USDT", "ETH-USDT", "SOL-USDT"].map((asset) => <option key={asset}>{asset}</option>)}
+      </select></label>}
+    </nav>
+    {mode === "lab" ? <FixedLab symbol={symbol} now={now} /> : <>
     <ErrorLine error={error} />
     <Card title="OKX spot · public transaction prices">
       <div className="stats">
@@ -110,5 +120,6 @@ export function FixedTime() {
           <td>{price(r.exit)}</td><td>{r.result ?? "Pending"}</td></tr>)}</tbody>
       </table></div>}
     </Card>
+    </>}
   </section>;
 }

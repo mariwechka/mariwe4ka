@@ -1,0 +1,111 @@
+from contextlib import closing
+import sqlite3
+
+import pandas as pd
+import pytest
+
+from research.deriv_demo import demo_url
+from research.fixed_lab import DELAY, Laboratory, initialize_lab, match_tick, settle_void
+from research.fixed_lab_chart import COLUMNS, Chart
+from research.fixed_lab_models import DAY_MS, embargoed
+from research.fixed_lab_ops import backup, reports, summary_lab
+from research.fixed_lab_signals import HORIZONS_MIN, expected_value, select_candidate, signal_factors
+from research.fixed_time import START, initialize, open_db
+
+
+def snapshot(symbol_price=100.0):
+    micro = {"spread": .00002, "depth_quote": 200_000, "trades_15s": 20, "realized_vol": .0005,
+             "imbalance": .8, "flow": .4, "peer_return": .0006}
+    technical = {"adx": 30, "ema_trend": .003, "atr_pct": .001, "volume_ratio": 1.4}
+    regime, signals = signal_factors(technical, micro, {"5": .0005, "30": .0004}, symbol_price)
+    return {"issued_ms": 100_000, "price": symbol_price, "micro": micro, "regime": regime, "signals": signals}
+
+
+def test_adaptive_whole_minute_selection_uses_context_and_no_fake_probabilities():
+    good = snapshot()
+    bad = snapshot(200)
+    bad["micro"]["spread"] = .05
+    chosen, rejected = select_candidate("adaptive", {"BTC-USDT": good, "ETH-USDT": bad}, {}, 85)
+    assert chosen["minutes"] == 8 and chosen["symbol"] == "BTC-USDT" and chosen["direction"] == "UP"
+    assert chosen["regime"] == "strong_up" and chosen["probabilities"] is None
+    assert "ETH-USDT" in rejected["rejected"]
+    assert select_candidate("logistic", {"BTC-USDT": good}, {}, 85)[0] is None
+    assert select_candidate("adaptive", {"BTC-USDT": good}, {}, 85, 15)[0]["minutes"] == 15
+    assert len(HORIZONS_MIN) == 11 and 4 in HORIZONS_MIN and 9 in HORIZONS_MIN
+    assert expected_value({"UP": .60, "DOWN": .35, "FLAT": .05}, "UP", 85) == pytest.approx(.16)
+
+
+def test_lab_first_subsequent_tick_fixed_expiry_and_independent_wallets(tmp_path):
+    with closing(open_db(tmp_path)) as db:
+        initialize(db)
+        initialize_lab(db)
+        lab = Laboratory(db, {}, {})
+        instant = 100_000
+        lab.decide({"BTC-USDT": snapshot()}, instant)
+        row = db.execute("SELECT * FROM lab_bets WHERE account='book'").fetchone()
+        assert row["state"] == "queued"
+        match_tick(db, "ETH-USDT", instant + DELAY, 999, 40, instant + DELAY)
+        match_tick(db, "BTC-USDT", instant + DELAY - 1, 100, 10, instant + DELAY - 1)
+        assert db.execute("SELECT state FROM lab_bets WHERE id=?", (row["id"],)).fetchone()[0] == "queued"
+        start = instant + DELAY + 15
+        match_tick(db, "BTC-USDT", start, 100.01, 20, start)
+        open_row = db.execute("SELECT * FROM lab_bets WHERE id=?", (row["id"],)).fetchone()
+        assert open_row["entry"] == 100.01 and open_row["expires_ms"] == start + 60_000
+        expiry = open_row["expires_ms"]
+        match_tick(db, "BTC-USDT", expiry - 1, 500, 10, expiry - 1)
+        match_tick(db, "BTC-USDT", expiry + 100, 100.02, 30, expiry + 100)
+        match_tick(db, "BTC-USDT", expiry + 100, 1, 30, expiry + 100)
+        result = db.execute("SELECT outcome,pnl,balance_after FROM lab_bets WHERE id=?", (row["id"],)).fetchone()
+        assert tuple(result) == ("UP", 85000, START + 85000)
+        settle_void(db, "test_reconnect")
+        assert db.execute("SELECT count(*) FROM accounts WHERE balance=?", (START,)).fetchone()[0] == 6
+        assert db.execute("SELECT count(*) FROM lab_bets WHERE state IN ('open','queued')").fetchone()[0] == 0
+        registered = int(db.execute("SELECT value FROM metadata WHERE key='lab_registered_ms'").fetchone()[0])
+    reports(tmp_path, registered + DAY_MS - 1)
+    assert {r["kind"] for r in summary_lab(tmp_path, "BTC-USDT")["reports"]} == {"15min", "hour"}
+    reports(tmp_path, registered + DAY_MS)
+    snap = summary_lab(tmp_path, "BTC-USDT")
+    assert len(snap["accounts"]) == 23 and len(snap["reports"]) == 3
+    assert next(a for a in snap["accounts"] if a["id"] == "book")["net"] == 85_000
+
+
+def test_completed_context_never_reads_future_candles():
+    past = [(i * 60000, 100 + i * .01, 101 + i * .01, 99, 100.2 + i * .01, 10) for i in range(70)]
+    chart = Chart()
+    chart.seed(pd.DataFrame(past, columns=COLUMNS))
+    as_of = 70 * 60_000
+    first, bars = chart.chart_at(as_of)
+    chart.seed(pd.DataFrame([(as_of, 9999, 9999, 9999, 9999, 9999)], columns=COLUMNS))
+    second, same_bars = chart.chart_at(as_of)
+    assert first == second and bars == same_bars and bars[-1]["close"] < 110
+    assert first["rsi"] is not None and first["sma20"] is not None
+
+
+def test_temporal_embargo_rejects_overlaps_and_cross_boundary():
+    cut = 5 * DAY_MS
+    edge = cut - DAY_MS
+    rows = [{"issued_ms": edge - 100_000, "exit_ms": edge - 40_000},
+            {"issued_ms": edge + 1000, "exit_ms": edge + 61000},
+            {"issued_ms": edge + 2000, "exit_ms": edge + 62000}]
+    train, cal, test = embargoed(rows, cut, 1)
+    assert not train and not cal and test == rows[1:2]
+
+
+def test_sqlite_backup_integrity_and_demo_endpoint_guard(tmp_path):
+    root = tmp_path / "volume"
+    root.mkdir()
+    with closing(open_db(root)) as db:
+        initialize(db)
+        initialize_lab(db)
+        with db:
+            db.execute("UPDATE lab_accounts SET balance=? WHERE id='book'", (START - 100000,))
+    target = tmp_path / "restored.sqlite3"
+    assert backup(root, target)["integrity"] == "ok"
+    with closing(sqlite3.connect(target)) as db:
+        assert db.execute("SELECT balance FROM lab_accounts WHERE id='book'").fetchone()[0] == START - 100000
+        assert db.execute("SELECT count(*) FROM accounts WHERE balance=?", (START,)).fetchone()[0] == 6
+    exact = "wss://api.derivws.com/trading/v1/options/ws/demo?otp=fixture"
+    assert demo_url(exact) == exact
+    for bad in (exact.replace("/demo", "/real"), exact.replace("derivws.com", "example.com"), exact.replace("wss://", "ws://")):
+        with pytest.raises(ValueError):
+            demo_url(bad)

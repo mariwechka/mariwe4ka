@@ -130,6 +130,7 @@ class Tape:
     def __init__(self):
         self.trades = deque()
         self.book = None
+        self.lab_book = None
         self.last_issue = 0
         self.next_expiry = None
         self.last_tick = None
@@ -163,7 +164,7 @@ def _fresh(clock, ts):
     return bounds if bounds and -1000 <= bounds[0] <= bounds[1] and 0 <= bounds[1] <= ENTRY_MAX_MS else None
 
 
-async def consume(db, clock, models, stake):
+async def consume(db, clock, models, stake, laboratory=None):
     tape = {symbol: Tape() for symbol in SYMBOLS}
     async with connect("wss://ws.okx.com:8443/ws/v5/public", open_timeout=10, max_queue=32) as ws:
         await ws.send(json.dumps({"op": "subscribe", "args": [
@@ -186,9 +187,14 @@ async def consume(db, clock, models, stake):
                     continue
                 if arg["channel"] == "books5" and row["bids"] and row["asks"]:
                     bid, ask = float(row["bids"][0][0]), float(row["asks"][0][0])
-                    if 0 < bid <= ask:
-                        market.book = (ts, sum(float(x[1]) for x in row["bids"]),
-                                       sum(float(x[1]) for x in row["asks"]), (ask - bid) / ((ask + bid) / 2))
+                    if 0 < bid <= ask and (not market.book or ts >= market.book[0]):
+                        depths = sum(float(x[1]) for x in row["bids"]), sum(float(x[1]) for x in row["asks"])
+                        prior_depth = sum(market.book[1:3]) if market.book else 0
+                        delta = sum(depths) / prior_depth - 1 if prior_depth else 0
+                        dt = (ts - market.book[0]) / 1000 if market.book else 0
+                        speed = ((bid + ask) / (market.lab_book[0] + market.lab_book[1]) - 1) / dt if dt > 0 else 0
+                        market.book = (ts, *depths, (ask - bid) / ((ask + bid) / 2))
+                        market.lab_book = (bid, ask, delta, speed)
                 if arg["channel"] != "trades":
                     continue
                 identity = row["tradeId"]
@@ -214,6 +220,13 @@ async def consume(db, clock, models, stake):
                     issue(db, symbol, venue_now, market.last_tick, features, models, stake)
                     market.last_issue = venue_now
                     market.next_expiry = min(market.next_expiry or venue_now + 5000, venue_now + 5000)
+                if laboratory is not None:
+                    try:
+                        laboratory.on_tick(symbol, ts, price, size, lag, math.floor(ts + ages[0]),
+                                           venue_now, tape, lambda stamp: _fresh(clock, stamp))
+                    except (KeyError, IndexError, TypeError, ValueError, sqlite3.Error):
+                        # A lab calculation failure never stops the protected feed.
+                        LOG.exception("active Paper lab tick failed")
                 if venue_now - last_heartbeat >= 5_000:
                     last_heartbeat = venue_now
                     set_meta(db, "feed", {"state": "connected", "heartbeat_ms": int(wall_ms()),
@@ -225,6 +238,8 @@ async def consume(db, clock, models, stake):
 async def run(root):
     import fcntl
     from research.fixed_time_models import refresh
+    from research.fixed_lab import Laboratory, initialize_lab, settle_void
+    from research.fixed_lab_ops import maintain, maintain_backups
 
     path = Path(root)
     path.mkdir(parents=True, exist_ok=True)
@@ -234,28 +249,55 @@ async def run(root):
     with (path / "fixed_time.lock").open("a") as lock, closing(open_db(path)) as db:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         initialize(db)
+        initialize_lab(db)
         resolve(db)
+        settle_void(db, "process_restart")
         models = {}
+        lab_models = {}
+        seed = {}
         clients = OKXPublic(str(path), calibrated_clock=True)
         clock = clients.clock
-        tasks = [asyncio.create_task(clock.run()), asyncio.create_task(refresh(path, models))]
+        tasks = [asyncio.create_task(clock.run()), asyncio.create_task(refresh(path, models)),
+                 asyncio.create_task(maintain(path, lab_models)), asyncio.create_task(maintain_backups(path)),
+                 asyncio.create_task(refresh_context(clients, seed))]
         try:
             while True:
                 try:
-                    await consume(db, clock, models, round(stake_quote * SCALE))
+                    await consume(db, clock, models, round(stake_quote * SCALE), Laboratory(db, seed, lab_models))
                 except asyncio.CancelledError:
                     raise
                 except Exception:
                     LOG.exception("fixed-time public feed interrupted")
                     resolve(db)
+                    settle_void(db, "feed_interrupted")
                     set_meta(db, "feed", {"state": "reconnecting", "heartbeat_ms": int(wall_ms())})
                     await asyncio.sleep(3)
         finally:
             resolve(db)
+            settle_void(db, "process_stopped")
             for task in tasks:
                 task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
             await clients.close()
+
+
+async def context_seed(client):
+    async def load(symbol):
+        try:
+            rows = await asyncio.wait_for(client.dl._get("/api/v5/market/candles",
+                {"instId": symbol, "bar": "1m", "limit": "300"}), timeout=5)
+            return symbol, client.dl._rows(rows).sort_values("ts").drop_duplicates("ts")
+        except (TimeoutError, ValueError, RuntimeError, KeyError, IndexError):
+            LOG.warning("closed-minute context unavailable for %s", symbol)
+            return symbol, None
+
+    return {symbol: frame for symbol, frame in await asyncio.gather(*(load(s) for s in SYMBOLS)) if frame is not None}
+
+
+async def refresh_context(client, seed):
+    while True:
+        seed.update(await context_seed(client))
+        await asyncio.sleep(30)
 
 
 if __name__ == "__main__":
