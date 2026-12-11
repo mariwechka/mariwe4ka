@@ -38,13 +38,15 @@ class Downloader:
         self.client = httpx.AsyncClient(base_url=BASE, timeout=20, trust_env=True)
         self.min_gap = 1.0 / rate_per_s
         self._last = 0.0
+        self._rate_lock = asyncio.Lock()
 
     async def _get(self, path: str, params: dict) -> list:
         for attempt in range(6):
-            wait = self._last + self.min_gap - time.monotonic()
-            if wait > 0:
-                await asyncio.sleep(wait)
-            self._last = time.monotonic()
+            async with self._rate_lock:
+                wait = self._last + self.min_gap - time.monotonic()
+                if wait > 0:
+                    await asyncio.sleep(wait)
+                self._last = time.monotonic()
             try:
                 r = await self.client.get(path, params=params)
                 j = r.json()

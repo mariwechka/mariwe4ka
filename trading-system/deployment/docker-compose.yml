@@ -30,6 +30,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     volumes: [ "pg_data:/var/lib/postgresql/data" ]
     healthcheck: { test: ["CMD-SHELL", "pg_isready -U ats -d ats"], interval: 10s, timeout: 5s, retries: 10 }
+    mem_limit: ${POSTGRES_MEMORY:-768m}
     restart: unless-stopped
     logging: *logging
 
@@ -38,6 +39,7 @@ services:
     command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
     volumes: [ "redis_data:/data" ]
     healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 10s, timeout: 5s, retries: 10 }
+    mem_limit: 384m
     restart: unless-stopped
     logging: *logging
 
@@ -45,6 +47,7 @@ services:
     <<: *backend
     labels: { autoheal: "true" }
     command: ["python", "-m", "backend.main", "api"]
+    mem_limit: 768m
     healthcheck: { test: ["CMD", "python", "-m", "monitoring.healthcheck", "api"], interval: 30s, timeout: 10s, retries: 3, start_period: 30s }
 
   worker:
@@ -52,6 +55,7 @@ services:
     labels: { autoheal: "true" }
     command: ["python", "-m", "backend.main", "worker"]
     stop_grace_period: 30s
+    mem_limit: ${WORKER_MEMORY:-1536m}
     healthcheck: { test: ["CMD", "python", "-m", "monitoring.healthcheck", "worker"], interval: 30s, timeout: 10s, retries: 4, start_period: 90s }
 
   research:
@@ -67,7 +71,7 @@ services:
       RESEARCH_MAX_JOBS_PER_CYCLE: ${RESEARCH_MAX_JOBS_PER_CYCLE:-24}
     # CPU-heavy and never on the trading path: capped so it cannot starve the worker
     cpus: ${RESEARCH_CPUS:-1.0}
-    mem_limit: 3g
+    mem_limit: ${RESEARCH_MEMORY:-2g}
     healthcheck: { test: ["CMD", "python", "-m", "monitoring.healthcheck", "research"], interval: 5m, timeout: 20s, retries: 3, start_period: 10m }
 
   experimental:
@@ -95,6 +99,7 @@ services:
     <<: *backend
     command: ["python", "-m", "backend.main", "telegram"]
     profiles: ["telegram"]          # enable with: --profile telegram
+    mem_limit: 512m
     healthcheck: { test: ["CMD", "python", "-m", "monitoring.healthcheck", "telegram"], interval: 30s, timeout: 8s, retries: 3, start_period: 60s }
 
   web:
@@ -106,6 +111,7 @@ services:
     ports: [ "80:80", "443:443", "443:443/udp" ]
     volumes: [ "caddy_data:/data", "caddy_config:/config" ]
     depends_on: [ api ]
+    mem_limit: 128m
     restart: unless-stopped
     logging: *logging
     healthcheck: { test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"], interval: 30s, timeout: 5s, retries: 3 }
@@ -116,6 +122,7 @@ services:
     environment: { AUTOHEAL_CONTAINER_LABEL: autoheal }
     volumes: [ "/var/run/docker.sock:/var/run/docker.sock" ]
     restart: unless-stopped
+    mem_limit: 64m
     logging: *logging
 
   backup:
@@ -135,6 +142,7 @@ services:
       postgres: { condition: service_healthy }
       api: { condition: service_healthy }
     restart: unless-stopped
+    mem_limit: 256m
     logging: *logging
 
 volumes:

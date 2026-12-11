@@ -22,8 +22,64 @@ type Account = {
 };
 type Overview = {
   mode: string; run: number; target: number; accounts: Account[]; unavailable: Record<string, string>;
-  status: { heartbeat_ms?: number; quote_ms?: number; feed?: string; universe?: Instrument[] };
+  status: { heartbeat_ms?: number; quote_ms?: number; feed?: string; universe?: Instrument[];
+    started_ms?: number; discovery?: { seen: number; eligible: number; excluded: Record<string, number> };
+    disk?: { free_bytes: number; warning: boolean } };
 };
+
+type Activity = {
+  run: number; instruments: number; assessed: number; signals: number; accepted: number; executed: number; rejected: number;
+  reasons: [string, number][];
+  by_account: Record<string, [string, number][]>;
+  last_trade: { symbol: string; entry_ts: number; exit_ts: number | null; pnl: number | null } | null;
+  recent_signals: { account: string; symbol: string; observed_ms: number; direction: number; horizon_ms: number;
+    probability: number | null; sample: number; expected_move_pct: number | null; planned_move_pct: number | null;
+    cost_pct: number | null; expected_net_pct: number | null; outcome: number | null; reason: string;
+    entry: string; exit: string; stop_distance_pct: number | null }[];
+  daily: { day: number; milestone: boolean; accounts: { net: number }[] }[];
+};
+
+function TradingActivity({ run, accounts, status }: { run: number; accounts: Account[]; status: Overview["status"] }) {
+  const request = usePoll<Activity>(run ? `/experimental/${run}/activity` : null, 15000);
+  const a = request.data?.run === run ? request.data : null;
+  const time = (ms?: number | null) => ms ? new Date(ms).toLocaleString() : "—";
+  const value = (v: number | null) => v === null ? "—" : pct(v);
+  const positions = accounts.filter((account) => account.position.symbol);
+  return <Card title="Trading Activity">
+    <ErrorLine error={request.error} />
+    <div className="stats">
+      <Stat label="Instruments assessed · 1h" value={a?.instruments ?? "—"} sub={a ? `${a.assessed} account and candle evaluations` : undefined} />
+      <Stat label="Spot market coverage" value={status.discovery ? `${status.discovery.eligible} / ${status.discovery.seen}` : "—"}
+        sub="Eligible / live USDT listings" />
+      <Stat label="Signals · 1h" value={a?.signals ?? "—"} sub={a ? `${a.accepted} risk-approved · ${a.executed} filled · ${a.rejected} declined` : undefined} />
+      <Stat label="Last completed cycle" value={time(status.heartbeat_ms)} sub={status.feed} />
+      <Stat label="Worker uptime" value={status.started_ms ? `${fmt(Math.max(0, Date.now() - status.started_ms) / 3600000, 1)} h` : "—"} />
+      <Stat label="Last virtual trade" value={a?.last_trade?.symbol ?? "—"} sub={time(a?.last_trade?.exit_ts ?? a?.last_trade?.entry_ts)} />
+      <Stat label="Open positions" value={positions.length} sub={positions.map((p) => p.position.symbol).join(", ")} />
+      <Stat label="Realized net" value={signed(accounts.reduce((sum, account) => sum + (account.stats.net ?? 0), 0))} />
+      <Stat label="Fees and funding" value={fmt(accounts.reduce((sum, account) => sum + (account.stats.fees ?? 0) + (account.stats.funding ?? 0), 0), 4)} />
+      <Stat label="Disk free" value={status.disk ? `${fmt(status.disk.free_bytes / 1073741824, 1)} GiB` : "—"}
+        sub={status.disk?.warning ? "Low disk space" : undefined} />
+    </div>
+    {a && <p>{a.reasons.length ? a.reasons.map(([reason, count]) => `${reason} × ${count}`).join(" · ") : "No recorded refusals in the last hour."}</p>}
+    {!!Object.keys(a?.by_account ?? {}).length && <details><summary>Breakdown by account</summary>
+      {Object.entries(a?.by_account ?? {}).map(([account, reasons]) => <p key={account}>{account} · {reasons.map(([reason, count]) =>
+        `${reason} × ${count}`).join(" · ")}</p>)}
+    </details>}
+    {!!a?.recent_signals.length && <div className="table-wrap"><table>
+      <thead><tr><th>Signal</th><th>Horizon</th><th>Probability</th><th>Expected move</th><th>Estimated costs</th><th>Expected net</th><th>Observed result</th><th>Decision</th></tr></thead>
+      <tbody>{a.recent_signals.map((s) => <tr key={`${s.account}-${s.symbol}-${s.observed_ms}`}>
+        <td>{s.symbol} {s.direction > 0 ? "UP" : "DOWN"}<br />{s.account}</td>
+        <td>{s.horizon_ms / 60000}m</td><td>{value(s.probability)} ({s.sample} scored)</td>
+        <td>{value(s.expected_move_pct)}<br />Target {value(s.planned_move_pct)}</td><td>{value(s.cost_pct)}</td>
+        <td>{value(s.expected_net_pct)}</td><td>{value(s.outcome)}</td>
+        <td>{s.reason}<details><summary>Entry and exit</summary>{s.entry}<br />{s.exit}<br />Stop distance {value(s.stop_distance_pct)}</details></td>
+      </tr>)}</tbody>
+    </table></div>}
+    {!!a?.daily.length && <p className="small">Recorded milestones: {a.daily.filter((r) => r.milestone).map((r) =>
+      `day ${r.day} · net ${signed(r.accounts.reduce((sum, account) => sum + account.net, 0))}`).join(" • ")}</p>}
+  </Card>;
+}
 
 export function Experimental() {
   const data = usePoll<Overview>("/experimental", 3000);
@@ -79,6 +135,7 @@ export function Experimental() {
       </div>
       {notice && <p role="status">{notice}</p>}
     </Card>
+    <TradingActivity run={shownRun} accounts={accounts} status={d.status} />
     {accounts.length === 0 && <Empty>No experimental attempts yet.</Empty>}
     {detail !== null && <AccountDetail id={detail} onClose={() => setDetail(null)} />}
     <div className="grid2">{accounts.map((a) => {
@@ -100,7 +157,7 @@ export function Experimental() {
         {!!a.stats.hypotheses?.length && <p className="small muted">Research review: {a.stats.hypotheses.map((h) => `#${h.trade_id} ${h.cause.replaceAll("_", " ")}`).join(", ")}</p>}
       </Card>;
     })}</div>
-    <Card title="Liquid spot shortlist">
+    <Card title="Ranked liquid USDT spot instruments">
       {d.status.universe?.length ? <div className="table-wrap"><table><thead><tr><th>Instrument</th><th>24h turnover</th><th>24h range</th><th>Spread</th><th>Minimum</th><th>Lot</th><th>Taker fee</th></tr></thead>
         <tbody>{d.status.universe.map((r) => <tr key={r.symbol}><td>{r.symbol}</td><td>{fmt(r.turnover, 0)}</td><td>{pct(r.range_24h)}</td>
           <td>{fmt(r.spread_bps)} bps</td><td>${fmt(r.minimum_notional, 4)}</td><td>{r.lot}</td><td>{pct(r.taker_fee)}</td></tr>)}</tbody></table></div> : <Empty>Waiting for instrument discovery.</Empty>}

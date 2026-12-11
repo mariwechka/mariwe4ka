@@ -22,8 +22,11 @@ SYM = "BTC/USDT"
 @pytest.fixture
 async def ex():
     a = build_adapter(get_settings(), Mode.TESTNET)
-    yield a
-    await a.close()
+    try:
+        assert a.name == "okx" and a.ex.headers.get("x-simulated-trading") == "1"
+        yield a
+    finally:
+        await a.close()
 
 
 async def test_key_can_trade_but_not_withdraw(ex):
@@ -45,18 +48,22 @@ async def test_limit_order_lookup_by_client_id_and_cancel(ex):
     qty = max(info.min_qty, 5 / price)
     cid = client_id("demo", "limit", asyncio.get_running_loop().time())
     r = await ex.create_order(OrderRequest(SYM, Side.BUY, qty, cid, type="limit", price=price))
-    assert r.status in (OrderStatus.OPEN, OrderStatus.PENDING)
-    got = await ex.fetch_order(cid, SYM)
-    assert got is not None and got.exchange_id == r.exchange_id
-    dup = None
     try:                                                     # the venue must not create a second order for the same id
-        dup = await ex.create_order(OrderRequest(SYM, Side.BUY, qty, cid, type="limit", price=price))
-    except Exception as e:
-        print("duplicate client id refused:", e)
-    assert dup is None or dup.exchange_id == r.exchange_id
-    c = await ex.cancel_order(cid, SYM, r.exchange_id)
+        assert r.status in (OrderStatus.OPEN, OrderStatus.PENDING)
+        got = await ex.fetch_order(cid, SYM)
+        assert got is not None and got.exchange_id == r.exchange_id
+        dup = None
+        try:
+            dup = await ex.create_order(OrderRequest(SYM, Side.BUY, qty, cid, type="limit", price=price))
+        except Exception:
+            pass
+        if dup and dup.exchange_id != r.exchange_id:
+            await ex.cancel_order(cid, SYM, dup.exchange_id)
+            pytest.fail("OKX accepted duplicate client order id")
+    finally:
+        await ex.cancel_order(cid, SYM, r.exchange_id)
     final = await ex.fetch_order(cid, SYM)
-    assert final.status == OrderStatus.CANCELED, (c, final)
+    assert final.status == OrderStatus.CANCELED, final
 
 
 async def test_full_cycle_with_exchange_oco_protection(ex, db):
@@ -71,11 +78,22 @@ async def test_full_cycle_with_exchange_oco_protection(ex, db):
     from database.models import PositionRow
     async with db.session() as s:
         row = await s.get(PositionRow, pos.id)
-    assert row.protective_state == "active", "OCO stop-loss/take-profit was not accepted by OKX"
-    prot = await ex.fetch_protective(SYM, row.protective_id)
-    assert prot.status == OrderStatus.OPEN
-    assert await eng.close_position(pos.id, "demo check done") is True
-    prot = await ex.fetch_protective(SYM, row.protective_id)
-    assert prot.status == OrderStatus.CANCELED
-    issues = await eng.reconcile([SYM])
-    print("reconcile issues (base dust from fees is expected on spot):", issues)
+    restored = build_adapter(get_settings(), Mode.TESTNET)
+    recovery = ExecutionEngine(restored, db, RiskEngine(), "testnet", poll_interval=0.5, fill_timeout=15)
+    try:
+        assert row.protective_state == "active", "OCO stop-loss/take-profit was not accepted by OKX"
+        await recovery.recover()
+        await recovery.sync_protection()
+        prot = await restored.fetch_protective(SYM, row.protective_id)
+        assert prot.status == OrderStatus.OPEN
+        assert await recovery.close_position(pos.id, "demo check done") is True
+        assert (await restored.fetch_protective(SYM, row.protective_id)).status == OrderStatus.CANCELED
+        print("reconcile issues (base dust from fees is expected on spot):", await recovery.reconcile([SYM]))
+    finally:
+        try:
+            async with db.session() as session:
+                latest = await session.get(PositionRow, pos.id)
+            if latest.status == "open":
+                await eng.close_position(pos.id, "demo test cleanup")
+        finally:
+            await restored.close()

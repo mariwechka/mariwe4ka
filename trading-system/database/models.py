@@ -258,6 +258,22 @@ class VirtualEvent(Base):
     detail: Mapped[dict] = mapped_column(JSON, default=dict)
 
 
+class ExperimentalAssessment(Base):
+    """One observed decision per account, instrument and closed-candle slot."""
+    __tablename__ = "experimental_assessments"
+    account_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    symbol: Mapped[str] = mapped_column(String(32), primary_key=True)
+    bar_ms: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    observed_ms: Mapped[int] = mapped_column(BigInteger, index=True)
+    direction: Mapped[int] = mapped_column(Integer)
+    disposition: Mapped[str] = mapped_column(String(16))
+    reason: Mapped[str] = mapped_column(Text)
+    detail: Mapped[dict] = mapped_column(JSON)
+    due_ms: Mapped[int | None] = mapped_column(BigInteger)
+    reference: Mapped[float | None] = mapped_column(Float)
+    outcome: Mapped[float | None] = mapped_column(Float)
+
+
 class Prediction(Base):
     """A directional call and what the price actually did afterwards."""
     __tablename__ = "predictions"

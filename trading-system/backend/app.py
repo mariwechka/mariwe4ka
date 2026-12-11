@@ -775,6 +775,12 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
             raise HTTPException(404, "experimental run not found")
         return JSONResponse(result, headers={"Content-Disposition": f'attachment; filename="experimental-{run}.json"'})
 
+    @app.get("/api/experimental/{run}/activity")
+    async def experimental_activity(run: int, u: str = Depends(user)):
+        from paper_trading.activity import activity, recent_signals, report_prefix
+        return {"run": run, **await activity(db, run), "recent_signals": await recent_signals(db, run),
+                "daily": sorted((await db.kv_prefix(report_prefix(run))).values(), key=lambda day: day["day"])}
+
     def _acc(a: VirtualAccount) -> dict:
         return {"id": a.id, "kind": a.kind, "name": a.name, "profile": a.profile, "run": a.run, "experiment_id": a.experiment_id,
                 "status": a.status, "started_at": a.started_at.isoformat(), "start_balance": a.start_balance, "cash": a.cash,

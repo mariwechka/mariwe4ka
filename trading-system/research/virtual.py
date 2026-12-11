@@ -73,12 +73,17 @@ async def funding_cost(mkt: OKXPublic, p: dict, until_ms: int) -> float:
 
 async def open_position(db, mkt: OKXPublic, acc: VirtualAccount, *, symbol: str, market: str, direction: int, qty: float,
                         stop_d: float, tp_d: float | None, reason: str, max_slip_bps: float, decided_ms: int,
-                        source: str = "", context: dict | None = None, entry_guard=None) -> tuple[bool, str]:
+                        source: str = "", context: dict | None = None, entry_guard=None,
+                        reference_price: float | None = None, max_notional: float | None = None) -> tuple[bool, str]:
     ins = await mkt.instrument(symbol, market)
     if direction < 0 and not ins.shorts:
         return False, "instrument does not support shorts"
     book = await mkt.book(symbol, market)
     f = execute(book, ins, direction, qty, max_slip_bps, decided_ms)
+    if f.ok and reference_price is not None and direction * (f.avg / reference_price - 1) * 10_000 > max_slip_bps:
+        f.ok, f.reason = False, "price moved beyond the entry slippage limit"
+    if f.ok and max_notional is not None and f.qty * f.avg > max_notional + 1e-9:
+        f.ok, f.reason = False, "final fill would exceed the position cap"
     if f.ok and f.qty * f.avg + f.fee > acc.cash + 1e-9:   # no leverage: notional + fee must be covered
         f.ok, f.reason = False, f"notional {f.qty * f.avg:.2f} + fee exceeds equity {acc.cash:.2f} (no leverage)"
     if not f.ok:

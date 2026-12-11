@@ -124,9 +124,12 @@ async def overview(db) -> dict:
 
 
 async def report(db, run: int) -> dict:
+    from paper_trading.activity import report_prefix
+
     data = await overview(db)
     data["accounts"] = [account for account in data["accounts"] if account["run"] == run]
     data["run"] = run
+    data["daily"] = sorted((await db.kv_prefix(report_prefix(run))).values(), key=lambda day: day["day"])
     ids = [a["id"] for a in data["accounts"]]
     async with db.session() as ses:
         trades = (await ses.scalars(select(VirtualTrade).where(VirtualTrade.account_id.in_(ids))

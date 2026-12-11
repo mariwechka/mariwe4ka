@@ -81,12 +81,21 @@ class OKXPublic:
         records = await self.dl._get("/api/v5/public/instruments", {"instType": market.upper(), "instId": inst_id(symbol, market)})
         if not records:
             raise ValueError(f"OKX instrument unavailable: {inst_id(symbol, market)}")
-        d = records[0]
+        return self._cache_instrument(symbol, market, records[0])
+
+    def _cache_instrument(self, symbol: str, market: str, d: dict) -> Instrument:
         ct = float(d.get("ctVal") or 1) * float(d.get("ctMult") or 1) if market == "swap" else 1.0
         ins = Instrument(symbol, market, d["instId"], float(d["minSz"]) * ct, float(d["lotSz"]) * ct, ct,
                          float(d["tickSz"]), d.get("state") == "live", market == "swap")
-        self._inst[k] = (time.time(), ins)
+        self._inst[symbol, market] = (time.time(), ins)
         return ins
+
+    async def spot_usdt(self) -> dict[str, Instrument]:
+        rows = await self.dl._get("/api/v5/public/instruments", {"instType": "SPOT"})
+        return {symbol: self._cache_instrument(symbol, "spot", row)
+                for row in rows if row.get("quoteCcy") == "USDT" and row.get("state") == "live"
+                and row.get("minSz") and row.get("lotSz") and row.get("tickSz")
+                if (symbol := row["baseCcy"] + "/USDT")}
 
     async def book(self, symbol: str, market: str, depth: int = 50) -> dict:
         ins = await self.instrument(symbol, market)

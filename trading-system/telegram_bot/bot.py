@@ -22,6 +22,7 @@ from core.config import Settings
 from core.events import EventBus
 from database.models import DecisionRow, PositionRow
 from paper_trading import experimental_control as exp
+from paper_trading.activity import report_prefix
 from database.session import Database
 from backend import state as st
 
@@ -35,9 +36,10 @@ NOTIFY = {  # event kind -> notification category
     "system_started": "risk", "trading_paused": "risk", "trading_resumed": "risk", "settings_deferred": "errors",
     "connection_lost": "errors", "decision": "decisions", "model_trained": "risk",
     "experimental_open": "trades", "experimental_close": "trades", "experimental_checkpoint": "risk",
-    "experimental_finish": "risk", "experimental_error": "errors",
+    "experimental_finish": "risk", "experimental_error": "errors", "experimental_status": "errors",
 }
 HELP = ("/status /balance /challenge /positions /strategies /profit /signals /history /report /risk\n"
+        "/experiment_start /experiment_stop /experiment_emergency — virtual controls\n"
         "/pause — no new trades\n/resume — lift a pause (does not clear risk halts)\n/stop — EMERGENCY stop: close all, halt")
 
 
@@ -54,13 +56,15 @@ class TelegramBot:
     async def allowed_ids(self) -> set[int]:
         return self.s.telegram_ids | set((await self.db.kv_get(st.TELEGRAM, {})).get("allowed_ids", []))
 
-    async def send(self, chat_id: int, text: str) -> None:
+    async def send(self, chat_id: int, text: str) -> bool:
         try:
             sent = await self.http.post(f"{self.base}/sendMessage", json={"chat_id": chat_id, "text": text[:4000], "parse_mode": "HTML",
                                                                         "disable_web_page_preview": True})
             sent.raise_for_status()
+            return bool(sent.json().get("ok"))
         except httpx.HTTPError as e:
             log.warning("telegram send failed: %s", type(e).__name__)   # never log the URL: it holds the token
+            return False
 
     async def broadcast(self, text: str) -> None:
         for cid in await self.allowed_ids():
@@ -70,11 +74,39 @@ class TelegramBot:
     async def run(self) -> None:
         listener = asyncio.create_task(self.bus.listen())
         notifier = asyncio.create_task(self.notify_loop())
+        reports = asyncio.create_task(self.daily_loop())
         try:
             await self.poll_loop()
         finally:
             listener.cancel()
             notifier.cancel()
+            reports.cancel()
+            await asyncio.gather(listener, notifier, reports, return_exceptions=True)
+
+    async def daily_loop(self) -> None:
+        while True:
+            try:
+                await self.send_daily_report()
+            except Exception as error:
+                log.warning("telegram daily report failed: %s", type(error).__name__)
+            await asyncio.sleep(60)
+
+    async def send_daily_report(self) -> None:
+        run = await exp.latest_run(self.db)
+        reports = await self.db.kv_prefix(report_prefix(run)) if run else {}
+        if not reports:
+            return
+        report = reports[max(reports)]
+        scores = report["activity"]
+        lines = [f"Run {run} · day {report['day']}{' milestone' if report['milestone'] else ''}",
+                 f"Instruments {scores['instruments']} · signals {scores['signals']} · rejected {scores['rejected']}"]
+        lines.extend(f"{html.escape(reason)} · {count}" for reason, count in scores["reasons"][:5])
+        lines.extend(f"{html.escape(a['name'])} · trades {a['closed']} · net {a['net']:+.4f} · closed fees {a['closed_fees']:.4f}"
+                     for a in report["accounts"])
+        for chat in await self.allowed_ids():
+            key = f"experimental_telegram.{run}.{chat}"
+            if await self.db.kv_get(key, 0) < report["day"] and await self.send(chat, self._paper_reply(lines)):
+                await self.db.kv_set(key, report["day"])
 
     async def poll_loop(self) -> None:
         while True:
@@ -114,9 +146,9 @@ class TelegramBot:
     async def handle(self, user_id: int, chat_id: int, text: str) -> str | None:
         if user_id not in await self.allowed_ids():
             log.warning("telegram: rejected user %s", user_id)
-            await self.db.audit(str(user_id), "telegram", "unauthorized", {"text": text[:50]})
+            await self.db.audit(str(user_id), "telegram", "unauthorized", {})
             return None
-        cmd = text.strip().split()[0].split("@")[0].lower()
+        cmd = (text.strip().split() or [""])[0].split("@")[0].lower()
         fn = getattr(self, f"cmd_{cmd.lstrip('/')}", None) if cmd.startswith("/") else None
         reply = await fn(user_id) if fn else HELP
         await self.send(chat_id, reply)
@@ -154,6 +186,26 @@ class TelegramBot:
         return "Trading system bot · Paper controls.\n" + HELP
 
     cmd_help = cmd_start
+
+    async def cmd_experiment_start(self, uid: int) -> str:
+        try:
+            result = await exp.start_run(self.db, self.s)
+        except ValueError as error:
+            return self._paper_reply([html.escape(str(error))])
+        await self.db.audit(str(uid), "telegram", "experimental_start", {"run": result["run"]})
+        return self._paper_reply([f"Run {result['run']} started with five virtual $10 accounts."])
+
+    async def cmd_experiment_stop(self, uid: int) -> str:
+        return await self._stop_experimental(uid, "stop")
+
+    async def cmd_experiment_emergency(self, uid: int) -> str:
+        return await self._stop_experimental(uid, "emergency")
+
+    async def _stop_experimental(self, uid: int, action: str) -> str:
+        view = await self._experiment()
+        if not view:
+            return self._paper_reply(["No active experimental run."])
+        return await self._experimental_command(uid, view["run"], action)
 
     async def cmd_status(self, uid: int) -> str:
         view = await self._experiment()

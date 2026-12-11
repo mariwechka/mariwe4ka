@@ -96,3 +96,4 @@ RUN_DEMO_TESTS=1 python -m pytest -v tests/test_okx_demo.py   # OKX Demo Trading
 * [docs/STRATEGY_RESEARCH_REPORT.md](docs/STRATEGY_RESEARCH_REPORT.md) — исследование стратегий (этап 18)
 * [docs/FORWARD_RESEARCH_REPORT.md](docs/FORWARD_RESEARCH_REPORT.md) — форвард-тесты, Small Capital Challenge, новые источники (этап 19)
 * [docs/WORKLOG.md](docs/WORKLOG.md) — журнал работ и результаты всех проверок
+* [Этап 26: диагностика торговли, Telegram, OKX Demo и установка на VPS](docs/OPERATIONAL_TRADING_REPORT.md)
