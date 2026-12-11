@@ -6,6 +6,8 @@ import pandas as pd
 import pytest
 
 from research.deriv_demo import demo_url
+from research.fixed_adaptive import closed_context, decide, horizons, neutral_rsi
+from research.fixed_adaptive_eval import evaluate as evaluate_adaptive
 from research.fixed_lab import DELAY, Laboratory, cancel_queued, initialize_lab, match_tick, sweep
 from research.fixed_lab_chart import COLUMNS, Chart
 from research.fixed_lab_models import DAY_MS, embargoed
@@ -116,6 +118,68 @@ def test_completed_context_never_reads_future_candles():
     second, same_bars = chart.chart_at(as_of)
     assert first == second and bars == same_bars and bars[-1]["close"] < 110
     assert first["rsi"] is not None and first["sma20"] is not None
+
+
+def test_adaptive_neutral_rsi_and_complete_only_context():
+    assert pd.isna(neutral_rsi(pd.Series([100.] * 14)).iloc[-1])
+    assert neutral_rsi(pd.Series([100.] * 20)).iloc[-1] == 50
+    assert neutral_rsi(pd.Series(range(1, 21))).iloc[-1] == 100
+    assert neutral_rsi(pd.Series(range(21, 1, -1))).iloc[-1] == 0
+    chart = Chart()
+    rows = [(i * 60_000, 100, 101, 99, 100, 10) for i in range(61)]
+    rows.append((61 * 60_000, 100, 1000, 99, 999, 100))
+    chart.seed(pd.DataFrame(rows, columns=COLUMNS))
+    context = closed_context(chart, 61 * 60_000 + 30_000)
+    assert context["closed_minutes"] == 61
+    assert context["rsi"] == 50 and context["bar_5m"] == context["bar_15m"] == 0
+    del chart.minutes[30 * 60_000]
+    assert closed_context(chart, 62 * 60_000) is None
+
+
+def test_adaptive_v2_records_horizon_alternatives_and_one_open_shadow_per_policy():
+    snap = snapshot()
+    snap.update(roc={"5": .0002}, observed_tick_ms=120_000)
+    snap["technical"].update(ema_slope=.002, sma20=99, macd=.08, boll_width=.001, support=95, resistance=110,
+        retest=False, obv_change=1, breakout=0, false_breakout=0, divergence=0, candle_patterns=[],
+        higher_high=True, higher_low=True, lower_high=False, lower_low=False, mean_distance=.002, ema_trend=.003,
+        vwap=99)
+    snap["micro"].update(quote_lag_ms=100, cvd_window=20)
+    snap["price"] = 100
+    context = dict(bar_1m=.001, bar_5m=.003, bar_15m=.004, rsi=70, vwap_full_session=False)
+    book = {"imbalance_1": .8, "imbalance_3": .8, "mean_imbalance_5": .8}
+    decision = decide(snap, context, book, [(55_000, 99, 1, "buy")], {})
+    chosen = decision["policies"]["C"]
+    assert chosen["direction"] == "UP" and chosen["method"] == "trend"
+    assert chosen["minutes"] == 8 and set(chosen["horizons"]) == set(HORIZONS_MIN)
+    assert chosen["alternatives"]["ev"] is None and decision["evidence"]["vwap"] is None
+    decision.update(anchor=True, chosen=["C"])
+    labels = dict.fromkeys(map(str, HORIZONS_MIN), "UP")
+    result = evaluate_adaptive([(100_000, "BTC-USDT", decision, labels),
+                                (100_000, "ETH-USDT", {**decision, "anchor": False, "chosen": []}, labels),
+                                (160_000, "SOL-USDT", decision, labels)])
+    assert result["common"] == 2 and result["metrics"]["C"]["wins"] == 1 and result["metrics"]["C"]["busy"] == 1
+    assert result["metrics"]["ev"]["unavailable"] == 2
+    assert result["paired"]["book"]["60m"][0]["adjusted_p"] is None
+
+
+def test_adaptive_v2_distinguishes_ev_horizon_objectives_and_incomplete_calibration():
+    snap = snapshot()
+    calibrated = {
+        ("strong_up", "chart", "UP", h): {"probabilities": {"UP": .50, "DOWN": .49, "FLAT": .01},
+                                         "margin_ev": .15} for h in HORIZONS_MIN
+    }
+    calibrated["strong_up", "chart", "UP", 1] = {
+        "probabilities": {"UP": .65, "DOWN": .32, "FLAT": .03}, "margin_ev": .07}
+    calibrated["strong_up", "chart", "UP", 8] = {
+        "probabilities": {"UP": .85, "DOWN": .10, "FLAT": .05}, "margin_ev": .60}
+    chosen, ranks, variants, _, _, rule = horizons("strong_up", "chart", .8, snap, calibrated)
+    assert rule == "ev_sqrt" and chosen == 1
+    assert variants["ev"] == 8 and variants["conservative"] == variants["capital_time"] == 1
+    assert ranks[8]["ev"] > ranks[1]["ev"] and ranks[8]["ev_sqrt"] < ranks[1]["ev_sqrt"]
+    del calibrated["strong_up", "chart", "UP", 15]
+    chosen, ranks, variants, _, _, rule = horizons("strong_up", "chart", .8, snap, calibrated)
+    assert rule == "persistence_rank" and chosen == 8
+    assert variants["ev"] is None and ranks[15]["probabilities"] is None
 
 
 def test_shadow_uses_observed_depth_and_pairs_same_complete_opportunities():

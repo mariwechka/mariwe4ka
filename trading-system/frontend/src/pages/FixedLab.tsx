@@ -27,6 +27,25 @@ type ShadowDecision = {
   scales: Record<string, number>; book: { imbalance_1: number; imbalance_3: number; mean_imbalance_5: number; samples: number };
   flow: number; cvd: number;
 };
+type AdaptivePolicy = {
+  direction: string; minutes: number | null; method?: string; reason: string; rank_method?: string;
+  persistence_minutes?: number; supports?: string[]; opposes?: string[];
+  horizons?: Record<string, { persistence_rank: number; ev: number | null;
+    probabilities: Record<string, number> | null }>;
+};
+type AdaptiveDecision = {
+  version: string; issued_ms: number; regime: string; hold?: string; chosen: string[];
+  policies: Record<string, AdaptivePolicy>; selected_assets: Record<string, string | null>; priority?: string[];
+  evidence?: { rsi: number; bar_1m: number; bar_5m: number; bar_15m: number;
+    tech: { adx?: number; macd?: number; volume_ratio?: number; support?: number; resistance?: number } };
+};
+type AdaptiveEvaluation = {
+  common: number; opportunities: number; calibrated_keys: number; deterioration?: boolean | null;
+  metrics: Record<string, { wins: number; losses: number; flat: number; void: number; hold: number;
+    busy: number; net: number; drawdown: number; per_opportunity: number | null;
+    per_decisive: number | null; max_loss_run: number; unavailable: number }>;
+  paired: Record<string, { "30m": { informative: number; adjusted_p: number | null } }>;
+};
 type LabData = {
   enabled: boolean; at_ms: number;
   chart?: { price: number; regime: string; candles: Candle[]; technical: { support?: number; resistance?: number; rsi?: number; adx?: number; candle_patterns?: string[] };
@@ -38,6 +57,8 @@ type LabData = {
   reports: { kind: string; latest: number }[]; backup?: { at_ms: number; integrity: string };
   void_reasons?: { reason: string; count: number }[];
   last_shadow?: ShadowDecision;
+  last_adaptive?: AdaptiveDecision;
+  adaptive_research?: AdaptiveEvaluation;
   shadow?: { opportunities: number; metrics: Record<string, {
     wins: number; losses: number; flat: number; void: number; hold: number; net: number
   }>; paired: Record<string, { nonzero_blocks: number; adjusted_sign_p: number | null }> };
@@ -167,5 +188,53 @@ export function FixedLab({ symbol, now }: { symbol: string; now: number }) {
           `${label(key)} ${value.adjusted_sign_p == null ? `${value.nonzero_blocks} informative blocks` : `adjusted p ${fmt(value.adjusted_sign_p, 3)}`}`).join(" · ")}</p>
       </> : <Empty>Common evaluation starts after the 15-minute horizon matures.</Empty>}
     </Card>
+    <AdaptiveResearch decision={data.last_adaptive} results={data.adaptive_research} />
   </>;
+}
+
+function AdaptiveResearch({ decision, results }: { decision?: AdaptiveDecision; results?: AdaptiveEvaluation }) {
+  const chosen = decision?.policies.C;
+  const estimate = chosen?.minutes ? chosen.horizons?.[chosen.minutes] : null;
+  const evidence = decision?.evidence;
+  return <Card title="Adaptive selector · shadow estimates">
+    {decision ? <>
+      <div className="stats">
+        <Stat label="Last observation" value={time(decision.issued_ms)} />
+        <Stat label="Regime" value={label(decision.regime)} />
+        <Stat label="Policy C selects" value={decision.selected_assets.C ?? "HOLD"} />
+        <Stat label="Local direction / method" value={`${chosen?.direction ?? "HOLD"} / ${label(chosen?.method ?? "unavailable")}`} />
+        <Stat label="Expiry and estimated EV" value={`${chosen?.minutes == null ? "—" : `${chosen.minutes}m`} / ${pct(estimate?.ev)}`} />
+        <Stat label="UP / DOWN / FLAT" value={`${pct(estimate?.probabilities?.UP)} / ${pct(estimate?.probabilities?.DOWN)} / ${pct(estimate?.probabilities?.FLAT)}`} />
+      </div>
+      <p>{decision.version} · {decision.hold ?? chosen?.reason}
+        {chosen?.rank_method && ` · ${label(chosen.rank_method)} · persistence ${chosen.persistence_minutes}m`}</p>
+      <details><summary>Decision evidence and alternatives</summary>
+        {evidence && <p>Closed bars 1 / 5 / 15m · {pct(evidence.bar_1m)} / {pct(evidence.bar_5m)} / {pct(evidence.bar_15m)}
+          {" · "}RSI {fmt(evidence.rsi)} · ADX {fmt(evidence.tech.adx)} · MACD {fmt(evidence.tech.macd)}
+          {" · "}support {fmt(evidence.tech.support)} · resistance {fmt(evidence.tech.resistance)}</p>}
+        <p>Regime priority · {decision.priority?.map(label).join(" / ") || "—"}</p>
+        <p>Supports · {chosen?.supports?.map(label).join(", ") || "—"} · Opposes · {chosen?.opposes?.map(label).join(", ") || "—"}</p>
+        {Object.entries(decision.policies).map(([name, row]) => <p key={name}>
+          {name} · {decision.selected_assets[name] ?? "HOLD"} · local {row.direction} {row.minutes ?? "—"}m · {row.reason}</p>)}
+        <p>{Object.entries(chosen?.horizons ?? {}).map(([minute, row]) =>
+          `${minute}m ${row.ev == null ? fmt(row.persistence_rank, 3) : pct(row.ev)}`).join(" · ")}</p>
+      </details>
+    </> : <Empty>Waiting for a fresh registered observation.</Empty>}
+    <p>{results?.common ?? 0} common mature observations · {results?.opportunities ?? 0} mature scans
+      {" · "}{results?.calibrated_keys ?? 0} calibrated keys</p>
+    {results?.deterioration != null && <p>Chart quality change · {results.deterioration ? "deterioration flagged" : "within comparison threshold"}</p>}
+    {!!results?.opportunities && <details><summary>Mature shadow results by rule and horizon</summary>
+      <div className="table-wrap"><table>
+        <thead><tr><th>Rule</th><th>Correct / decisive</th><th>FLAT / VOID</th><th>HOLD / busy / unavailable</th>
+          <th>Net / opportunity / decisive</th><th>Drawdown / loss run</th></tr></thead>
+        <tbody>{Object.entries(results.metrics).map(([name, row]) => <tr key={name}><td>{label(name)}</td>
+          <td>{row.wins} / {row.wins + row.losses}</td><td>{row.flat} / {row.void}</td>
+          <td>{row.hold} / {row.busy} / {row.unavailable}</td>
+          <td>{signed(row.net)} / {fmt(row.per_opportunity)} / {fmt(row.per_decisive)}</td>
+          <td>{pct(row.drawdown)} / {row.max_loss_run}</td></tr>)}</tbody>
+      </table></div>
+      <p>Paired 30-minute comparison · {Object.entries(results.paired).map(([name, val]) =>
+        `${label(name)} ${val["30m"].adjusted_p == null ? `${val["30m"].informative} blocks` : fmt(val["30m"].adjusted_p, 3)}`).join(" · ")}</p>
+    </details>}
+  </Card>;
 }

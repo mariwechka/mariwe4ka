@@ -4,6 +4,7 @@ import math
 import time
 
 from research.fixed_lab_chart import Chart
+from research.fixed_adaptive import choose_asset, closed_context, decide as decide_adaptive
 from research.fixed_lab_signals import HORIZONS_MIN, STRATEGIES, VERSION, select_candidate, signal_factors
 from research.fixed_lab_shadow import hypotheses
 from research.fixed_time import ENTRY_MAX_MS, PAYOUTS, START, SYMBOLS, SETTLE_WINDOW_MS, trade_outcome
@@ -141,12 +142,13 @@ def sweep(db, lower_now, coverage_gaps):
 
 
 class Laboratory:
-    def __init__(self, db, seed, models):
+    def __init__(self, db, seed, models, adaptive_models=None):
         self.db = db
         self.charts = {symbol: Chart() for symbol in SYMBOLS}
         self.seed = seed
         self.applied_seed = {}
         self.models = models
+        self.adaptive_models = adaptive_models if adaptive_models is not None else {}
         self.last_scan = self.last_sweep = 0
         self.watch = dict.fromkeys(SYMBOLS)
         for symbol in SYMBOLS:
@@ -181,6 +183,7 @@ class Laboratory:
                 self.charts[symbol].seed(frame)
                 self.applied_seed[symbol] = frame
         snapshots = {}
+        adaptive = {}
         ui = {}
         for symbol, market in tape.items():
             if not (market.book and market.last_tick and fresh(market.book[0]) and fresh(market.last_tick[0])):
@@ -205,12 +208,31 @@ class Laboratory:
                         "technical": technical, "micro": micro, "roc": moves, "signals": factors}
             if shadow_books and (research := hypotheses(snapshot, shadow_books[symbol].at(now))):
                 snapshot["shadow"] = research
+            if shadow_books:
+                try:
+                    adaptive[symbol] = decide_adaptive(
+                        {**snapshot, "micro": {**micro, "peer_observations": sum(
+                            bool(peer.last_tick and fresh(peer.last_tick[0])) for peer in peers)}},
+                        closed_context(chart, ts), shadow_books[symbol].at(now), market.trades, self.adaptive_models)
+                except (ArithmeticError, KeyError, TypeError, ValueError):
+                    # A researcher must never prevent existing Paper decisions.
+                    import logging
+                    logging.getLogger(__name__).exception("adaptive shadow calculation failed for %s", symbol)
             snapshots[symbol] = snapshot
             if chart.current_minute:
                 current = dict(zip(("t", "open", "high", "low", "close", "volume"), chart.current_minute))
                 current["t"] //= 1000
                 bars = [*bars, {**current, **dict.fromkeys(("ema21", "ema50", "bb_up", "bb_lo", "vwap", "rsi", "macd_hist"))}]
             ui[symbol] = {**snapshot, "candles": bars}
+        if adaptive:
+            choices = {policy: choose_asset(adaptive, policy) for policy in ("A", "B", "C")}
+            ready = [symbol for symbol, row in adaptive.items() if row["controls"]]
+            anchor = choices["C"] or min(ready, default=None)
+            for symbol, research in adaptive.items():
+                record = {**research, "chosen": [name for name, chosen in choices.items() if chosen == symbol],
+                          "anchor": symbol == anchor, "selected_assets": choices,
+                          "reference_price": snapshots[symbol]["price"]}
+                snapshots[symbol]["adaptive_research"] = record
         with self.db:
             for symbol, snap in snapshots.items():
                 self.db.execute("INSERT OR IGNORE INTO lab_scans VALUES(?,?,?,?,?)",

@@ -248,7 +248,7 @@ async def run(root):
     import fcntl
     from research.fixed_time_models import refresh
     from research.fixed_lab import Laboratory, cancel_queued, initialize_lab
-    from research.fixed_lab_ops import maintain, maintain_backups, maintain_shadow
+    from research.fixed_lab_ops import maintain, maintain_adaptive, maintain_backups, maintain_shadow
 
     path = Path(root)
     path.mkdir(parents=True, exist_ok=True)
@@ -263,17 +263,19 @@ async def run(root):
         cancel_queued(db, "process_restart")
         models = {}
         lab_models = {}
+        adaptive_models = {}
         seed = {}
         clients = OKXPublic(str(path), calibrated_clock=True)
         clock = clients.clock
         tasks = [asyncio.create_task(clock.run()), asyncio.create_task(refresh(path, models)),
                  asyncio.create_task(maintain(path, lab_models)), asyncio.create_task(maintain_backups(path)),
-                 asyncio.create_task(refresh_context(clients, seed)), asyncio.create_task(maintain_shadow(path))]
+                 asyncio.create_task(refresh_context(clients, seed)), asyncio.create_task(maintain_shadow(path)),
+                 asyncio.create_task(maintain_adaptive(path, adaptive_models))]
         try:
             gap_reason = "process_gap"
             while True:
                 try:
-                    await consume(db, clock, models, round(stake_quote * SCALE), Laboratory(db, seed, lab_models),
+                    await consume(db, clock, models, round(stake_quote * SCALE), Laboratory(db, seed, lab_models, adaptive_models),
                                   gap_reason=gap_reason)
                 except asyncio.CancelledError:
                     raise

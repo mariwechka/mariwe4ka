@@ -11,6 +11,7 @@ import time
 from research.fixed_time import open_db, set_meta
 from research.fixed_lab_models import DAY_MS, fit_day
 from research.fixed_lab_shadow import audit as audit_shadow
+from research.fixed_adaptive_eval import DAY, MATURE, calibrate, evaluate, read_cohort
 
 LOG = logging.getLogger(__name__)
 PERIODS = {"15min": 900_000, "hour": 3_600_000, "daily": DAY_MS}
@@ -81,12 +82,20 @@ def summary_lab(root, symbol):
                                AND json_extract(data,'$.shadow') IS NOT NULL
                                ORDER BY issued_ms DESC LIMIT 1""",
                             (symbol, (current.get("at_ms") or 0) - 120_000)).fetchone()
+        adaptive = db.execute("""SELECT issued_ms,json_extract(data,'$.adaptive_research') AS decision
+                                 FROM lab_scans WHERE symbol=? AND issued_ms>?
+                                 AND json_extract(data,'$.adaptive_research') IS NOT NULL
+                                 ORDER BY issued_ms DESC LIMIT 1""",
+                              (symbol, (current.get("at_ms") or 0) - 120_000)).fetchone()
         return {"enabled": True, "chart": current.get("charts", {}).get(symbol), "at_ms": current.get("at_ms"),
                 "decisions": current.get("decisions", {}), "accounts": scoreboard(db), "bets": wagers,
                 "horizons": ranges, "models": _meta(db, "lab_model_status", {}),
                 "breakdown": breakdown(db), "reports": reports, "backup": _meta(db, "lab_backup"),
                 "void_reasons": void_reasons, "shadow": _meta(db, "lab_shadow_evaluation"),
-                "last_shadow": {**json.loads(shadow["decision"]), "issued_ms": shadow["issued_ms"]} if shadow else None}
+                "last_shadow": {**json.loads(shadow["decision"]), "issued_ms": shadow["issued_ms"]} if shadow else None,
+                "adaptive_research": _meta(db, "lab_adaptive_evaluation"),
+                "last_adaptive": {**json.loads(adaptive["decision"]), "issued_ms": adaptive["issued_ms"]}
+                                 if adaptive else None}
 
 
 def reports(root, stamp):
@@ -152,6 +161,38 @@ async def maintain_shadow(root):
                 set_meta(db, "lab_shadow_evaluation", {**summary, "at_ms": stamp})
         except Exception:
             LOG.exception("Fixed Time shadow evaluation failed")
+        await asyncio.sleep(120)
+
+
+async def maintain_adaptive(root, models):
+    fit_cut = None
+    while True:
+        stamp = int(time.time() * 1000)
+        try:
+            cut = stamp // DAY * DAY
+            if cut != fit_cut:
+                trained, details = await asyncio.to_thread(calibrate, root, cut)
+                with closing(open_db(root)) as db:
+                    set_meta(db, "lab_adaptive_calibration", {"cut": cut, "eligible": len(trained), "keys": details})
+                models.clear()
+                models.update(trained)
+                fit_cut = cut
+            def snapshot():
+                current = evaluate(read_cohort(root, stamp - DAY, stamp - MATURE))
+                if current["common"] < 20:
+                    return current
+                earlier = evaluate(read_cohort(root, stamp - 2 * DAY, stamp - DAY))
+                # A descriptive drift flag. Never changes weights or a live gate.
+                now = current["metrics"].get("3m_chart", {})
+                old = earlier["metrics"].get("3m_chart", {})
+                enough = all(row.get("wins", 0) + row.get("losses", 0) >= 40 for row in (now, old))
+                current["deterioration"] = (now["per_decisive"] < old["per_decisive"] - .15) if enough else None
+                return current
+            summary = await asyncio.to_thread(snapshot)
+            with closing(open_db(root)) as db:
+                set_meta(db, "lab_adaptive_evaluation", {**summary, "at_ms": stamp, "calibrated_keys": len(models)})
+        except Exception:
+            LOG.exception("Fixed Time adaptive research failed")
         await asyncio.sleep(120)
 
 
