@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 
 from core.types import TF_SECONDS
 from market_data.quality import validate_candles
-from paper_trading.entry import STAGES, market_gate, plan_entry, transition
+from paper_trading.entry import STAGES, market_gate, plan_entry, transition, trigger_inputs
 from paper_trading.experimental_control import UNIVERSE, candidates
 from research.data import Downloader, load
 from research.market import OKXPublic, execute
@@ -23,7 +23,7 @@ CAPITALS = (10, 25, 50, 100)
 
 
 def tape(item):
-    root, cfg, symbol, days = item
+    root, cfg, symbol, days, *audit = item
     tf, market = cfg["tf"], cfg["market"]
     signal = load(root, symbol, tf)
     prices = load(root, symbol, tf, market)
@@ -44,13 +44,20 @@ def tape(item):
         if validate_candles(window, tf, ts, min_bars=120) or not math.isfinite(bar.turnover):
             result.append((ts, symbol, None))
             continue
-        dirs, stop, tp, hold = run_spec(SPECS[cfg["strategy"]], Features(window, tf), cfg["params"])
-        result.append((ts, symbol, {
+        features = Features(window, tf)
+        dirs, stop, tp, hold = run_spec(SPECS[cfg["strategy"]], features, cfg["params"])
+        row = {
             "current": int(dirs[-1]), "previous": int(dirs[-2]), "stop": float(stop[-1]), "tp": float(tp[-1]),
             "hold_ms": hold * interval, "interval": interval,
             "open": float(bar.open), "high": float(bar.high), "low": float(bar.low), "close": float(bar.close),
             "turnover": float(bar.turnover), "range_24h": (bar.high24 - bar.low24) / bar.open,
-        }))
+        }
+        if audit and audit[0] and transition(row["previous"], row["current"]):
+            mode = str(features.regime().iat[-1])
+            row["audit"] = {"strategy": cfg["strategy"], "timeframe": tf, "market": market, "regime": mode,
+                            "atr_fraction": float(features.atr().iat[-1] / features.close.iat[-1]),
+                            "trigger": trigger_inputs(features, cfg["strategy"], cfg["params"], mode)}
+        result.append((ts, symbol, row))
     return result
 
 
@@ -61,20 +68,29 @@ def proxy_book(mid, ts, turnover, spread, slip):
             "asks": [[(mid + half) * (1 + slip / 10_000), size]]}
 
 
-def exit_price(position, row, ts, breaker, just_opened):
+def exit_trigger(position, row, ts, breaker, just_opened):
     side, target, stop = position["side"], position["target"], position["stop"]
-    if not just_opened and (side * (row["open"] - stop) <= 0
-            or (target is not None and side * (row["open"] - target) >= 0)
-            or breaker or row["current"] != side or (row["hold_ms"] and ts - position["ts"] >= row["hold_ms"])):
-        return row["open"]
+    trailing = side * (stop - position["entry"]) > -position["stop_distance"] + 1e-9
+    if not just_opened:
+        opening = row["open"]
+        if side * (opening - stop) <= 0:
+            return opening, "trailing_stop_gap" if trailing else "stop_gap", True
+        if target is not None and side * (opening - target) >= 0:
+            return opening, "target_gap", True
+        if breaker:
+            return opening, "risk_halt", True
+        if row["current"] != side:
+            return opening, "signal_exit", True
+        if row["hold_ms"] and ts - position["ts"] >= row["hold_ms"]:
+            return opening, "time_exit", True
     if row["low"] <= stop if side > 0 else row["high"] >= stop:
-        return stop
+        return stop, "trailing_stop" if trailing else "stop", False
     if target is not None and (row["high"] >= target if side > 0 else row["low"] <= target):
-        return target
-    return None
+        return target, "target", False
+    return None, "", False
 
 
-def replay(events, instruments, window, capital, limits, spread, slip):
+def replay(events, instruments, window, capital, limits, spread, slip, *, ledger=None):
     risk = RiskEngine(limits)
     position = None
     cash = peak = float(capital)
@@ -129,6 +145,17 @@ def replay(events, instruments, window, capital, limits, spread, slip):
             position = {"ts": ts, "symbol": symbol, "qty": fill.qty, "entry": fill.avg, "side": direction,
                         "fee": fill.fee, "pre_exit": 0.0, "stop_distance": row["stop"],
                         "stop": fill.avg - direction * row["stop"], "target": fill.avg + direction * target if target else None}
+            if ledger is not None:
+                top = book["asks"][0][0] if direction > 0 else book["bids"][0][0]
+                position["audit"] = {**row.get("audit", {}), "symbol": symbol, "direction": direction, "entry_ms": ts,
+                    "entry_reason": "fresh directional transition; " + plan.reason, "entry_mid": row["open"],
+                    "entry_price": fill.avg, "qty": fill.qty, "requested_qty": plan.qty, "capital_before": cash,
+                    "turnover_24h": row["turnover"], "range_24h": row["range_24h"], "mfe_bound": 0.0,
+                    "mae_bound": 0.0, "entry_bar_low": row["low"], "entry_bar_high": row["high"],
+                    "entry_min_qty": ins.min_qty, "lot_qty": ins.qty_step, "entry_bar_interval_ms": row["interval"],
+                    "stop_distance": row["stop"], "target_distance": target, "exits": [], "gross_mid": 0.0,
+                    "fee": fill.fee, "spread_cost": abs(top - row["open"]) * fill.qty,
+                    "extra_slippage": abs(fill.avg - top) * fill.qty}
             cash -= fill.fee
             fees += fill.fee
             slippage += abs(fill.avg - row["open"]) * fill.qty
@@ -137,7 +164,13 @@ def replay(events, instruments, window, capital, limits, spread, slip):
         elif direction:
             rejected["position already open"] += 1
         side = position["side"]
-        mid = exit_price(position, row, ts, risk.state.breaker, just_opened)
+        mid, why, at_open = exit_trigger(position, row, ts, risk.state.breaker, just_opened)
+        if ledger is not None:
+            audit = position["audit"]
+            low, high = (row["open"], row["open"]) if at_open else (row["low"], row["high"])
+            origin = audit["entry_mid"]
+            audit["mfe_bound"] = max(audit["mfe_bound"], side * ((high if side > 0 else low) / origin - 1))
+            audit["mae_bound"] = min(audit["mae_bound"], side * ((low if side > 0 else high) / origin - 1))
         if mid is None:
             if limits.trailing_stop:
                 proposal = row["close"] - side * position["stop_distance"]
@@ -149,6 +182,15 @@ def replay(events, instruments, window, capital, limits, spread, slip):
         if not fill.ok:
             continue
         pnl = side * (fill.avg - position["entry"]) * fill.qty - fill.fee
+        if ledger is not None:
+            audit = position["audit"]
+            top = mid * (1 - side * spread / 20_000)
+            audit["gross_mid"] += side * (mid - audit["entry_mid"]) * fill.qty
+            audit["fee"] += fill.fee
+            audit["spread_cost"] += abs(top - mid) * fill.qty
+            audit["extra_slippage"] += abs(fill.avg - top) * fill.qty
+            audit["exits"].append({"bar_ms": ts, "at_open": at_open, "bar_interval_ms": row["interval"], "reason": why,
+                                   "mid": mid, "price": fill.avg, "qty": fill.qty})
         cash += pnl
         fees += fill.fee
         slippage += abs(fill.avg - mid) * fill.qty
@@ -156,7 +198,14 @@ def replay(events, instruments, window, capital, limits, spread, slip):
             position["qty"] -= fill.qty
             position["pre_exit"] += pnl
         else:
-            closed.append(pnl + position["pre_exit"] - position["fee"])
+            net = pnl + position["pre_exit"] - position["fee"]
+            closed.append(net)
+            if ledger is not None:
+                notional = audit["entry_mid"] * audit["qty"]
+                audit.update(net=net, net_return=net / notional, gross_return=audit["gross_mid"] / notional,
+                             exit_reason=why, holding_min_ms=ts - position["ts"],
+                             holding_max_ms=ts - position["ts"] + (0 if at_open else row["interval"]))
+                ledger.append(audit)
             position = None
             busy_through = ts + row["interval"]
     final_mark = next((row["close"] for _, symbol, row in reversed(events)
@@ -198,14 +247,15 @@ def main():
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--spot-days", type=int, choices=(90, 365), default=365)
     parser.add_argument("--refresh", action="store_true")
+    parser.add_argument("--audit", action="store_true", help="only run the 365-day $10 scenario and emit its trade ledger")
     args = parser.parse_args()
     archived, _ = candidates()
     jobs = [([(r["symbol"], 365)], r) for r in archived] + [
         ([(s, args.spot_days) for s in ("BTC/USDT", "ETH/USDT", "SOL/USDT")], UNIVERSE)]
-    flattened = [(args.data, cfg, symbol, days) for instruments, cfg in jobs for symbol, days in instruments]
+    flattened = [(args.data, cfg, symbol, days, args.audit) for instruments, cfg in jobs for symbol, days in instruments]
     if args.refresh:
-        asyncio.run(refresh(args.data, flattened))
-    snapshot = asyncio.run(instrument_snapshot({(symbol, cfg["market"]) for _, cfg, symbol, _ in flattened}))
+        asyncio.run(refresh(args.data, [job[:4] for job in flattened]))
+    snapshot = asyncio.run(instrument_snapshot({(symbol, cfg["market"]) for _, cfg, symbol, _, _ in flattened}))
     result = {"source": "OKX confirmed OHLCV; next-bar open; proxy depth; current instrument rules; no historical funding",
               "spread_bps": 6, "extra_slippage_bps": 5, "accounts": {}, "sensitivity": {}}
     limits = RiskLimits(max_open_positions=1)
@@ -219,6 +269,14 @@ def main():
                 result["accounts"][name] = {"available": False}
                 continue
             by_symbol = {symbol: snapshot[symbol, cfg["market"]] for symbol, _ in instruments}
+            if args.audit:
+                ledger = []
+                outcome = replay(events, by_symbol, 365, 10, limits, 6, 5, ledger=ledger)
+                result["accounts"][name] = {"symbols": list(by_symbol), "365d_10usd": outcome, "ledger": ledger}
+                print(name, len(ledger), outcome.get("closed_net"), flush=True)
+                with open(args.output, "w", encoding="utf-8") as f:
+                    json.dump(result, f, indent=2, allow_nan=False)
+                continue
             result["accounts"][name] = {"symbols": list(by_symbol), **{
                 f"{window}d_{capital}usd": replay(events, by_symbol, window, capital, limits, 6, 5)
                 for window in (30, 90, 365) for capital in CAPITALS}}

@@ -1,0 +1,6054 @@
+{
+  "protocol": "stage28_v1",
+  "windows_ms": [
+    1793059200000,
+    1794873600000,
+    1795651200000,
+    1795737600000,
+    1796860800000
+  ],
+  "round_trip_taker_assumption": 0.0036,
+  "maker_scenarios": {
+    "maker_through_3bps": [
+      3,
+      0.0001
+    ],
+    "maker_through_8bps": [
+      8,
+      1e-05
+    ]
+  },
+  "samples": {
+    "BTC/USDT": {
+      "sha256": "a65b30bb3e3864a8e8bc73ddf9ea10c18735026efa782dc49f504588e98bcbd9",
+      "minutes": 73440,
+      "missing_closes": 0
+    },
+    "ETH/USDT": {
+      "sha256": "4cab5e0abb4480eecadaec76a1a61ad116743633740d4c4ca0aa4a769aad1f8a",
+      "minutes": 53280,
+      "missing_closes": 0
+    },
+    "LTC/USDT": {
+      "sha256": "b8589349938e5a6c8c9ea12a359911ec123a4b151d86a0cdda59ec8df713b72a",
+      "minutes": 28800,
+      "missing_closes": 0
+    },
+    "LINK/USDT": {
+      "sha256": "77ac013c10848687d2081d49e00484862aaa4f4594b00f377b0bf6fb4c2175c1",
+      "minutes": 28800,
+      "missing_closes": 0
+    }
+  },
+  "horizons": {
+    "1": {
+      "train": 12096,
+      "calibration": 5184,
+      "control": 7488,
+      "models": {
+        "prior": {
+          "status": "diagnostic",
+          "version": "22cdaad1f2f0",
+          "count": 7488,
+          "accuracy": 0.7600160256410257,
+          "direction_accuracy": 0.0,
+          "brier": 0.3942584922657113,
+          "calibration_brier": 0.36546398948006126,
+          "log_loss": 0.7186817790600976,
+          "temperature": 1.375638212225178,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.0,
+              "n": 7488,
+              "mean_p": 0.10739315334657128,
+              "observed": 0.11792200854700854
+            },
+            {
+              "class": "flat",
+              "lo": 0.6,
+              "n": 7488,
+              "mean_p": 0.7814249555065055,
+              "observed": 0.7600160256410257
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 7488,
+              "mean_p": 0.11118189114692283,
+              "observed": 0.12206196581196581
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.3915742355275721,
+            "LINK/USDT": 0.39694274900385057
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7488
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7488
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7488
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "momentum": {
+          "status": "diagnostic",
+          "version": "a2819a087e81",
+          "count": 7488,
+          "accuracy": 0.7613514957264957,
+          "direction_accuracy": 0.005564830272676683,
+          "brier": 0.39144757338332803,
+          "calibration_brier": 0.3635503820532332,
+          "log_loss": 0.7188382485963447,
+          "temperature": 1.3820841763090446,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.0,
+              "n": 7488,
+              "mean_p": 0.10783875855766849,
+              "observed": 0.11792200854700854
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 8,
+              "mean_p": 0.08129293940364578,
+              "observed": 0.0
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 1,
+              "mean_p": 0.22063020667454944,
+              "observed": 0.0
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 30,
+              "mean_p": 0.5445787805557598,
+              "observed": 0.16666666666666666
+            },
+            {
+              "class": "flat",
+              "lo": 0.6,
+              "n": 5622,
+              "mean_p": 0.7664749942229581,
+              "observed": 0.7826396300249022
+            },
+            {
+              "class": "flat",
+              "lo": 0.8,
+              "n": 1827,
+              "mean_p": 0.8231612280689307,
+              "observed": 0.7038861521620142
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 7366,
+              "mean_p": 0.11069245016196809,
+              "observed": 0.11715992397502037
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 111,
+              "mean_p": 0.24111106513048908,
+              "observed": 0.36036036036036034
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 2,
+              "mean_p": 0.41812712622601766,
+              "observed": 1.0
+            },
+            {
+              "class": "up",
+              "lo": 0.6,
+              "n": 4,
+              "mean_p": 0.7099689031146614,
+              "observed": 1.0
+            },
+            {
+              "class": "up",
+              "lo": 0.8,
+              "n": 5,
+              "mean_p": 0.8914023181486825,
+              "observed": 1.0
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.38888503239219135,
+            "LINK/USDT": 0.39401011437446465
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7488
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7488
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7488
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "multiscale": {
+          "status": "diagnostic",
+          "version": "5fbf4c5b9bb6",
+          "count": 7488,
+          "accuracy": 0.7614850427350427,
+          "direction_accuracy": 0.06232609905397885,
+          "brier": 0.3872857335982442,
+          "calibration_brier": 0.36226004919959987,
+          "log_loss": 0.7225323567406212,
+          "temperature": 1.479898957788245,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.0,
+              "n": 6571,
+              "mean_p": 0.10118619660119214,
+              "observed": 0.09481053112159489
+            },
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 766,
+              "mean_p": 0.273225038567629,
+              "observed": 0.27023498694516973
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 137,
+              "mean_p": 0.47615020691307014,
+              "observed": 0.35766423357664234
+            },
+            {
+              "class": "down",
+              "lo": 0.6,
+              "n": 14,
+              "mean_p": 0.6875008009582254,
+              "observed": 0.2857142857142857
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 138,
+              "mean_p": 0.10751954383665767,
+              "observed": 0.2536231884057971
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 230,
+              "mean_p": 0.3124196810497807,
+              "observed": 0.43478260869565216
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 530,
+              "mean_p": 0.5082718333897314,
+              "observed": 0.5584905660377358
+            },
+            {
+              "class": "flat",
+              "lo": 0.6,
+              "n": 3474,
+              "mean_p": 0.7337024909681765,
+              "observed": 0.8160621761658031
+            },
+            {
+              "class": "flat",
+              "lo": 0.8,
+              "n": 3116,
+              "mean_p": 0.8567620671250037,
+              "observed": 0.7782413350449294
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 6617,
+              "mean_p": 0.10636645641765707,
+              "observed": 0.10639262505667221
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 756,
+              "mean_p": 0.26856144752479166,
+              "observed": 0.2208994708994709
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 101,
+              "mean_p": 0.4658950301712669,
+              "observed": 0.32673267326732675
+            },
+            {
+              "class": "up",
+              "lo": 0.6,
+              "n": 8,
+              "mean_p": 0.6519830252472026,
+              "observed": 0.625
+            },
+            {
+              "class": "up",
+              "lo": 0.8,
+              "n": 6,
+              "mean_p": 0.8659373606966162,
+              "observed": 0.8333333333333334
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.387669505811071,
+            "LINK/USDT": 0.38690196138541744
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7488
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7488
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7488
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "liquidity_linear": {
+          "status": "diagnostic",
+          "version": "78466bcc463b",
+          "count": 7488,
+          "accuracy": 0.7598824786324786,
+          "direction_accuracy": 0.011686143572621035,
+          "brier": 0.46868146242489883,
+          "calibration_brier": 0.3576997985237519,
+          "log_loss": 5.8081088094717455,
+          "temperature": 1.3108327275960039,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.0,
+              "n": 7399,
+              "mean_p": 0.0014173457112730728,
+              "observed": 0.11474523584268144
+            },
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 44,
+              "mean_p": 0.2961963228982997,
+              "observed": 0.3409090909090909
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 39,
+              "mean_p": 0.4852759045842886,
+              "observed": 0.41025641025641024
+            },
+            {
+              "class": "down",
+              "lo": 0.6,
+              "n": 6,
+              "mean_p": 0.6604549928301613,
+              "observed": 0.5
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 53,
+              "mean_p": 0.0971934067052419,
+              "observed": 0.3584905660377358
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 14,
+              "mean_p": 0.28279385017632086,
+              "observed": 0.21428571428571427
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 23,
+              "mean_p": 0.5128513118541893,
+              "observed": 0.34782608695652173
+            },
+            {
+              "class": "flat",
+              "lo": 0.6,
+              "n": 34,
+              "mean_p": 0.735240809575196,
+              "observed": 0.4411764705882353
+            },
+            {
+              "class": "flat",
+              "lo": 0.8,
+              "n": 7364,
+              "mean_p": 0.9983733115580768,
+              "observed": 0.7667028788701793
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 7402,
+              "mean_p": 0.0015030589780812393,
+              "observed": 0.12010267495271548
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 48,
+              "mean_p": 0.3013581974968445,
+              "observed": 0.3125
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 36,
+              "mean_p": 0.46820047384533336,
+              "observed": 0.25
+            },
+            {
+              "class": "up",
+              "lo": 0.6,
+              "n": 2,
+              "mean_p": 0.6103395376163114,
+              "observed": 0.5
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.46425356264569434,
+            "LINK/USDT": 0.4731093622041033
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7488
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7488
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7488
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "liquidity_boost": {
+          "status": "diagnostic",
+          "version": "880acd6e86b1",
+          "count": 7488,
+          "accuracy": 0.7584134615384616,
+          "direction_accuracy": 0.05954368391764051,
+          "brier": 0.3664527742672433,
+          "calibration_brier": 0.3419539450910495,
+          "log_loss": 0.6724982035401211,
+          "temperature": 1.1674497109794317,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.0,
+              "n": 5946,
+              "mean_p": 0.09731680153241311,
+              "observed": 0.08930373360242179
+            },
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 1342,
+              "mean_p": 0.27411199957831783,
+              "observed": 0.21907600596125187
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 189,
+              "mean_p": 0.4647774888356502,
+              "observed": 0.2751322751322751
+            },
+            {
+              "class": "down",
+              "lo": 0.6,
+              "n": 11,
+              "mean_p": 0.6368995294069077,
+              "observed": 0.5454545454545454
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 3,
+              "mean_p": 0.17845289764465092,
+              "observed": 0.0
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 381,
+              "mean_p": 0.3217759154577994,
+              "observed": 0.37270341207349084
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 894,
+              "mean_p": 0.5160541215284548,
+              "observed": 0.558165548098434
+            },
+            {
+              "class": "flat",
+              "lo": 0.6,
+              "n": 2571,
+              "mean_p": 0.7199431690457366,
+              "observed": 0.7261765849863866
+            },
+            {
+              "class": "flat",
+              "lo": 0.8,
+              "n": 3639,
+              "mean_p": 0.8668899949350358,
+              "observed": 0.8746908491343776
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 6563,
+              "mean_p": 0.09147228504353565,
+              "observed": 0.10391589212250495
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 876,
+              "mean_p": 0.2682971497530271,
+              "observed": 0.2465753424657534
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 49,
+              "mean_p": 0.43296526943675456,
+              "observed": 0.32653061224489793
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.3668258277285737,
+            "LINK/USDT": 0.36607972080591294
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7488
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7488
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7488
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        }
+      }
+    },
+    "5": {
+      "train": 12094,
+      "calibration": 5182,
+      "control": 7486,
+      "models": {
+        "prior": {
+          "status": "diagnostic",
+          "version": "ceecec11e2e9",
+          "count": 7486,
+          "accuracy": 0.3930002671653754,
+          "direction_accuracy": 0.0,
+          "brier": 0.676964657544607,
+          "calibration_brier": 0.6268090944558,
+          "log_loss": 1.1116555299736084,
+          "temperature": 1.8671711753803761,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 7486,
+              "mean_p": 0.25827652787918126,
+              "observed": 0.3197969543147208
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 7486,
+              "mean_p": 0.4961906233209169,
+              "observed": 0.3930002671653754
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 7486,
+              "mean_p": 0.24553284879990167,
+              "observed": 0.28720277851990383
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.6758001061707287,
+            "LINK/USDT": 0.6781292089184855
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7486
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7486
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7486
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "momentum": {
+          "status": "diagnostic",
+          "version": "1a250f1368c5",
+          "count": 7486,
+          "accuracy": 0.39353459791611006,
+          "direction_accuracy": 0.0015404929577464788,
+          "brier": 0.6772289058699394,
+          "calibration_brier": 0.6260529804129946,
+          "log_loss": 1.112302924839189,
+          "temperature": 1.8725557249674274,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.0,
+              "n": 9,
+              "mean_p": 0.12513469277476758,
+              "observed": 0.3333333333333333
+            },
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 7477,
+              "mean_p": 0.25848013538378783,
+              "observed": 0.3197806606927912
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 5,
+              "mean_p": 0.1514779527079971,
+              "observed": 0.4
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 14,
+              "mean_p": 0.3484277581806415,
+              "observed": 0.14285714285714285
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 7465,
+              "mean_p": 0.495988933330035,
+              "observed": 0.39356999330207637
+            },
+            {
+              "class": "flat",
+              "lo": 0.6,
+              "n": 2,
+              "mean_p": 0.6671351307145688,
+              "observed": 0.0
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 236,
+              "mean_p": 0.18127031210658434,
+              "observed": 0.3559322033898305
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 7237,
+              "mean_p": 0.24763703380159907,
+              "observed": 0.28451015614204783
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 7,
+              "mean_p": 0.4814441238196334,
+              "observed": 0.7142857142857143
+            },
+            {
+              "class": "up",
+              "lo": 0.6,
+              "n": 5,
+              "mean_p": 0.7106567997241953,
+              "observed": 0.4
+            },
+            {
+              "class": "up",
+              "lo": 0.8,
+              "n": 1,
+              "mean_p": 0.8383794075511579,
+              "observed": 0.0
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.6761127256699238,
+            "LINK/USDT": 0.6783450860699552
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7486
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7486
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7486
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "multiscale": {
+          "status": "diagnostic",
+          "version": "fce39ea5d321",
+          "count": 7486,
+          "accuracy": 0.41263692225487575,
+          "direction_accuracy": 0.06602112676056338,
+          "brier": 0.6790626145024902,
+          "calibration_brier": 0.6187219220672496,
+          "log_loss": 1.114045922381645,
+          "temperature": 1.9171943137046936,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.0,
+              "n": 485,
+              "mean_p": 0.17657460173425757,
+              "observed": 0.38969072164948454
+            },
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 6892,
+              "mean_p": 0.2644942475654481,
+              "observed": 0.3126813697040046
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 106,
+              "mean_p": 0.43578494347791497,
+              "observed": 0.4528301886792453
+            },
+            {
+              "class": "down",
+              "lo": 0.6,
+              "n": 3,
+              "mean_p": 0.6290865638459288,
+              "observed": 0.6666666666666666
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 168,
+              "mean_p": 0.15465303301243843,
+              "observed": 0.13690476190476192
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 881,
+              "mean_p": 0.3139824463820675,
+              "observed": 0.2213393870601589
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 5740,
+              "mean_p": 0.5047317154908753,
+              "observed": 0.4426829268292683
+            },
+            {
+              "class": "flat",
+              "lo": 0.6,
+              "n": 697,
+              "mean_p": 0.6478459077872308,
+              "observed": 0.26255380200860834
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 1226,
+              "mean_p": 0.1755751274740377,
+              "observed": 0.30261011419249595
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 6019,
+              "mean_p": 0.25751481991892655,
+              "observed": 0.2787838511380628
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 231,
+              "mean_p": 0.45661234989573835,
+              "observed": 0.4199134199134199
+            },
+            {
+              "class": "up",
+              "lo": 0.6,
+              "n": 7,
+              "mean_p": 0.6747718346719288,
+              "observed": 0.2857142857142857
+            },
+            {
+              "class": "up",
+              "lo": 0.8,
+              "n": 3,
+              "mean_p": 0.8799825799322539,
+              "observed": 0.6666666666666666
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.6798324655150042,
+            "LINK/USDT": 0.6782927634899761
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7486
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7486
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7486
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "liquidity_linear": {
+          "status": "diagnostic",
+          "version": "26d460444f22",
+          "count": 7486,
+          "accuracy": 0.4016831418648143,
+          "direction_accuracy": 0.020246478873239437,
+          "brier": 1.1424633830065878,
+          "calibration_brier": 0.6211089655779247,
+          "log_loss": 12.403378176276503,
+          "temperature": 1.6439055412729113,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.0,
+              "n": 7082,
+              "mean_p": 0.011096904390509027,
+              "observed": 0.31558881671844113
+            },
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 192,
+              "mean_p": 0.2765052824645943,
+              "observed": 0.3177083333333333
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 186,
+              "mean_p": 0.5015004210199733,
+              "observed": 0.4731182795698925
+            },
+            {
+              "class": "down",
+              "lo": 0.6,
+              "n": 24,
+              "mean_p": 0.6484411872161432,
+              "observed": 0.375
+            },
+            {
+              "class": "down",
+              "lo": 0.8,
+              "n": 2,
+              "mean_p": 0.8080381246852149,
+              "observed": 0.5
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 103,
+              "mean_p": 0.10938077461301726,
+              "observed": 0.11650485436893204
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 86,
+              "mean_p": 0.2912181522022538,
+              "observed": 0.16279069767441862
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 117,
+              "mean_p": 0.5256346507083606,
+              "observed": 0.18803418803418803
+            },
+            {
+              "class": "flat",
+              "lo": 0.6,
+              "n": 187,
+              "mean_p": 0.7091377354139287,
+              "observed": 0.29411764705882354
+            },
+            {
+              "class": "flat",
+              "lo": 0.8,
+              "n": 6993,
+              "mean_p": 0.989288912955032,
+              "observed": 0.405977405977406
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 7329,
+              "mean_p": 0.006241771057271014,
+              "observed": 0.2838040660390231
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 124,
+              "mean_p": 0.2793032057364341,
+              "observed": 0.43548387096774194
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 33,
+              "mean_p": 0.4536081335311288,
+              "observed": 0.48484848484848486
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 1.1200065921785785,
+            "LINK/USDT": 1.1649201738345976
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7486
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7486
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7486
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "liquidity_boost": {
+          "status": "diagnostic",
+          "version": "190b1af63f8b",
+          "count": 7486,
+          "accuracy": 0.42105263157894735,
+          "direction_accuracy": 0.23943661971830985,
+          "brier": 0.6508723303583154,
+          "calibration_brier": 0.6036643247433945,
+          "log_loss": 1.0765294474467086,
+          "temperature": 1.1557735692886246,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.0,
+              "n": 209,
+              "mean_p": 0.1809159596217744,
+              "observed": 0.2631578947368421
+            },
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 6096,
+              "mean_p": 0.30219251141676595,
+              "observed": 0.31118766404199477
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 1176,
+              "mean_p": 0.45042414280606086,
+              "observed": 0.3741496598639456
+            },
+            {
+              "class": "down",
+              "lo": 0.6,
+              "n": 5,
+              "mean_p": 0.6072503258971061,
+              "observed": 0.4
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 242,
+              "mean_p": 0.1733777211423882,
+              "observed": 0.23553719008264462
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 3607,
+              "mean_p": 0.31237383457722434,
+              "observed": 0.3185472691987801
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 3413,
+              "mean_p": 0.4846811150467603,
+              "observed": 0.47143275710518606
+            },
+            {
+              "class": "flat",
+              "lo": 0.6,
+              "n": 224,
+              "mean_p": 0.6331508092447089,
+              "observed": 0.5669642857142857
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 801,
+              "mean_p": 0.18064044994365988,
+              "observed": 0.24094881398252185
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 6153,
+              "mean_p": 0.28140154294163694,
+              "observed": 0.2849016739801723
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 532,
+              "mean_p": 0.436840263884123,
+              "observed": 0.38345864661654133
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.649213314584518,
+            "LINK/USDT": 0.6525313461321127
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7486
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7486
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 7486
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        }
+      }
+    },
+    "15": {
+      "train": 4030,
+      "calibration": 1726,
+      "control": 2494,
+      "models": {
+        "prior": {
+          "status": "diagnostic",
+          "version": "1282a8a77870",
+          "count": 2494,
+          "accuracy": 0.23336006415396954,
+          "direction_accuracy": 0.0,
+          "brier": 0.6677378305961154,
+          "calibration_brier": 0.6666898137383673,
+          "log_loss": 1.1002140718445872,
+          "temperature": 31.999839570493947,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 2494,
+              "mean_p": 0.33209531998334796,
+              "observed": 0.4069767441860465
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 2494,
+              "mean_p": 0.337026112590609,
+              "observed": 0.23336006415396954
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 2494,
+              "mean_p": 0.33087856742604327,
+              "observed": 0.35966319165998395
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.6677129255137473,
+            "LINK/USDT": 0.6677627356784834
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 2494
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 2494
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 2494
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "momentum": {
+          "status": "diagnostic",
+          "version": "f2f102e15351",
+          "count": 2494,
+          "accuracy": 0.24619085805934243,
+          "direction_accuracy": 0.020397489539748955,
+          "brier": 0.6679132731872603,
+          "calibration_brier": 0.6666332594606682,
+          "log_loss": 1.1004715497713355,
+          "temperature": 27.0778211601884,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 2494,
+              "mean_p": 0.33189910096200326,
+              "observed": 0.4069767441860465
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 2494,
+              "mean_p": 0.3376856182411787,
+              "observed": 0.23336006415396954
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 2494,
+              "mean_p": 0.33041528079681803,
+              "observed": 0.35966319165998395
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.6678799366535191,
+            "LINK/USDT": 0.6679466097210015
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 2494
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 2494
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 2494
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "multiscale": {
+          "status": "diagnostic",
+          "version": "1e96686b3754",
+          "count": 2494,
+          "accuracy": 0.29591018444266237,
+          "direction_accuracy": 0.13284518828451883,
+          "brier": 0.6734527721389478,
+          "calibration_brier": 0.6649528160670282,
+          "log_loss": 1.107914506720858,
+          "temperature": 5.327603748145427,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 2483,
+              "mean_p": 0.3264381082194466,
+              "observed": 0.4071687474828836
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 11,
+              "mean_p": 0.41394437361640574,
+              "observed": 0.36363636363636365
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 9,
+              "mean_p": 0.18034329856356124,
+              "observed": 0.1111111111111111
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 2333,
+              "mean_p": 0.3495067240663652,
+              "observed": 0.2387483926275182
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 152,
+              "mean_p": 0.4195595599404578,
+              "observed": 0.15789473684210525
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 2471,
+              "mean_p": 0.3189741104771142,
+              "observed": 0.35855928773775797
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 23,
+              "mean_p": 0.43132313684925977,
+              "observed": 0.4782608695652174
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.6734585813318364,
+            "LINK/USDT": 0.6734469629460591
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 2494
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 2494
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 2494
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "liquidity_linear": {
+          "status": "diagnostic",
+          "version": "919aaa2eeb6e",
+          "count": 2494,
+          "accuracy": 0.2738572574178027,
+          "direction_accuracy": 0.07322175732217573,
+          "brier": 0.9673141926318658,
+          "calibration_brier": 0.6643041937972769,
+          "log_loss": 4.893909712626372,
+          "temperature": 4.628472564891929,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.0,
+              "n": 659,
+              "mean_p": 0.10489566766909089,
+              "observed": 0.37632776934749623
+            },
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 1279,
+              "mean_p": 0.3277727912160562,
+              "observed": 0.4042220484753714
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 542,
+              "mean_p": 0.452761876051725,
+              "observed": 0.4446494464944649
+            },
+            {
+              "class": "down",
+              "lo": 0.6,
+              "n": 14,
+              "mean_p": 0.6194147865695118,
+              "observed": 0.6428571428571429
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 48,
+              "mean_p": 0.16015817321303116,
+              "observed": 0.0625
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 241,
+              "mean_p": 0.3252614405586706,
+              "observed": 0.14522821576763487
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 712,
+              "mean_p": 0.5110190590228059,
+              "observed": 0.20365168539325842
+            },
+            {
+              "class": "flat",
+              "lo": 0.6,
+              "n": 834,
+              "mean_p": 0.6959139974604669,
+              "observed": 0.2589928057553957
+            },
+            {
+              "class": "flat",
+              "lo": 0.8,
+              "n": 659,
+              "mean_p": 0.8951043292508013,
+              "observed": 0.27769347496206376
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 2224,
+              "mean_p": 0.026407996147030197,
+              "observed": 0.3516187050359712
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 262,
+              "mean_p": 0.26432759261673106,
+              "observed": 0.42366412213740456
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 8,
+              "mean_p": 0.42640026759200994,
+              "observed": 0.5
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.917582327557413,
+            "LINK/USDT": 1.017046057706319
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 2494
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 2494
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 2494
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "liquidity_boost": {
+          "status": "diagnostic",
+          "version": "83ede8015708",
+          "count": 2494,
+          "accuracy": 0.3941459502806736,
+          "direction_accuracy": 0.4408995815899582,
+          "brier": 0.654590683150701,
+          "calibration_brier": 0.6597134156624931,
+          "log_loss": 1.078768538689382,
+          "temperature": 2.288471543296308,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 2204,
+              "mean_p": 0.3400110458862724,
+              "observed": 0.4010889292196007
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 290,
+              "mean_p": 0.42136562681665274,
+              "observed": 0.4517241379310345
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 100,
+              "mean_p": 0.1826160982565319,
+              "observed": 0.16
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 2320,
+              "mean_p": 0.29370607350440464,
+              "observed": 0.2353448275862069
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 74,
+              "mean_p": 0.41901319550619637,
+              "observed": 0.2702702702702703
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 1951,
+              "mean_p": 0.33665629661271945,
+              "observed": 0.34751409533572525
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 543,
+              "mean_p": 0.4326639255526341,
+              "observed": 0.40331491712707185
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.6564719923992639,
+            "LINK/USDT": 0.6527093739021381
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 2494
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 2494
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 2494
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        }
+      }
+    },
+    "30": {
+      "train": 2014,
+      "calibration": 862,
+      "control": 1246,
+      "models": {
+        "prior": {
+          "status": "diagnostic",
+          "version": "6ab54eba434a",
+          "count": 1246,
+          "accuracy": 0.16934189406099517,
+          "direction_accuracy": 0.0,
+          "brier": 0.6670125485564921,
+          "calibration_brier": 0.666771788890149,
+          "log_loss": 1.0991308260016115,
+          "temperature": 31.999816234757038,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 1246,
+              "mean_p": 0.3334123667838834,
+              "observed": 0.44301765650080255
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 1246,
+              "mean_p": 0.3341422851506327,
+              "observed": 0.16934189406099517
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 1246,
+              "mean_p": 0.3324453480654838,
+              "observed": 0.38764044943820225
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.6670378240532331,
+            "LINK/USDT": 0.666987273059751
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 1246
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 1246
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 1246
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "momentum": {
+          "status": "diagnostic",
+          "version": "2f3f6145c949",
+          "count": 1246,
+          "accuracy": 0.19020866773675763,
+          "direction_accuracy": 0.035748792270531404,
+          "brier": 0.6670752326448549,
+          "calibration_brier": 0.6667956065988608,
+          "log_loss": 1.0992256827248459,
+          "temperature": 31.99980028716559,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 1246,
+              "mean_p": 0.3334655768321059,
+              "observed": 0.44301765650080255
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 1246,
+              "mean_p": 0.33416283743078834,
+              "observed": 0.16934189406099517
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 1246,
+              "mean_p": 0.3323715857371057,
+              "observed": 0.38764044943820225
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.6670444419517351,
+            "LINK/USDT": 0.6671060233379748
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 1246
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 1246
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 1246
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "multiscale": {
+          "status": "diagnostic",
+          "version": "b6a83106eab4",
+          "count": 1246,
+          "accuracy": 0.30818619582664525,
+          "direction_accuracy": 0.2531400966183575,
+          "brier": 0.673066544398667,
+          "calibration_brier": 0.6635359741115964,
+          "log_loss": 1.10728569176204,
+          "temperature": 2.4550430931555005,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.0,
+              "n": 1,
+              "mean_p": 0.1856783939787022,
+              "observed": 0.0
+            },
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 1163,
+              "mean_p": 0.3273954912811392,
+              "observed": 0.44282029234737746
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 80,
+              "mean_p": 0.4393635487035243,
+              "observed": 0.4625
+            },
+            {
+              "class": "down",
+              "lo": 0.6,
+              "n": 2,
+              "mean_p": 0.6224110497597266,
+              "observed": 0.0
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 34,
+              "mean_p": 0.17366967232905567,
+              "observed": 0.11764705882352941
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 1070,
+              "mean_p": 0.3341845014072964,
+              "observed": 0.16822429906542055
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 142,
+              "mean_p": 0.43009912041245385,
+              "observed": 0.19014084507042253
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 2,
+              "mean_p": 0.18363663449121553,
+              "observed": 0.5
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 1192,
+              "mean_p": 0.31875385487175995,
+              "observed": 0.38171140939597314
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 50,
+              "mean_p": 0.4471442829646377,
+              "observed": 0.5
+            },
+            {
+              "class": "up",
+              "lo": 0.6,
+              "n": 2,
+              "mean_p": 0.7120581811696816,
+              "observed": 1.0
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.674881695814829,
+            "LINK/USDT": 0.6712513929825049
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 1246
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 1246
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 1246
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "liquidity_linear": {
+          "status": "diagnostic",
+          "version": "eeaba26f89ae",
+          "count": 1246,
+          "accuracy": 0.442215088282504,
+          "direction_accuracy": 0.5265700483091788,
+          "brier": 0.8547028567380566,
+          "calibration_brier": 0.6581768490417735,
+          "log_loss": 8.088639506268194,
+          "temperature": 2.0334587904735413,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 3,
+              "mean_p": 0.3171881986117325,
+              "observed": 0.3333333333333333
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 436,
+              "mean_p": 0.5468102552403772,
+              "observed": 0.4724770642201835
+            },
+            {
+              "class": "down",
+              "lo": 0.6,
+              "n": 677,
+              "mean_p": 0.6806417857982785,
+              "observed": 0.4298375184638109
+            },
+            {
+              "class": "down",
+              "lo": 0.8,
+              "n": 130,
+              "mean_p": 0.8730627751025285,
+              "observed": 0.4153846153846154
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 164,
+              "mean_p": 0.10653100157748423,
+              "observed": 0.14634146341463414
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 710,
+              "mean_p": 0.31742516340903815,
+              "observed": 0.1704225352112676
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 372,
+              "mean_p": 0.44407749154301174,
+              "observed": 0.1774193548387097
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 1215,
+              "mean_p": 0.012482385232693814,
+              "observed": 0.38436213991769547
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 27,
+              "mean_p": 0.2750167837896336,
+              "observed": 0.48148148148148145
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 4,
+              "mean_p": 0.4287965043572927,
+              "observed": 0.75
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.8524081884599336,
+            "LINK/USDT": 0.8569975250161794
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 1246
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 1246
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 1246
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "liquidity_boost": {
+          "status": "diagnostic",
+          "version": "2b9288e265b6",
+          "count": 1246,
+          "accuracy": 0.41653290529695025,
+          "direction_accuracy": 0.49178743961352656,
+          "brier": 0.6432190795476747,
+          "calibration_brier": 0.6549514690153192,
+          "log_loss": 1.0586858166712065,
+          "temperature": 2.016983817264309,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 915,
+              "mean_p": 0.3474026735540609,
+              "observed": 0.4273224043715847
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 331,
+              "mean_p": 0.435855449390907,
+              "observed": 0.486404833836858
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 172,
+              "mean_p": 0.18163751344537432,
+              "observed": 0.10465116279069768
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 1070,
+              "mean_p": 0.2729305485934775,
+              "observed": 0.17943925233644858
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 4,
+              "mean_p": 0.42718634618045964,
+              "observed": 0.25
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 905,
+              "mean_p": 0.34178146750442223,
+              "observed": 0.3812154696132597
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 341,
+              "mean_p": 0.43859263098473567,
+              "observed": 0.4046920821114369
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.6441401482749075,
+            "LINK/USDT": 0.6422980108204419
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 1246
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 1246
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 1246
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        }
+      }
+    },
+    "60": {
+      "train": 1006,
+      "calibration": 430,
+      "control": 622,
+      "models": {
+        "prior": {
+          "status": "diagnostic",
+          "version": "852ecbf566fc",
+          "count": 622,
+          "accuracy": 0.4887459807073955,
+          "direction_accuracy": 0.5527272727272727,
+          "brier": 0.5995005844731661,
+          "calibration_brier": 0.62932775986393,
+          "log_loss": 0.9864579329747826,
+          "temperature": 0.3795774931094236,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 622,
+              "mean_p": 0.4636656474034294,
+              "observed": 0.4887459807073955
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 622,
+              "mean_p": 0.1884955732942995,
+              "observed": 0.1157556270096463
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 622,
+              "mean_p": 0.34783877930227103,
+              "observed": 0.3954983922829582
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.6004306234467269,
+            "LINK/USDT": 0.5985705454996054
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 622
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 622
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 622
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "momentum": {
+          "status": "diagnostic",
+          "version": "d7468c139991",
+          "count": 622,
+          "accuracy": 0.4340836012861736,
+          "direction_accuracy": 0.4909090909090909,
+          "brier": 0.6343405790144087,
+          "calibration_brier": 0.6363097695269334,
+          "log_loss": 1.0473072057988897,
+          "temperature": 0.6509112008176938,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.0,
+              "n": 21,
+              "mean_p": 0.1392420379684624,
+              "observed": 0.42857142857142855
+            },
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 301,
+              "mean_p": 0.3367575048704117,
+              "observed": 0.521594684385382
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 283,
+              "mean_p": 0.45927661196754954,
+              "observed": 0.4628975265017668
+            },
+            {
+              "class": "down",
+              "lo": 0.6,
+              "n": 16,
+              "mean_p": 0.6461888668568481,
+              "observed": 0.4375
+            },
+            {
+              "class": "down",
+              "lo": 0.8,
+              "n": 1,
+              "mean_p": 0.8123774414969954,
+              "observed": 0.0
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 13,
+              "mean_p": 0.14328369248671124,
+              "observed": 0.07692307692307693
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 609,
+              "mean_p": 0.2408843284907528,
+              "observed": 0.11658456486042693
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 21,
+              "mean_p": 0.16268200950542996,
+              "observed": 0.5238095238095238
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 414,
+              "mean_p": 0.3284670552244584,
+              "observed": 0.38405797101449274
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 176,
+              "mean_p": 0.4569299107436349,
+              "observed": 0.375
+            },
+            {
+              "class": "up",
+              "lo": 0.6,
+              "n": 7,
+              "mean_p": 0.651534136723951,
+              "observed": 0.8571428571428571
+            },
+            {
+              "class": "up",
+              "lo": 0.8,
+              "n": 4,
+              "mean_p": 0.9104743437405916,
+              "observed": 1.0
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.6355302485584317,
+            "LINK/USDT": 0.6331509094703857
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 622
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 622
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 622
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "multiscale": {
+          "status": "diagnostic",
+          "version": "b4e389997799",
+          "count": 622,
+          "accuracy": 0.36977491961414793,
+          "direction_accuracy": 0.3927272727272727,
+          "brier": 0.6644355726762091,
+          "calibration_brier": 0.648194206365203,
+          "log_loss": 1.0895409524801571,
+          "temperature": 1.3250625797417674,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.0,
+              "n": 13,
+              "mean_p": 0.1548514574208452,
+              "observed": 0.5384615384615384
+            },
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 456,
+              "mean_p": 0.3327202569947292,
+              "observed": 0.48464912280701755
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 147,
+              "mean_p": 0.45028006536951654,
+              "observed": 0.5102040816326531
+            },
+            {
+              "class": "down",
+              "lo": 0.6,
+              "n": 6,
+              "mean_p": 0.6668171245392155,
+              "observed": 0.16666666666666666
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 107,
+              "mean_p": 0.13674531762464756,
+              "observed": 0.102803738317757
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 439,
+              "mean_p": 0.2877028717933839,
+              "observed": 0.11389521640091116
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 70,
+              "mean_p": 0.46131530603167914,
+              "observed": 0.15714285714285714
+            },
+            {
+              "class": "flat",
+              "lo": 0.6,
+              "n": 6,
+              "mean_p": 0.6542031594423988,
+              "observed": 0.0
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 24,
+              "mean_p": 0.15096865182373434,
+              "observed": 0.375
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 426,
+              "mean_p": 0.3217817335181449,
+              "observed": 0.4061032863849765
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 159,
+              "mean_p": 0.4469606978109663,
+              "observed": 0.3584905660377358
+            },
+            {
+              "class": "up",
+              "lo": 0.6,
+              "n": 11,
+              "mean_p": 0.6737325042995512,
+              "observed": 0.45454545454545453
+            },
+            {
+              "class": "up",
+              "lo": 0.8,
+              "n": 2,
+              "mean_p": 0.8718734018177238,
+              "observed": 1.0
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.6704115500383345,
+            "LINK/USDT": 0.6584595953140837
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 622
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 622
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 622
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "liquidity_linear": {
+          "status": "diagnostic",
+          "version": "48bc4a0f8f25",
+          "count": 622,
+          "accuracy": 0.4871382636655949,
+          "direction_accuracy": 0.5509090909090909,
+          "brier": 0.9937491751355827,
+          "calibration_brier": 0.6454449040431626,
+          "log_loss": 11.146987614840903,
+          "temperature": 1.9522780728855176,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 1,
+              "mean_p": 0.29362417823732795,
+              "observed": 1.0
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 4,
+              "mean_p": 0.5489573034806622,
+              "observed": 0.75
+            },
+            {
+              "class": "down",
+              "lo": 0.6,
+              "n": 23,
+              "mean_p": 0.7319312894112291,
+              "observed": 0.391304347826087
+            },
+            {
+              "class": "down",
+              "lo": 0.8,
+              "n": 594,
+              "mean_p": 0.9871845774447442,
+              "observed": 0.4898989898989899
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 614,
+              "mean_p": 0.010180320149714346,
+              "observed": 0.11726384364820847
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 8,
+              "mean_p": 0.23795184644557577,
+              "observed": 0.0
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 613,
+              "mean_p": 0.00906572292002178,
+              "observed": 0.3964110929853181
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 8,
+              "mean_p": 0.2594262883115604,
+              "observed": 0.375
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 1,
+              "mean_p": 0.5014581492486782,
+              "observed": 0.0
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 1.0150763666859834,
+            "LINK/USDT": 0.9724219835851817
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 622
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 622
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 622
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "liquidity_boost": {
+          "status": "diagnostic",
+          "version": "933c41a13b6c",
+          "count": 622,
+          "accuracy": 0.432475884244373,
+          "direction_accuracy": 0.48363636363636364,
+          "brier": 0.633535872388422,
+          "calibration_brier": 0.6330645256022226,
+          "log_loss": 1.0338623140067031,
+          "temperature": 1.6003068025903497,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.0,
+              "n": 3,
+              "mean_p": 0.1743777287316807,
+              "observed": 0.6666666666666666
+            },
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 278,
+              "mean_p": 0.324805431007398,
+              "observed": 0.4892086330935252
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 315,
+              "mean_p": 0.4849857478148785,
+              "observed": 0.49206349206349204
+            },
+            {
+              "class": "down",
+              "lo": 0.6,
+              "n": 26,
+              "mean_p": 0.6424573107836582,
+              "observed": 0.4230769230769231
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 315,
+              "mean_p": 0.15561021975356404,
+              "observed": 0.10793650793650794
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 301,
+              "mean_p": 0.2554153250778973,
+              "observed": 0.12292358803986711
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 6,
+              "mean_p": 0.42473217661243806,
+              "observed": 0.16666666666666666
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 13,
+              "mean_p": 0.1843696880395963,
+              "observed": 0.23076923076923078
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 369,
+              "mean_p": 0.31539162380597685,
+              "observed": 0.4281842818428184
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 237,
+              "mean_p": 0.47485475637120544,
+              "observed": 0.35443037974683544
+            },
+            {
+              "class": "up",
+              "lo": 0.6,
+              "n": 3,
+              "mean_p": 0.6480129440987165,
+              "observed": 0.3333333333333333
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.6419244051473287,
+            "LINK/USDT": 0.6251473396295154
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 622
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 622
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 622
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        }
+      }
+    },
+    "240": {
+      "train": 250,
+      "calibration": 106,
+      "control": 154,
+      "models": {
+        "prior": {
+          "status": "diagnostic",
+          "version": "af325e78e04e",
+          "count": 154,
+          "accuracy": 0.5324675324675324,
+          "direction_accuracy": 0.5774647887323944,
+          "brier": 0.5683433939212692,
+          "calibration_brier": 0.5922674095698851,
+          "log_loss": 0.9167487085048636,
+          "temperature": 0.5319927053583601,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 154,
+              "mean_p": 0.45222616477555316,
+              "observed": 0.5324675324675324
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 154,
+              "mean_p": 0.11191261740733974,
+              "observed": 0.07792207792207792
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 154,
+              "mean_p": 0.4358612178171071,
+              "observed": 0.38961038961038963
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.586022019758579,
+            "LINK/USDT": 0.5506647680839595
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 154
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 154
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 154
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "momentum": {
+          "status": "diagnostic",
+          "version": "bbfdb5734d06",
+          "count": 154,
+          "accuracy": 0.461038961038961,
+          "direction_accuracy": 0.5,
+          "brier": 0.5757782096203831,
+          "calibration_brier": 0.6088364368705635,
+          "log_loss": 0.9239458026386561,
+          "temperature": 0.6342263816055463,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 34,
+              "mean_p": 0.3410766131081173,
+              "observed": 0.5294117647058824
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 113,
+              "mean_p": 0.4832379259034183,
+              "observed": 0.5486725663716814
+            },
+            {
+              "class": "down",
+              "lo": 0.6,
+              "n": 7,
+              "mean_p": 0.679194579416259,
+              "observed": 0.2857142857142857
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 142,
+              "mean_p": 0.1165292874964028,
+              "observed": 0.07042253521126761
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 12,
+              "mean_p": 0.2518228210157491,
+              "observed": 0.16666666666666666
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 1,
+              "mean_p": 0.1963654284656841,
+              "observed": 1.0
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 47,
+              "mean_p": 0.36773920512631114,
+              "observed": 0.3617021276595745
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 106,
+              "mean_p": 0.4339057238230512,
+              "observed": 0.39622641509433965
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.5977980631000278,
+            "LINK/USDT": 0.5537583561407383
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 154
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 154
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 154
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "multiscale": {
+          "status": "diagnostic",
+          "version": "295bc81e8cbf",
+          "count": 154,
+          "accuracy": 0.474025974025974,
+          "direction_accuracy": 0.5140845070422535,
+          "brier": 0.6151761905885414,
+          "calibration_brier": 0.633249867213459,
+          "log_loss": 1.0109819255071162,
+          "temperature": 2.4704309400196425,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.0,
+              "n": 6,
+              "mean_p": 0.11684374863178078,
+              "observed": 0.16666666666666666
+            },
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 100,
+              "mean_p": 0.31526956324162714,
+              "observed": 0.53
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 40,
+              "mean_p": 0.46053125907231357,
+              "observed": 0.55
+            },
+            {
+              "class": "down",
+              "lo": 0.6,
+              "n": 8,
+              "mean_p": 0.6443965087585567,
+              "observed": 0.75
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 58,
+              "mean_p": 0.13471507986020523,
+              "observed": 0.034482758620689655
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 81,
+              "mean_p": 0.2820484904262899,
+              "observed": 0.12345679012345678
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 13,
+              "mean_p": 0.47714030142336333,
+              "observed": 0.0
+            },
+            {
+              "class": "flat",
+              "lo": 0.6,
+              "n": 2,
+              "mean_p": 0.6384635331545889,
+              "observed": 0.0
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 14,
+              "mean_p": 0.14663821155311535,
+              "observed": 0.21428571428571427
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 78,
+              "mean_p": 0.31475058784808563,
+              "observed": 0.32051282051282054
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 46,
+              "mean_p": 0.4810292667758462,
+              "observed": 0.45652173913043476
+            },
+            {
+              "class": "up",
+              "lo": 0.6,
+              "n": 12,
+              "mean_p": 0.6521666486082561,
+              "observed": 0.5833333333333334
+            },
+            {
+              "class": "up",
+              "lo": 0.8,
+              "n": 4,
+              "mean_p": 0.8748946352422553,
+              "observed": 1.0
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.6157772886647348,
+            "LINK/USDT": 0.6145750925123482
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 154
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 154
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 154
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "liquidity_linear": {
+          "status": "diagnostic",
+          "version": "cfeaddc7dd9f",
+          "count": 154,
+          "accuracy": 0.525974025974026,
+          "direction_accuracy": 0.5704225352112676,
+          "brier": 0.7941846997761408,
+          "calibration_brier": 0.630322066105888,
+          "log_loss": 4.185650533276864,
+          "temperature": 2.8359474556856363,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.0,
+              "n": 1,
+              "mean_p": 0.19343067144253737,
+              "observed": 0.0
+            },
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 11,
+              "mean_p": 0.33281709361706874,
+              "observed": 0.45454545454545453
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 15,
+              "mean_p": 0.5221883949943759,
+              "observed": 0.4666666666666667
+            },
+            {
+              "class": "down",
+              "lo": 0.6,
+              "n": 21,
+              "mean_p": 0.7170428135454668,
+              "observed": 0.5714285714285714
+            },
+            {
+              "class": "down",
+              "lo": 0.8,
+              "n": 106,
+              "mean_p": 0.9789350658992865,
+              "observed": 0.5471698113207547
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 142,
+              "mean_p": 0.03282924325086411,
+              "observed": 0.08450704225352113
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 10,
+              "mean_p": 0.2756549536221735,
+              "observed": 0.0
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 2,
+              "mean_p": 0.4279526408421724,
+              "observed": 0.0
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 124,
+              "mean_p": 0.028491918199435296,
+              "observed": 0.3467741935483871
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 18,
+              "mean_p": 0.30236292718976127,
+              "observed": 0.6111111111111112
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 9,
+              "mean_p": 0.4719599853344658,
+              "observed": 0.3333333333333333
+            },
+            {
+              "class": "up",
+              "lo": 0.6,
+              "n": 3,
+              "mean_p": 0.6634538434634133,
+              "observed": 1.0
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.8175407737034329,
+            "LINK/USDT": 0.7708286258488488
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 154
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 154
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 154
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "liquidity_boost": {
+          "status": "diagnostic",
+          "version": "b465020a792c",
+          "count": 154,
+          "accuracy": 0.551948051948052,
+          "direction_accuracy": 0.5915492957746479,
+          "brier": 0.5776881718916036,
+          "calibration_brier": 0.6238817048201605,
+          "log_loss": 0.9586436512580492,
+          "temperature": 1.9560485447201663,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 73,
+              "mean_p": 0.3291092122975091,
+              "observed": 0.4657534246575342
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 79,
+              "mean_p": 0.470439838600646,
+              "observed": 0.5949367088607594
+            },
+            {
+              "class": "down",
+              "lo": 0.6,
+              "n": 2,
+              "mean_p": 0.6201988458957134,
+              "observed": 0.5
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 75,
+              "mean_p": 0.14701055296290816,
+              "observed": 0.05333333333333334
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 70,
+              "mean_p": 0.2754577495407756,
+              "observed": 0.11428571428571428
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 9,
+              "mean_p": 0.4539700339516469,
+              "observed": 0.0
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 9,
+              "mean_p": 0.18339013131267262,
+              "observed": 0.3333333333333333
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 82,
+              "mean_p": 0.31481708234598305,
+              "observed": 0.23170731707317074
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 62,
+              "mean_p": 0.469512938470739,
+              "observed": 0.5967741935483871
+            },
+            {
+              "class": "up",
+              "lo": 0.6,
+              "n": 1,
+              "mean_p": 0.6010041960316819,
+              "observed": 1.0
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.594406464581651,
+            "LINK/USDT": 0.5609698792015564
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 154
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 154
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 154
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        }
+      }
+    },
+    "1440": {
+      "train": 40,
+      "calibration": 16,
+      "control": 24,
+      "models": {
+        "prior": {
+          "status": "diagnostic",
+          "version": "c8cf29e9bc38",
+          "count": 24,
+          "accuracy": 0.6666666666666666,
+          "direction_accuracy": 0.6666666666666666,
+          "brier": 0.5161143413282366,
+          "calibration_brier": 0.5971725052446821,
+          "log_loss": 0.8156688492017637,
+          "temperature": 1.230322737603638,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 24,
+              "mean_p": 0.4485335148150514,
+              "observed": 0.6666666666666666
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 24,
+              "mean_p": 0.12124830360935908,
+              "observed": 0.0
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 24,
+              "mean_p": 0.4302181815755895,
+              "observed": 0.3333333333333333
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.5161143413282366,
+            "LINK/USDT": 0.5161143413282366
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 24
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 24
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 24
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "momentum": {
+          "status": "diagnostic",
+          "version": "b6460e3495ca",
+          "count": 24,
+          "accuracy": 0.4166666666666667,
+          "direction_accuracy": 0.4166666666666667,
+          "brier": 0.5308484888482036,
+          "calibration_brier": 0.597094737902613,
+          "log_loss": 0.8338897051604205,
+          "temperature": 1.4203447465674124,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 1,
+              "mean_p": 0.39559530755144845,
+              "observed": 1.0
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 23,
+              "mean_p": 0.44768517250781664,
+              "observed": 0.6521739130434783
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 24,
+              "mean_p": 0.12422211202386631,
+              "observed": 0.0
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 24,
+              "mean_p": 0.4302631265081657,
+              "observed": 0.3333333333333333
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.5334784085627583,
+            "LINK/USDT": 0.5282185691336488
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 24
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 24
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 24
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "multiscale": {
+          "status": "diagnostic",
+          "version": "3fb9e97238a2",
+          "count": 24,
+          "accuracy": 0.2916666666666667,
+          "direction_accuracy": 0.2916666666666667,
+          "brier": 0.658619466065318,
+          "calibration_brier": 0.6677011488650448,
+          "log_loss": 1.0864349721034257,
+          "temperature": 31.99989048044998,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 24,
+              "mean_p": 0.34197191916159647,
+              "observed": 0.6666666666666666
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 24,
+              "mean_p": 0.32131847250854767,
+              "observed": 0.0
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 24,
+              "mean_p": 0.3367096083298558,
+              "observed": 0.3333333333333333
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.6590901084098967,
+            "LINK/USDT": 0.6581488237207392
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 24
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 24
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 24
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "liquidity_linear": {
+          "status": "diagnostic",
+          "version": "a21e3bd02d0f",
+          "count": 24,
+          "accuracy": 0.08333333333333333,
+          "direction_accuracy": 0.08333333333333333,
+          "brier": 1.6216796459077756,
+          "calibration_brier": 0.6679664717883412,
+          "log_loss": 8.702525903517264,
+          "temperature": 31.999880179574685,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.0,
+              "n": 16,
+              "mean_p": 0.027366492825099144,
+              "observed": 0.6875
+            },
+            {
+              "class": "down",
+              "lo": 0.2,
+              "n": 7,
+              "mean_p": 0.3047918033870235,
+              "observed": 0.5714285714285714
+            },
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 1,
+              "mean_p": 0.41176853374360534,
+              "observed": 1.0
+            },
+            {
+              "class": "flat",
+              "lo": 0.2,
+              "n": 2,
+              "mean_p": 0.3321005293807091,
+              "observed": 0.0
+            },
+            {
+              "class": "flat",
+              "lo": 0.4,
+              "n": 1,
+              "mean_p": 0.4898070997294932,
+              "observed": 0.0
+            },
+            {
+              "class": "flat",
+              "lo": 0.6,
+              "n": 6,
+              "mean_p": 0.7157286986725043,
+              "observed": 0.0
+            },
+            {
+              "class": "flat",
+              "lo": 0.8,
+              "n": 15,
+              "mean_p": 0.9839931707160913,
+              "observed": 0.0
+            },
+            {
+              "class": "up",
+              "lo": 0.0,
+              "n": 22,
+              "mean_p": 0.012192430887988054,
+              "observed": 0.36363636363636365
+            },
+            {
+              "class": "up",
+              "lo": 0.2,
+              "n": 2,
+              "mean_p": 0.270156783271301,
+              "observed": 0.0
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 1.5729978418627744,
+            "LINK/USDT": 1.6703614499527764
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 24
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 24
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 24
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        },
+        "liquidity_boost": {
+          "status": "diagnostic",
+          "version": "8fe696cd5fe3",
+          "count": 24,
+          "accuracy": 0.6666666666666666,
+          "direction_accuracy": 0.6666666666666666,
+          "brier": 0.5167055363488681,
+          "calibration_brier": 0.5975282065089544,
+          "log_loss": 0.8165418985428924,
+          "temperature": 1.41577748015377,
+          "reliability": [
+            {
+              "class": "down",
+              "lo": 0.4,
+              "n": 24,
+              "mean_p": 0.4476192888666281,
+              "observed": 0.6666666666666666
+            },
+            {
+              "class": "flat",
+              "lo": 0.0,
+              "n": 24,
+              "mean_p": 0.12153329594634861,
+              "observed": 0.0
+            },
+            {
+              "class": "up",
+              "lo": 0.4,
+              "n": 24,
+              "mean_p": 0.4308474151870232,
+              "observed": 0.3333333333333333
+            }
+          ],
+          "per_symbol_brier": {
+            "LTC/USDT": 0.5167055363488681,
+            "LINK/USDT": 0.5167055363488681
+          },
+          "policy": {
+            "taker": {
+              "scenario": "taker",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 24
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_3bps": {
+              "scenario": "maker_through_3bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 24
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            },
+            "maker_through_8bps": {
+              "scenario": "maker_through_8bps",
+              "closed": 0,
+              "attempted": 0,
+              "partial_entries": 0,
+              "balance": 10.0,
+              "net": 0.0,
+              "gross": 0,
+              "fees": 0,
+              "execution_cost": 0,
+              "pf": null,
+              "drawdown": 0.0,
+              "rejections": {
+                "expected return below conservative costs": 24
+              },
+              "breaker": "",
+              "filled_next_minute_move": null,
+              "unfilled_next_minute_move": null,
+              "days": 13,
+              "mean_daily_net": {
+                "mean": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "p": 1.0
+              },
+              "p_target_100": null,
+              "p_loss_ge_15pct": null,
+              "estimate_status": "insufficient control days or trades"
+            }
+          },
+          "net_positive_after_holm": false
+        }
+      }
+    }
+  },
+  "paired_brier_comparisons": [
+    {
+      "horizon": 1,
+      "model": "multiscale",
+      "baseline": "momentum",
+      "mean": 0.004161839785083857,
+      "lo": -0.012576885913366852,
+      "hi": 0.025929033542760358,
+      "p": 0.3170731707317073,
+      "passes_holm": false
+    },
+    {
+      "horizon": 1,
+      "model": "liquidity_linear",
+      "baseline": "multiscale",
+      "mean": -0.08139572882665462,
+      "lo": -0.1566022538449751,
+      "hi": -0.018757392859906,
+      "p": 0.9828068772491003,
+      "passes_holm": false
+    },
+    {
+      "horizon": 1,
+      "model": "liquidity_boost",
+      "baseline": "liquidity_linear",
+      "mean": 0.10222868815765551,
+      "lo": 0.03642944117405992,
+      "hi": 0.1787362526812133,
+      "p": 0.004798080767692923,
+      "passes_holm": false
+    },
+    {
+      "horizon": 5,
+      "model": "multiscale",
+      "baseline": "momentum",
+      "mean": -0.0018404903280793054,
+      "lo": -0.02680576583898077,
+      "hi": 0.02687501064067222,
+      "p": 0.5273890443822471,
+      "passes_holm": false
+    },
+    {
+      "horizon": 5,
+      "model": "liquidity_linear",
+      "baseline": "multiscale",
+      "mean": -0.46342020754038366,
+      "lo": -0.5429792335096819,
+      "hi": -0.3800646463922108,
+      "p": 1.0,
+      "passes_holm": false
+    },
+    {
+      "horizon": 5,
+      "model": "liquidity_boost",
+      "baseline": "liquidity_linear",
+      "mean": 0.4916173759312596,
+      "lo": 0.3908995536378106,
+      "hi": 0.5941365815583929,
+      "p": 0.00039984006397441024,
+      "passes_holm": true
+    },
+    {
+      "horizon": 15,
+      "model": "multiscale",
+      "baseline": "momentum",
+      "mean": -0.005554008520199697,
+      "lo": -0.014205027263943844,
+      "hi": 0.0032396307807665754,
+      "p": 0.8888444622151139,
+      "passes_holm": false
+    },
+    {
+      "horizon": 15,
+      "model": "liquidity_linear",
+      "baseline": "multiscale",
+      "mean": -0.29401132792503126,
+      "lo": -0.3544598874780595,
+      "hi": -0.23246324768127918,
+      "p": 1.0,
+      "passes_holm": false
+    },
+    {
+      "horizon": 15,
+      "model": "liquidity_boost",
+      "baseline": "liquidity_linear",
+      "mean": 0.3128963743415384,
+      "lo": 0.24620272092501852,
+      "hi": 0.3812455511469698,
+      "p": 0.00039984006397441024,
+      "passes_holm": true
+    },
+    {
+      "horizon": 30,
+      "model": "multiscale",
+      "baseline": "momentum",
+      "mean": -0.006022317362954007,
+      "lo": -0.02010266900905144,
+      "hi": 0.009487162147847141,
+      "p": 0.7768892443022791,
+      "passes_holm": false
+    },
+    {
+      "horizon": 30,
+      "model": "liquidity_linear",
+      "baseline": "multiscale",
+      "mean": -0.18175671610673616,
+      "lo": -0.21878106481691417,
+      "hi": -0.14351519166337062,
+      "p": 1.0,
+      "passes_holm": false
+    },
+    {
+      "horizon": 30,
+      "model": "liquidity_boost",
+      "baseline": "liquidity_linear",
+      "mean": 0.21166662804469014,
+      "lo": 0.16374984500155387,
+      "hi": 0.2607167111462295,
+      "p": 0.00039984006397441024,
+      "passes_holm": true
+    },
+    {
+      "horizon": 60,
+      "model": "multiscale",
+      "baseline": "momentum",
+      "mean": -0.030046966825350626,
+      "lo": -0.047950577337022265,
+      "hi": -0.01159456887408664,
+      "p": 1.0,
+      "passes_holm": false
+    },
+    {
+      "horizon": 60,
+      "model": "liquidity_linear",
+      "baseline": "multiscale",
+      "mean": -0.3297193574129603,
+      "lo": -0.4104240957336359,
+      "hi": -0.23613800499762413,
+      "p": 1.0,
+      "passes_holm": false
+    },
+    {
+      "horizon": 60,
+      "model": "liquidity_boost",
+      "baseline": "liquidity_linear",
+      "mean": 0.3607142316711104,
+      "lo": 0.2611394900832542,
+      "hi": 0.4436725103250156,
+      "p": 0.00039984006397441024,
+      "passes_holm": true
+    },
+    {
+      "horizon": 240,
+      "model": "multiscale",
+      "baseline": "momentum",
+      "mean": -0.03970922459687783,
+      "lo": -0.07998182091188713,
+      "hi": -0.0030472866229774385,
+      "p": 0.9720111955217913,
+      "passes_holm": false
+    },
+    {
+      "horizon": 240,
+      "model": "liquidity_linear",
+      "baseline": "multiscale",
+      "mean": -0.18558521552366053,
+      "lo": -0.34638756276798943,
+      "hi": -0.03982809252871736,
+      "p": 0.9896041583366654,
+      "passes_holm": false
+    },
+    {
+      "horizon": 240,
+      "model": "liquidity_boost",
+      "baseline": "liquidity_linear",
+      "mean": 0.22329889356422505,
+      "lo": 0.08618624368793516,
+      "hi": 0.3753351530178774,
+      "p": 0.0011995201919232307,
+      "passes_holm": true
+    },
+    {
+      "horizon": 1440,
+      "model": "multiscale",
+      "baseline": "momentum",
+      "mean": -0.12777097721711436,
+      "lo": -0.13689924418390853,
+      "hi": -0.11661404924993829,
+      "p": 1.0,
+      "passes_holm": false
+    },
+    {
+      "horizon": 1440,
+      "model": "liquidity_linear",
+      "baseline": "multiscale",
+      "mean": -0.9630601798424575,
+      "lo": -1.09076446530311,
+      "hi": -0.8225304327749656,
+      "p": 1.0,
+      "passes_holm": false
+    },
+    {
+      "horizon": 1440,
+      "model": "liquidity_boost",
+      "baseline": "liquidity_linear",
+      "mean": 1.1049741095589076,
+      "lo": 0.9616584584713351,
+      "hi": 1.2345117703874264,
+      "p": 0.00039984006397441024,
+      "passes_holm": true
+    }
+  ],
+  "forecast_journal_sha256": "1317bcdb440867de234c76f3b04883f6fafd2597829c843649d6331c2b53a8c7"
+}

@@ -98,3 +98,4 @@ RUN_DEMO_TESTS=1 python -m pytest -v tests/test_okx_demo.py   # OKX Demo Trading
 * [docs/WORKLOG.md](docs/WORKLOG.md) — журнал работ и результаты всех проверок
 * [Этап 26: диагностика торговли, Telegram, OKX Demo и установка на VPS](docs/OPERATIONAL_TRADING_REPORT.md)
 * [Этап 27: торговые решения, историческое воспроизведение и Shadow Trading](docs/TRADING_INTELLIGENCE_REPORT.md)
+* [Этап 28: аудит сделок, адаптивные модели и проверка издержек](docs/ADAPTIVE_TRADING_REPORT.md)

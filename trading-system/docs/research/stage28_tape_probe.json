@@ -1,0 +1,49 @@
+{
+  "seconds_requested": 180,
+  "subscriptions": [
+    [
+      "LINK-USDT",
+      "books5"
+    ],
+    [
+      "LINK-USDT",
+      "trades"
+    ],
+    [
+      "LTC-USDT",
+      "books5"
+    ],
+    [
+      "LTC-USDT",
+      "trades"
+    ]
+  ],
+  "markets": {
+    "LTC-USDT": {
+      "book_snapshots": 803,
+      "trade_messages": 59,
+      "first_book_ms": 1796976519304,
+      "last_book_ms": 1796976698508,
+      "median_spread_bps": 2.761286759629438,
+      "spread_bps_min": 2.757479663588892,
+      "spread_bps_max": 8.28614832205528,
+      "median_book_imbalance": 0.18386328555943363,
+      "taker_imbalance": 0.30342243913134737,
+      "nonoverlapping_minutes": 2,
+      "predictive_status": "coverage probe only; insufficient independent outcomes"
+    },
+    "LINK-USDT": {
+      "book_snapshots": 1011,
+      "trade_messages": 66,
+      "first_book_ms": 1796976519303,
+      "last_book_ms": 1796976698603,
+      "median_spread_bps": 2.8575510787252174,
+      "spread_bps_min": 1.428469395043688,
+      "spread_bps_max": 4.290311047551111,
+      "median_book_imbalance": 0.3347725789899935,
+      "taker_imbalance": 0.8485888270472631,
+      "nonoverlapping_minutes": 2,
+      "predictive_status": "coverage probe only; insufficient independent outcomes"
+    }
+  }
+}
