@@ -7,6 +7,7 @@ from research.fixed_lab_chart import Chart
 from research.fixed_adaptive import choose_asset, closed_context, decide as decide_adaptive
 from research.fixed_lab_signals import HORIZONS_MIN, STRATEGIES, VERSION, select_candidate, signal_factors
 from research.fixed_lab_shadow import hypotheses
+from research import fixed_adaptive_paper as execution
 from research.fixed_time import ENTRY_MAX_MS, PAYOUTS, START, SYMBOLS, SETTLE_WINDOW_MS, trade_outcome
 
 DELAY = 100
@@ -54,8 +55,9 @@ def _json(obj):
     return json.dumps(obj, allow_nan=False, separators=(",", ":"))
 
 
-def initialize_lab(db):
+def initialize_lab(db, *, active_execution=False):
     db.executescript(DDL)
+    db.executescript(execution.DDL)
     accounts = [(name, name, 100_000, 85, None) for name in STRATEGIES]
     accounts += [(name, "adaptive", 100_000, 85, mins) for name, mins in FIXED_CONTROLS.items()]
     accounts += [(f"adaptive_{payout}pct", "adaptive", 100_000, payout, None) for payout in PAYOUTS if payout != 85]
@@ -71,9 +73,17 @@ def initialize_lab(db):
                       "entry_deadline_ms": DEADLINE}
             db.execute("INSERT OR IGNORE INTO lab_accounts(id,strategy,balance,peak,stake,payout,parameters) VALUES(?,?,?,?,?,?,?)",
                        (name, strategy, START, START, stake, payout, _json(params)))
+        if active_execution:
+            for name, policy in execution.ACCOUNTS.items():
+                params = {"version": execution.VERSION, "policy": policy, "minimum_balance": MIN_CASH,
+                          "max_drawdown": .2, "entry_delay_ms": DELAY, "entry_deadline_ms": DEADLINE,
+                          "settlement_control": execution.SETTLEMENT_CONTROL}
+                db.execute("""INSERT OR IGNORE INTO lab_accounts(id,strategy,balance,peak,stake,payout,parameters)
+                              VALUES(?,?,?,?,?,?,?)""", (name, execution.STRATEGY, START, START, 100_000, 85, _json(params)))
 
 
 def _close(db, row, outcome, ts=None, price=None, *, void_reason=None):
+    execution.finish_control(db, row, bool(void_reason and void_reason != "no_tick_in_window"))
     pnl = (0 if outcome in ("VOID", "FLAT") else row["stake"] * row["payout"] // 100
            if outcome == row["direction"] else -row["stake"])
     balance = db.execute("SELECT balance,peak,max_dd FROM lab_accounts WHERE id=?", (row["account"],)).fetchone()
@@ -114,11 +124,16 @@ def match_tick(db, symbol, ts, price, lag, lower_now, *, coverage_gap=None):
                         continue
                     reason = "account_limit"
                 db.execute("UPDATE lab_bets SET state='skipped',outcome=? WHERE id=?", (reason, row["id"]))
-            elif ts >= row["expires_ms"]:
-                valid = not coverage_gap and ts - row["expires_ms"] <= SETTLE_WINDOW_MS
-                _close(db, row, trade_outcome(row["entry"], price) if valid else "VOID",
-                       ts if valid else None, price if valid else None,
-                       void_reason=None if valid else coverage_gap or "no_tick_in_window")
+            else:
+                if coverage_gap and row["account"] in execution.ACCOUNTS:
+                    db.execute("UPDATE lab_execution_control SET tick_ms=NULL,price=NULL WHERE bet_id=?", (row["id"],))
+                if ts < row["expires_ms"] or not coverage_gap:
+                    execution.record_control_tick(db, row, ts, price)
+                if ts >= row["expires_ms"]:
+                    valid = not coverage_gap and ts - row["expires_ms"] <= SETTLE_WINDOW_MS
+                    _close(db, row, trade_outcome(row["entry"], price) if valid else "VOID",
+                           ts if valid else None, price if valid else None,
+                           void_reason=None if valid else coverage_gap or "no_tick_in_window")
         labels = db.execute("""SELECT f.issued_ms,f.minutes,f.expires_ms,s.entry
             FROM lab_forecasts f JOIN lab_scans s USING(symbol,issued_ms)
             WHERE f.symbol=? AND f.outcome IS NULL AND f.expires_ms<=?""", (symbol, ts)).fetchall()
@@ -156,10 +171,11 @@ class Laboratory:
 
     def _watch(self, symbol):
         row = self.db.execute("""SELECT min(wake) FROM (
-            SELECT CASE WHEN state='queued' THEN decision_ms+? ELSE expires_ms END AS wake
-            FROM lab_bets WHERE symbol=? AND state IN ('open','queued')
+            SELECT CASE WHEN b.state='queued' THEN b.decision_ms+?
+                        WHEN a.strategy=? THEN b.expires_ms-? ELSE b.expires_ms END AS wake
+            FROM lab_bets b JOIN lab_accounts a ON a.id=b.account WHERE b.symbol=? AND b.state IN ('open','queued')
             UNION ALL SELECT min(expires_ms) FROM lab_forecasts WHERE symbol=? AND outcome IS NULL)""",
-                              (DELAY, symbol, symbol)).fetchone()
+                              (DELAY, execution.STRATEGY, SETTLE_WINDOW_MS, symbol, symbol)).fetchone()
         self.watch[symbol] = row[0]
 
     def on_tick(self, symbol, ts, price, size, lag, lower_now, upper_now, tape, fresh, coverage_gaps, shadow_books=None):
@@ -241,17 +257,22 @@ class Laboratory:
                 self.db.executemany("INSERT OR IGNORE INTO lab_forecasts VALUES(?,?,?,?,?,NULL,NULL,NULL)",
                                     [(symbol, now, m, now + m * 60_000, direction) for m in HORIZONS_MIN])
         decisions = self.decide(snapshots, now)
+        with self.db:
+            active = execution.active_decisions(self.db, snapshots, now)
         for symbol in SYMBOLS:
             self._watch(symbol)
-        set_meta(self.db, "lab_latest", {"charts": ui, "decisions": decisions, "at_ms": now})
+        set_meta(self.db, "lab_latest", {"charts": ui, "decisions": decisions, "active_execution": active, "at_ms": now})
 
     def decide(self, snapshots, now):
         with self.db:
             candidates = self.db.execute("""SELECT * FROM lab_accounts a WHERE a.stopped=0 AND a.balance>=a.stake
-                AND NOT EXISTS(SELECT 1 FROM lab_bets w WHERE w.account=a.id AND w.state IN ('open','queued')) ORDER BY a.id""").fetchall()
+                AND a.strategy<>? AND NOT EXISTS(SELECT 1 FROM lab_bets w WHERE w.account=a.id
+                AND w.state IN ('open','queued')) ORDER BY a.id""", (execution.STRATEGY,)).fetchall()
             # Rotate opportunity ordering when accounts compete for the global exposure cap.
             shift = (now // SCANS_MS) % len(candidates) if candidates else 0
-            used, exposure = self.db.execute("SELECT count(*),coalesce(sum(stake),0) FROM lab_bets WHERE state IN ('open','queued')").fetchone()
+            used, exposure = self.db.execute("""SELECT count(*),coalesce(sum(b.stake),0) FROM lab_bets b
+                JOIN lab_accounts a ON a.id=b.account WHERE a.strategy<>? AND b.state IN ('open','queued')""",
+                                             (execution.STRATEGY,)).fetchone()
             decisions = {}
             for account in candidates[shift:] + candidates[:shift]:
                 override = json.loads(account["parameters"])["fixed_override"]

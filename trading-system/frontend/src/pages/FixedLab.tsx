@@ -46,6 +46,31 @@ type AdaptiveEvaluation = {
     per_decisive: number | null; max_loss_run: number; unavailable: number }>;
   paired: Record<string, { "30m": { informative: number; adjusted_p: number | null } }>;
 };
+type ExecutionBet = Bet & {
+  reference: number; decision_ms: number; decision_to_entry_ms?: number; entry_lag?: number;
+  entry_move_bps?: number; shadow_outcome?: string; shadow_exit?: number;
+  control_outcome?: string; control_price?: number; control_pnl?: number;
+  explanation: Bet["explanation"] & { method: string; policy: string };
+};
+type ExecutionAccount = {
+  id: string; balance: number; reserved: number; net: number; wins: number; losses: number; max_dd: number;
+  voids: number; flats: number; skipped: number; stopped: number;
+};
+type ExecutionStats = {
+  decisions: Record<string, number>; informative_blocks: number; accuracy_interval?: [number, number];
+  shadow: { n: number; changed_directional_outcome: number; shadow_wins: number; execution_wins: number };
+  settlement_control: { available: number; void: number; different_outcome: number; recovered_primary_void: number;
+    counterfactual_net: number };
+  delay: Record<string, { n: number; wins: number; losses: number; net: number; mean_move_bps: number }>;
+  breakdown: Record<string, { bets: number; wins: number; losses: number; void: number; net: number }>;
+};
+type ExecutionData = {
+  accounts: ExecutionAccount[]; bets: ExecutionBet[]; calibrated_keys: number;
+  latest: Record<string, { state: string; reason: string; symbol?: string }>;
+  analysis?: Record<string, ExecutionStats>;
+  calibration_eta?: { observed_days: number; floor_days_from_empty: number; minimum_rate_per_day: number;
+    keys: Record<string, { blocks: number; per_day?: number; meets_window_capacity?: boolean; days_from_empty?: number }> };
+};
 type LabData = {
   enabled: boolean; at_ms: number;
   chart?: { price: number; regime: string; candles: Candle[]; technical: { support?: number; resistance?: number; rsi?: number; adx?: number; candle_patterns?: string[] };
@@ -59,6 +84,7 @@ type LabData = {
   last_shadow?: ShadowDecision;
   last_adaptive?: AdaptiveDecision;
   adaptive_research?: AdaptiveEvaluation;
+  active_execution?: ExecutionData;
   shadow?: { opportunities: number; metrics: Record<string, {
     wins: number; losses: number; flat: number; void: number; hold: number; net: number
   }>; paired: Record<string, { nonzero_blocks: number; adjusted_sign_p: number | null }> };
@@ -188,8 +214,88 @@ export function FixedLab({ symbol, now }: { symbol: string; now: number }) {
           `${label(key)} ${value.adjusted_sign_p == null ? `${value.nonzero_blocks} informative blocks` : `adjusted p ${fmt(value.adjusted_sign_p, 3)}`}`).join(" · ")}</p>
       </> : <Empty>Common evaluation starts after the 15-minute horizon matures.</Empty>}
     </Card>
+    {data.active_execution && <ExecutionResearch data={data.active_execution} now={now} symbol={symbol} chart={chart} />}
     <AdaptiveResearch decision={data.last_adaptive} results={data.adaptive_research} />
   </>;
+}
+
+function ExecutionResearch({ data, now, symbol, chart }: {
+  data: ExecutionData; now: number; symbol: string; chart?: LabData["chart"];
+}) {
+  const [policy, setPolicy] = useState("adaptive_paper_A");
+  const account = data.accounts.find((row) => row.id === policy);
+  const history = data.bets.filter((row) => row.account === policy);
+  const active = history.find((row) => row.state === "open" || row.state === "queued");
+  const selected = active ?? history.find((row) => row.state === "closed") ?? history[0];
+  const status = data.latest[policy];
+  const audit = data.analysis?.[policy];
+  return <Card title="A/B/C active Paper · separate experimental accounts">
+    <div className="table-wrap"><table>
+      <thead><tr><th>Policy</th><th>Equity / reserved</th><th>Net USDT</th><th>Win / loss</th><th>Accuracy</th>
+        <th>FLAT / VOID</th><th>Drawdown</th><th>State</th></tr></thead>
+      <tbody>{data.accounts.map(row => <tr key={row.id}><td>{row.id.slice(-1)}</td>
+        <td>{fmt((row.balance + row.reserved) / SCALE, 4)} / {fmt(row.reserved / SCALE, 2)}</td>
+        <td>{signed(row.net / SCALE, 4)}</td><td>{row.wins} / {row.losses}</td>
+        <td>{pct(row.wins + row.losses ? row.wins / (row.wins + row.losses) : null)}</td>
+        <td>{row.flats} / {row.voids}</td><td>{pct(row.max_dd)}</td>
+        <td>{row.stopped ? "risk stop" : label(data.latest[row.id]?.state ?? "waiting")}</td></tr>)}</tbody>
+    </table></div>
+    <label>Active execution policy <select value={policy} onChange={event => setPolicy(event.target.value)}>
+      <option value="adaptive_paper_A">A · chart</option>
+      <option value="adaptive_paper_B">B · chart + flow</option>
+      <option value="adaptive_paper_C">C · regime selector</option>
+    </select></label>
+    <div className="stats">
+      <Stat label="Available USDT" value={fmt(account ? account.balance / SCALE : null, 4)} />
+      <Stat label="Expires in" value={active?.expires_ms ? `${Math.max(0, Math.ceil((active.expires_ms - now) / 1000))}s`
+        : active ? "waiting for entry tick" : "—"} />
+      <Stat label="Calibrated keys" value={data.calibrated_keys} />
+      <Stat label="Decision to entry" value={selected?.decision_to_entry_ms == null ? "—" : `${selected.decision_to_entry_ms} ms`} />
+    </div>
+    <p>{status ? `${label(status.state)} · ${status.reason}` : "Waiting for the next decision."}</p>
+    {selected && <><p>{selected.symbol} · {selected.direction} · {selected.minutes}m · {label(selected.explanation.method)}
+      {" · "}{selected.explanation.basis}</p>
+      <details><summary>Evidence and compared expiries</summary>
+        <p>Supports · {Object.entries(selected.explanation.supporting).map(([k, v]) => `${label(k)} ${signed(v)}`).join(" · ") || "—"}</p>
+        <p>Opposes · {Object.entries(selected.explanation.opposing).map(([k, v]) => `${label(k)} ${signed(v)}`).join(" · ") || "—"}</p>
+        <p>{selected.explanation.lower_rank.map(row => `${row.minutes}m`).join(" · ")}</p>
+      </details></>}
+    {!!chart?.candles.length && <details><summary>Live chart · {symbol}</summary>
+      <CandleChart candles={chart.candles} show={DISPLAY} levels={[chart.technical.support, chart.technical.resistance]
+        .flatMap(v => v == null ? [] : [{ price: v, touches: 1 }])} />
+    </details>}
+    {!!history.length && <div className="table-wrap"><table>
+      <thead><tr><th>Asset / decision</th><th>Side / expiry</th><th>Signal / entry / exit</th><th>Entry move</th>
+        <th>Paper result</th><th>Signal-time shadow</th><th>Pre-expiry shadow</th></tr></thead>
+      <tbody>{history.slice(0, 30).map(row => <tr key={row.id}><td>{row.symbol} · {time(row.decision_ms)}</td>
+        <td>{row.direction} · {row.minutes}m · {time(row.expires_ms)}</td>
+        <td>{fmt(row.reference, 4)} / {fmt(row.entry, 4)} / {fmt(row.exit, 4)}</td><td>{fmt(row.entry_move_bps)} bp</td>
+        <td>{row.outcome ?? row.state}{row.void_reason ? ` · ${label(row.void_reason)}` : ""}
+          {row.pnl == null ? "" : ` · ${signed(row.pnl / SCALE, 4)}`}</td>
+        <td>{row.shadow_outcome ?? "—"} · {fmt(row.shadow_exit, 4)}</td>
+        <td>{row.control_outcome ?? "—"} · {fmt(row.control_price, 4)}</td></tr>)}</tbody>
+    </table></div>}
+    {audit && <details><summary>Execution statistics and matched comparisons</summary>
+      <p>{Object.entries(audit.decisions).map(([key, count]) => `${label(key)} ${count}`).join(" · ")}</p>
+      <p>Paired directional outcomes {audit.shadow.n} · changed {audit.shadow.changed_directional_outcome}
+        {" · "}shadow wins {audit.shadow.shadow_wins} · executed wins {audit.shadow.execution_wins}</p>
+      <p>Pre-expiry control · available {audit.settlement_control.available} · VOID {audit.settlement_control.void}
+        {" · "}counterfactual net {signed(audit.settlement_control.counterfactual_net / SCALE, 4)} USDT</p>
+      <p>{audit.informative_blocks} informative blocks · {audit.accuracy_interval ?
+        audit.accuracy_interval.map(v => pct(v)).join(" – ") : "confidence interval pending"}</p>
+      {Object.entries(audit.delay).map(([band, row]) => <p key={band}>{band} · {row.n} closed · {row.wins}/{row.losses}
+        {" · "}mean entry move {fmt(row.mean_move_bps)} bp · net {signed(row.net / SCALE, 4)} USDT</p>)}
+      {Object.entries(audit.breakdown).map(([key, row]) => <p key={key}>{label(key)} · {row.wins}/{row.losses}
+        {" · "}VOID {row.void} · net {signed(row.net / SCALE, 4)} USDT</p>)}
+    </details>}
+    {data.calibration_eta && <details><summary>Calibration collection by regime, method, direction and horizon</summary>
+      <p>{fmt(data.calibration_eta.observed_days, 2)} observed days · theoretical minimum {data.calibration_eta.floor_days_from_empty} calendar days
+        {" · "}required rate {fmt(data.calibration_eta.minimum_rate_per_day)} blocks/day for each key</p>
+      {Object.entries(data.calibration_eta.keys).map(([key, row]) => <p key={key}>{label(key)}
+        {" · "}{row.blocks} blocks · {row.per_day == null ? "rate pending" :
+          row.meets_window_capacity ? `about ${fmt(row.days_from_empty, 1)} days from empty` : "below the fixed window rate"}</p>)}
+    </details>}
+  </Card>;
 }
 
 function AdaptiveResearch({ decision, results }: { decision?: AdaptiveDecision; results?: AdaptiveEvaluation }) {

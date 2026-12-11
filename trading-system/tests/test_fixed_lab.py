@@ -8,6 +8,7 @@ import pytest
 from research.deriv_demo import demo_url
 from research.fixed_adaptive import closed_context, decide, horizons, neutral_rsi
 from research.fixed_adaptive_eval import evaluate as evaluate_adaptive
+from research.fixed_adaptive_paper import ACCOUNTS, active_decisions
 from research.fixed_lab import DELAY, Laboratory, cancel_queued, initialize_lab, match_tick, sweep
 from research.fixed_lab_chart import COLUMNS, Chart
 from research.fixed_lab_models import DAY_MS, embargoed
@@ -180,6 +181,53 @@ def test_adaptive_v2_distinguishes_ev_horizon_objectives_and_incomplete_calibrat
     chosen, ranks, variants, _, _, rule = horizons("strong_up", "chart", .8, snap, calibrated)
     assert rule == "persistence_rank" and chosen == 8
     assert variants["ev"] is None and ranks[15]["probabilities"] is None
+
+
+def test_active_abc_executes_frozen_signals_and_preserves_ledgers(tmp_path):
+    from research.fixed_execution_report import execution_report
+
+    with closing(open_db(tmp_path)) as db:
+        initialize(db)
+        initialize_lab(db)
+        old = [tuple(r) for r in db.execute("SELECT * FROM lab_accounts ORDER BY id")]
+        initialize_lab(db, active_execution=True)
+        bins = {h: {"persistence_rank": 1 / (1 + abs(h - 2)), "probabilities": None, "ev": None}
+                for h in HORIZONS_MIN}
+        choice = dict(minutes=2, direction="UP", horizons=bins, method="flow", reason="fixture threshold passed",
+                      rank_method="persistence_rank", persistence_minutes=2, score=.71, supports=["flow"], opposes=[])
+        stamp = 200_000
+        snap = {"observed_tick_ms": stamp - 50, "adaptive_research": {
+            "chosen": ["C"], "policies": {"C": choice}, "version": "fixed-adaptive-v2",
+            "reference_price": 100., "regime": "impulse", "scores": {"flow": .71}, "evidence": {"lag_ms": 50}}}
+        with db:
+            assert active_decisions(db, {"BTC-USDT": snap}, stamp)["adaptive_paper_C"]["state"] == "queued"
+            assert active_decisions(db, {"BTC-USDT": snap}, stamp + 10_000)["adaptive_paper_C"]["state"] == "busy"
+        assert db.execute("SELECT count(*) FROM lab_bets").fetchone()[0] == 1
+        match_tick(db, "BTC-USDT", stamp + DELAY - 1, 99.99, 100, stamp + DELAY - 1)
+        assert db.execute("SELECT state FROM lab_bets").fetchone()[0] == "queued"
+        fill = stamp + 250
+        match_tick(db, "BTC-USDT", fill, 100.01, 50, fill + 50)
+        expiry = fill + 120_000
+        with closing(open_db(tmp_path)) as recovered:
+            initialize_lab(recovered, active_execution=True)
+            assert Laboratory(recovered, {}, {}).watch["BTC-USDT"] == expiry - 2000
+            assert active_decisions(recovered, {"BTC-USDT": snap}, stamp + 11_000)["adaptive_paper_C"]["state"] == "busy"
+            recovered.commit()
+            match_tick(recovered, "BTC-USDT", expiry - 100, 99.9, 50, expiry - 50)
+            match_tick(recovered, "BTC-USDT", expiry + 100, 100.05, 50, expiry + 150)
+            match_tick(recovered, "BTC-USDT", expiry + 100, 90, 50, expiry + 150)
+        initialize_lab(db, active_execution=True)
+        assert tuple(db.execute("SELECT reference,entry,expires_ms,exit,pnl FROM lab_bets").fetchone()) == (
+            100., 100.01, expiry, 100.05, 85000)
+        assert tuple(db.execute("SELECT outcome,pnl FROM lab_execution_control").fetchone()) == ("DOWN", -100000)
+        assert db.execute("SELECT balance FROM lab_accounts WHERE id='adaptive_paper_C'").fetchone()[0] == START + 85000
+        assert [tuple(r) for r in db.execute("SELECT * FROM lab_accounts ORDER BY id") if r["id"] not in ACCOUNTS] == old
+        assert [r[0] for r in db.execute("SELECT DISTINCT balance FROM accounts")] == [START]
+        report = execution_report(db)["adaptive_paper_C"]
+        assert report["settlement_control"]["different_outcome"] == 1 and report["accuracy"] == 1
+    panel = summary_lab(tmp_path, "BTC-USDT")
+    assert len(panel["accounts"]) == 23 and len(panel["active_execution"]["accounts"]) == 3
+    assert panel["active_execution"]["bets"][0]["decision_to_entry_ms"] == 250
 
 
 def test_shadow_uses_observed_depth_and_pairs_same_complete_opportunities():

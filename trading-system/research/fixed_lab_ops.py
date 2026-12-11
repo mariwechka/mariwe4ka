@@ -12,6 +12,8 @@ from research.fixed_time import open_db, set_meta
 from research.fixed_lab_models import DAY_MS, fit_day
 from research.fixed_lab_shadow import audit as audit_shadow
 from research.fixed_adaptive_eval import DAY, MATURE, calibrate, evaluate, read_cohort
+from research.fixed_adaptive_paper import STRATEGY as EXECUTION
+from research.fixed_execution_report import calibration_eta, execution_report
 
 LOG = logging.getLogger(__name__)
 PERIODS = {"15min": 900_000, "hour": 3_600_000, "daily": DAY_MS}
@@ -21,7 +23,7 @@ def _rows(db, query, args=()):
     return [dict(row) for row in db.execute(query, args)]
 
 
-def scoreboard(db):
+def scoreboard(db, *, active=False):
     return _rows(db, """
         WITH stats AS (
           SELECT account,count(*) FILTER(WHERE state='closed') AS closed,
@@ -40,8 +42,8 @@ def scoreboard(db):
          coalesce(s.flats,0) AS flats,coalesce(s.voids,0) AS voids,coalesce(s.net,0) AS net,
          coalesce(s.reserved,0) AS reserved,coalesce(s.skipped,0) AS skipped,s.average_minutes,
          CASE WHEN s.wins+s.losses>=20 AND s.gross_loss>0 THEN 1.0*s.gross_win/s.gross_loss END AS profit_factor
-        FROM lab_accounts a LEFT JOIN stats s ON s.account=a.id ORDER BY a.id
-    """)
+        FROM lab_accounts a LEFT JOIN stats s ON s.account=a.id WHERE (a.strategy=?)=? ORDER BY a.id
+    """, (EXECUTION, int(active)))
 
 
 def _meta(db, key, fallback=None):
@@ -52,8 +54,10 @@ def _meta(db, key, fallback=None):
 def breakdown(db):
     return _rows(db, """SELECT symbol,minutes,regime,count(*) AS bets,
                        count(*) FILTER(WHERE pnl<0) AS losses,coalesce(sum(pnl),0) AS pnl
-                       FROM lab_bets WHERE state='closed' GROUP BY symbol,minutes,regime
-                       ORDER BY bets DESC LIMIT 100""")
+                       FROM lab_bets WHERE state='closed' AND account NOT IN (
+                           SELECT id FROM lab_accounts WHERE strategy=?)
+                       GROUP BY symbol,minutes,regime
+                       ORDER BY bets DESC LIMIT 100""", (EXECUTION,))
 
 
 def summary_lab(root, symbol):
@@ -63,7 +67,8 @@ def summary_lab(root, symbol):
         current = _meta(db, "lab_latest", {})
         wagers = _rows(db, """SELECT id,account,symbol,decision_ms,minutes,direction,stake,payout,model,regime,
             state,entry_ms,entry,expires_ms,exit_ms,exit,outcome,pnl,balance_after,evidence,void_reason
-            FROM lab_bets WHERE state IN ('open','closed','skipped') ORDER BY id DESC LIMIT 80""")
+            FROM lab_bets WHERE account NOT IN (SELECT id FROM lab_accounts WHERE strategy=?)
+              AND state IN ('open','closed','skipped') ORDER BY id DESC LIMIT 80""", (EXECUTION,))
         for row in wagers:
             evidence = json.loads(row.pop("evidence"))
             row["explanation"] = {key: evidence[key] for key in (
@@ -76,7 +81,9 @@ def summary_lab(root, symbol):
               FROM lab_forecasts WHERE symbol=? GROUP BY minutes ORDER BY minutes""", (symbol,))
         reports = _rows(db, "SELECT kind,max(bucket) AS latest FROM lab_reports GROUP BY kind")
         void_reasons = _rows(db, """SELECT coalesce(void_reason,'legacy_unclassified') AS reason,count(*) AS count
-                                    FROM lab_bets WHERE outcome='VOID' GROUP BY 1 ORDER BY 2 DESC""")
+                                    FROM lab_bets WHERE outcome='VOID'
+                                      AND account NOT IN (SELECT id FROM lab_accounts WHERE strategy=?)
+                                    GROUP BY 1 ORDER BY 2 DESC""", (EXECUTION,))
         shadow = db.execute("""SELECT issued_ms,json_extract(data,'$.shadow') AS decision
                                FROM lab_scans WHERE symbol=? AND issued_ms>?
                                AND json_extract(data,'$.shadow') IS NOT NULL
@@ -87,6 +94,7 @@ def summary_lab(root, symbol):
                                  AND json_extract(data,'$.adaptive_research') IS NOT NULL
                                  ORDER BY issued_ms DESC LIMIT 1""",
                               (symbol, (current.get("at_ms") or 0) - 120_000)).fetchone()
+        active = execution_summary(db, current)
         return {"enabled": True, "chart": current.get("charts", {}).get(symbol), "at_ms": current.get("at_ms"),
                 "decisions": current.get("decisions", {}), "accounts": scoreboard(db), "bets": wagers,
                 "horizons": ranges, "models": _meta(db, "lab_model_status", {}),
@@ -95,7 +103,31 @@ def summary_lab(root, symbol):
                 "last_shadow": {**json.loads(shadow["decision"]), "issued_ms": shadow["issued_ms"]} if shadow else None,
                 "adaptive_research": _meta(db, "lab_adaptive_evaluation"),
                 "last_adaptive": {**json.loads(adaptive["decision"]), "issued_ms": adaptive["issued_ms"]}
-                                 if adaptive else None}
+                                 if adaptive else None,
+                "active_execution": active}
+
+
+def execution_summary(db, current):
+    accounts = scoreboard(db, active=True)
+    if not accounts:
+        return None
+    bets = _rows(db, """SELECT b.id,b.account,b.symbol,b.reference,b.decision_ms,b.entry_ms,b.entry_lag,
+                           b.entry,b.direction,b.minutes,b.expires_ms,b.exit_ms,b.exit,b.state,b.outcome,b.pnl,
+                           b.balance_after,b.void_reason,b.model,b.evidence,b.regime,
+                           b.entry_ms-b.decision_ms AS decision_to_entry_ms,
+                           (b.entry/b.reference-1)*10000 AS entry_move_bps,
+                           c.outcome AS control_outcome,c.price AS control_price,c.tick_ms AS control_ms,
+                           c.pnl AS control_pnl,f.outcome AS shadow_outcome,f.exit AS shadow_exit
+                       FROM lab_bets b JOIN lab_accounts a ON a.id=b.account
+                       LEFT JOIN lab_execution_control c ON c.bet_id=b.id
+                       LEFT JOIN lab_forecasts f ON (f.symbol,f.issued_ms,f.minutes)=(b.symbol,b.decision_ms,b.minutes)
+                       WHERE a.strategy=?
+                       ORDER BY (b.state IN ('open','queued')) DESC,b.id DESC LIMIT 120""", (EXECUTION,))
+    for row in bets:
+        row["explanation"] = json.loads(row.pop("evidence"))
+    return {"accounts": accounts, "bets": bets, "latest": current.get("active_execution", {}),
+            "analysis": _meta(db, "lab_execution_analysis"), "calibration_eta": _meta(db, "lab_execution_eta"),
+            "calibrated_keys": (_meta(db, "lab_adaptive_calibration", {}) or {}).get("eligible", 0)}
 
 
 def reports(root, stamp):
@@ -111,7 +143,9 @@ def reports(root, stamp):
                                        count(*) FILTER(WHERE outcome='VOID') AS voids
                                     FROM lab_forecasts WHERE issued_ms>=? AND issued_ms<?""", (bucket - period, bucket))
             out = {"activity": activity[0], "captured_ms": stamp, "accounts": scoreboard(db), "breakdown": breakdown(db),
-                   "models": _meta(db, "lab_model_status", {}).get("through_ms")}
+                   "models": _meta(db, "lab_model_status", {}).get("through_ms"),
+                   "active_execution": {"accounts": scoreboard(db, active=True),
+                                        "analysis": _meta(db, "lab_execution_analysis")}}
             with db:
                 db.execute("INSERT OR IGNORE INTO lab_reports VALUES(?,?,?)", (kind, bucket, json.dumps(out)))
 
@@ -194,6 +228,28 @@ async def maintain_adaptive(root, models):
         except Exception:
             LOG.exception("Fixed Time adaptive research failed")
         await asyncio.sleep(120)
+
+
+async def maintain_execution(root):
+    from contextlib import closing
+    last_eta = 0
+    while True:
+        stamp = int(time.time() * 1000)
+        try:
+            def snapshot():
+                with closing(open_db(root, readonly=True)) as db:
+                    return execution_report(db)
+            result = await asyncio.to_thread(snapshot)
+            with closing(open_db(root)) as db:
+                set_meta(db, "lab_execution_analysis", result)
+            if stamp - last_eta >= 600_000:
+                eta = await asyncio.to_thread(calibration_eta, root, stamp)
+                with closing(open_db(root)) as db:
+                    set_meta(db, "lab_execution_eta", eta)
+                last_eta = stamp
+        except Exception:
+            LOG.exception("Fixed Time execution reporting failed")
+        await asyncio.sleep(60)
 
 
 async def maintain_backups(root):

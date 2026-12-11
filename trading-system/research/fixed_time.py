@@ -248,7 +248,7 @@ async def run(root):
     import fcntl
     from research.fixed_time_models import refresh
     from research.fixed_lab import Laboratory, cancel_queued, initialize_lab
-    from research.fixed_lab_ops import maintain, maintain_adaptive, maintain_backups, maintain_shadow
+    from research.fixed_lab_ops import maintain, maintain_adaptive, maintain_backups, maintain_execution, maintain_shadow
 
     path = Path(root)
     path.mkdir(parents=True, exist_ok=True)
@@ -258,7 +258,7 @@ async def run(root):
     with (path / "fixed_time.lock").open("a") as lock, closing(open_db(path)) as db:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         initialize(db)
-        initialize_lab(db)
+        initialize_lab(db, active_execution=True)
         resolve(db)
         cancel_queued(db, "process_restart")
         models = {}
@@ -270,7 +270,8 @@ async def run(root):
         tasks = [asyncio.create_task(clock.run()), asyncio.create_task(refresh(path, models)),
                  asyncio.create_task(maintain(path, lab_models)), asyncio.create_task(maintain_backups(path)),
                  asyncio.create_task(refresh_context(clients, seed)), asyncio.create_task(maintain_shadow(path)),
-                 asyncio.create_task(maintain_adaptive(path, adaptive_models))]
+                 asyncio.create_task(maintain_adaptive(path, adaptive_models)),
+                 asyncio.create_task(maintain_execution(path))]
         try:
             gap_reason = "process_gap"
             while True:
