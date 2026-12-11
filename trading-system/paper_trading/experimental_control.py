@@ -125,6 +125,7 @@ async def overview(db) -> dict:
 
 async def report(db, run: int) -> dict:
     from paper_trading.activity import report_prefix
+    from paper_trading.incidents import trade_results
 
     data = await overview(db)
     data["accounts"] = [account for account in data["accounts"] if account["run"] == run]
@@ -137,4 +138,5 @@ async def report(db, run: int) -> dict:
     data["trades"] = [{"id": t.id, "account_id": t.account_id, "symbol": t.symbol, "entry_ts": t.entry_ts,
                        "exit_ts": t.exit_ts, "pnl": t.pnl, "fees": t.fees, "slippage": t.slippage_cost,
                        "open_reason": t.reason_open, "close_reason": t.reason_close, "detail": t.detail} for t in trades]
+    data["incident_comparison"] = trade_results(trades)
     return data

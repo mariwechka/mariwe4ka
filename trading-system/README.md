@@ -101,3 +101,4 @@ RUN_DEMO_TESTS=1 python -m pytest -v tests/test_okx_demo.py   # OKX Demo Trading
 * [Этап 28: аудит сделок, адаптивные модели и проверка издержек](docs/ADAPTIVE_TRADING_REPORT.md)
 * [Этап 29: экономический порог, горизонты и контрольные портфели](docs/ECONOMIC_EDGE_REPORT.md)
 * [Этап 30 — синхронизация OKX, проверка восстановления и локальный релиз](docs/FINAL_RELEASE_REPORT.md)
+* [Этап 31 — автозапуск Windows, мониторинг и суточные отчёты](docs/AUTONOMOUS_OPERATION_REPORT.md)

@@ -235,6 +235,15 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
         from paper_trading.experimental_control import STATUS_KEY
         experimental = await db.kv_get(STATUS_KEY, {}) if out["database"] == "ok" else {}
         out["experimental"] = ("ok" if 0 <= time.time() * 1000 - experimental.get("heartbeat_ms", 0) < 60_000 else "stale")
+        quote_age = time.time() * 1000 - experimental.get("quote_ms", 0)
+        out["experimental_watch"] = {
+            "feed": "ok" if 0 <= quote_age <= 15_000 else "stale",
+            "clock": (experimental.get("clock") or {}).get("state", "unknown"),
+            "protection": "unknown" if out["experimental"] != "ok" or "protection" not in experimental
+            else "degraded" if experimental["protection"] else "ok",
+            "daily_reports": experimental.get("daily_reports", "unknown"),
+            "report_day": experimental.get("report_day"),
+        }
         quotes = ws.get("protective_quotes") or {}
         out["paper_protection"] = (
             "unknown" if out["worker"] != "ok" or ws.get("mode") != "paper" or not quotes

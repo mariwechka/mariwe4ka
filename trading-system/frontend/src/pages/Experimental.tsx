@@ -16,6 +16,7 @@ type Account = {
   stats: {
     equity?: number; net?: number; fees?: number; slippage?: number; funding?: number; drawdown?: number; days_left_main?: number;
     trade_count?: number; profit_factor?: number | null; progress?: number;
+    incident_comparison?: { clean_closed: number; clean_net: number };
     signal?: { symbol: string; category: string; reason: string };
     forecast?: { symbol: string; target: string; regime: string; timeframe: string };
     forecast_quality?: { resolved: number; correct: number };
@@ -27,6 +28,7 @@ type Overview = {
   status: { heartbeat_ms?: number; quote_ms?: number; feed?: string; universe?: Instrument[];
     started_ms?: number; discovery?: { seen: number; eligible: number; excluded: Record<string, number> };
     clock?: { state: string; offset_ms?: number; uncertainty_ms?: number } | null;
+    protection?: Record<string, string>; daily_reports?: string;
     disk?: { free_bytes: number; warning: boolean } };
 };
 
@@ -34,7 +36,7 @@ type Activity = {
   run: number; instruments: number; assessed: number; signals: number; accepted: number; executed: number; rejected: number;
   reasons: [string, number][];
   by_account: Record<string, [string, number][]>;
-  last_trade: { symbol: string; entry_ts: number; exit_ts: number | null; pnl: number | null } | null;
+  last_trade: { symbol: string; entry_ts: number; exit_ts: number | null; pnl: number | null; technical_incidents?: string[] } | null;
   recent_signals: { account: string; symbol: string; observed_ms: number; direction: number; horizon_ms: number;
     probability: number | null; sample: number; expected_move_pct: number | null; planned_move_pct: number | null;
     cost_pct: number | null; expected_net_pct: number | null; outcome: number | null; reason: string;
@@ -45,10 +47,19 @@ type Activity = {
         expected_move: number | null; expected_net: number | null; uncertainty: number | null }>;
       results: Record<string, { entry: number; exit: number; mfe: number; mae: number; net: number | null; class: string }>;
     } }[];
-  daily: { day: number; milestone: boolean; accounts: { net: number }[] }[];
+  daily: { day: number; milestone: boolean; worker_uptime_ms?: number | null; accounts: DailyAccount[] }[];
   intelligence?: { window_hours: number;
     accounts: Record<string, { evaluations: number; raw_triggers: number; raw_directional_targets: number; transitions: number; passed: Record<string, number> }>;
     quality: Record<string, { resolved: number; scored: number; brier: number | null; shadow: number; mean_shadow_net: number | null }> };
+};
+
+type DailyAccount = {
+  name: string; net: number; closed: number; closed_fees: number; equity: number | null; start_balance?: number;
+  clean_closed?: number; clean_net?: number; win_rate?: number | null; profit_factor?: number | null;
+  max_drawdown_sampled?: number | null; progress?: number | null; target?: number;
+  costs?: { fees: number; funding: number; slippage: number };
+  forecast_quality?: Record<string, { resolved: number; scored: number; brier: number | null }>;
+  technical_incidents?: Record<string, number>;
 };
 
 function TradingActivity({ run, accounts, status }: { run: number; accounts: Account[]; status: Overview["status"] }) {
@@ -57,6 +68,7 @@ function TradingActivity({ run, accounts, status }: { run: number; accounts: Acc
   const time = (ms?: number | null) => ms ? new Date(ms).toLocaleString() : "—";
   const value = (v: number | null) => v === null ? "—" : pct(v);
   const positions = accounts.filter((account) => account.position.symbol);
+  const classified = accounts.filter((account) => account.stats.incident_comparison);
   return <Card title="Trading Activity">
     <ErrorLine error={request.error} />
     <div className="stats">
@@ -70,12 +82,18 @@ function TradingActivity({ run, accounts, status }: { run: number; accounts: Acc
           status.clock ? "Quotes blocked until time is verified" : undefined} />
       <Stat label="Worker uptime" value={status.started_ms ? `${fmt(Math.max(0, Date.now() - status.started_ms) / 3600000, 1)} h` : "—"} />
       <Stat label="Last virtual trade" value={a?.last_trade?.symbol ?? "—"} sub={time(a?.last_trade?.exit_ts ?? a?.last_trade?.entry_ts)} />
+      <Stat label="Position protection" value={status.protection ? Object.keys(status.protection).length ? "Degraded" : "Monitoring" : "—"}
+        sub={Object.values(status.protection ?? {}).join(", ")} />
+      <Stat label="Daily reporting" value={status.daily_reports ?? "—"} />
       <Stat label="Open positions" value={positions.length} sub={positions.map((p) => p.position.symbol).join(", ")} />
       <Stat label="Realized net" value={signed(accounts.reduce((sum, account) => sum + (account.stats.net ?? 0), 0))} />
+      <Stat label="Realized net · without incidents" value={classified.length === accounts.length && accounts.length
+        ? signed(classified.reduce((sum, account) => sum + (account.stats.incident_comparison?.clean_net ?? 0), 0), 4) : "—"} />
       <Stat label="Fees and funding" value={fmt(accounts.reduce((sum, account) => sum + (account.stats.fees ?? 0) + (account.stats.funding ?? 0), 0), 4)} />
       <Stat label="Disk free" value={status.disk ? `${fmt(status.disk.free_bytes / 1073741824, 1)} GiB` : "—"}
         sub={status.disk?.warning ? "Low disk space" : undefined} />
     </div>
+    {!!a?.last_trade?.technical_incidents?.length && <p>Last trade incident · {a.last_trade.technical_incidents.join(", ")}</p>}
     {a && <p>{a.reasons.length ? a.reasons.map(([reason, count]) => `${reason} × ${count}`).join(" · ") : "No recorded refusals in the last hour."}</p>}
     {!!Object.keys(a?.by_account ?? {}).length && <details><summary>Breakdown by account</summary>
       {Object.entries(a?.by_account ?? {}).map(([account, reasons]) => <p key={account}>{account} · {reasons.map(([reason, count]) =>
@@ -92,8 +110,22 @@ function TradingActivity({ run, accounts, status }: { run: number; accounts: Acc
       </tr>)}</tbody>
     </table></div>}
     {!!a?.daily.length && <details><summary>Daily reports · {a.daily.length}</summary>
-      {a.daily.map((r) => <p key={r.day}>Day {r.day}{r.milestone ? " milestone" : ""} · net {
-        signed(r.accounts.reduce((sum, account) => sum + account.net, 0))}</p>)}
+      {a.daily.map((r) => <details key={r.day}>
+        <summary>Day {r.day}{r.milestone ? " milestone" : ""} · net {
+          signed(r.accounts.reduce((sum, account) => sum + account.net, 0))}</summary>
+        <p>Worker uptime at cutoff · {r.worker_uptime_ms == null ? "—" : `${fmt(r.worker_uptime_ms / 3600000, 2)} h`}</p>
+        {r.accounts.map((day) => <div key={day.name}>
+          <h4>{day.name}</h4>
+          <p>Capital {fmt(day.start_balance)} → {fmt(day.equity)} USDT · target {fmt(day.target)} USDT · progress {pct(day.progress)}</p>
+          <p>Closed {day.closed} · net {signed(day.net, 4)} · without incidents {day.clean_closed ?? "—"} · net {
+            day.clean_net == null ? "—" : signed(day.clean_net, 4)} · win rate {pct(day.win_rate)} · PF {fmt(day.profit_factor)} · drawdown {pct(day.max_drawdown_sampled)}</p>
+          <p>Fees {fmt(day.costs?.fees ?? day.closed_fees, 4)} · slippage {fmt(day.costs?.slippage, 4)} · funding {fmt(day.costs?.funding, 4)} USDT</p>
+          <p>Incidents · {Object.entries(day.technical_incidents ?? {}).map(([code, count]) => `${code} × ${count}`).join(", ") || "—"}</p>
+          {!!day.forecast_quality && <details><summary>Forecast quality</summary>
+            {Object.entries(day.forecast_quality).map(([h, q]) => <p key={h}>{h}m · {q.resolved} resolved · {q.scored} scored · Brier {fmt(q.brier, 4)}</p>)}
+          </details>}
+        </div>)}
+      </details>)}
     </details>}
     {a?.intelligence && <>
       <details><summary>Signal funnel · last 24 hours</summary>

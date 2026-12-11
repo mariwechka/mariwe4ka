@@ -16,14 +16,14 @@ from backend import state as trading_state
 from core.types import TF_SECONDS
 from database.models import KV, ResearchHypothesis, VirtualAccount, VirtualTrade
 from market_data.quality import validate_candles
-from paper_trading import activity, intelligence
+from paper_trading import activity, incidents, intelligence
 from paper_trading.entry import ENTRY_WINDOW_MS, MIN_DAILY_TURNOVER, capital_check, market_gate, plan_entry, transition, trigger_inputs
 from paper_trading.experimental_control import ACTIVE, ALWAYS_VIRTUAL, KIND, STATUS_KEY, command_key, latest_run, strategy_version
 from research.challenge import HORIZONS, MAIN_DAYS, TARGET
 from research.market import FEES, MAX_FUTURE_MS, OKXPublic, fresh_book as fresh
 from research.okx_clock import OKXClock
 from research.strategies import Features, SPECS, run_spec
-from research.virtual import close_position, config_hash, equity, event, now_ms, open_position, protective_check, save
+from research.virtual import close_position, config_hash, equity, event, now_ms, open_position, protection_reason, save
 from risk_management.engine import RiskEngine, RiskLimits, RiskState
 
 log = logging.getLogger(__name__)
@@ -84,6 +84,11 @@ class ExperimentalWorker:
         self.last_quote_ms = self.started_ms
         self.disk: dict = {}
         self.ops: asyncio.Task | None = None
+        self.protection: dict[int, str] = {}
+        self.incident_written: dict[tuple[int, str], int] = {}
+        self.previous_heartbeat: int | None = None
+        self.report_monitor = "pending"
+        self.report_day = 0
 
     async def scan(self, limits: RiskLimits) -> None:
         rows = {}
@@ -156,8 +161,20 @@ class ExperimentalWorker:
         alerts = await self.db.kv_get("experimental_alerts", {})
         quote_age = now_ms() - self.last_quote_ms
         problems = {"disk": self.disk["warning"], "okx_websocket": bool(self.feeds) and quote_age > 120_000}
+        problems["position_protection"] = bool(self.protection)
         if self.clock is not None:
             problems["okx_clock"] = self.clock.status()["state"] == "unavailable"
+        run = await latest_run(self.db)
+        self.report_monitor = "ok"
+        if run:
+            try:
+                self.report_day, missing_reports = await activity.build_daily_reports(self.db, run)
+                if missing_reports:
+                    self.report_monitor = "overdue"
+            except Exception:
+                self.report_monitor = "error"
+                log.exception("experimental daily report generation failed")
+        problems["daily_reports"] = self.report_monitor != "ok"
         for problem, raised in problems.items():
             alerted = alerts.get(problem, 0)
             if raised and (not alerted or now_ms() - alerted >= 3_600_000):
@@ -167,8 +184,7 @@ class ExperimentalWorker:
                 await self.bus.publish("experimental_status", {"mode": ALWAYS_VIRTUAL, "recovered": problem})
                 alerts.pop(problem)
         await self.db.kv_set("experimental_alerts", alerts)
-        if run := await latest_run(self.db):
-            await activity.build_daily_reports(self.db, run)
+        if run:
             await intelligence.score_recent(self.db, self.market)
 
     async def _run_ops(self) -> None:
@@ -220,6 +236,50 @@ class ExperimentalWorker:
         await self.bus.publish(f"experimental_{kind}", {"mode": ALWAYS_VIRTUAL, "account": acc.name,
                                                         "run": acc.run, **fields})
 
+    async def _protection_incident(self, acc, code: str, detail: str, since: int | None = None) -> None:
+        position = acc.position
+        stamp = max(now_ms(), position["entry_ts"])
+        key = position["trade_id"], code
+        if key not in self.incident_written or stamp - self.incident_written[key] >= 60_000:
+            await incidents.annotate_trade(self.db, position["trade_id"], acc.id, position["symbol"], position["entry_ts"],
+                                           code, max(position["entry_ts"], since if since is not None else stamp),
+                                           stamp, detail)
+            self.incident_written[key] = stamp
+
+    async def _record_quote_gap(self, acc) -> None:
+        code = "clock_sync" if self.clock is not None and self.clock.status()["state"] == "unavailable" else "market_data_gap"
+        self.protection[acc.id] = code
+        await self._protection_incident(acc, code, "No usable quote for position protection")
+
+    async def _protect(self, acc, pos, trigger, limits) -> float | None:
+        key = pos["symbol"], pos["market"]
+        quote = self.quotes.get(key)
+        if not fresh(quote):
+            try:
+                quote = await asyncio.wait_for(self.market.book(*key), timeout=5)
+            except (TimeoutError, OSError, RuntimeError, KeyError, IndexError, ValueError):
+                quote = None
+        if not fresh(quote):
+            await self._record_quote_gap(acc)
+            return None
+        mark = quote["bids"][0][0] if pos["dir"] > 0 else quote["asks"][0][0]
+        if limits.trailing_stop and "stop_distance" in pos:
+            candidate = mark - pos["dir"] * pos["stop_distance"]
+            if (candidate - pos["stop"]) * pos["dir"] > 0:
+                acc.position = {**pos, "stop": candidate}
+        if why := pos.get("protection_exit") or protection_reason(acc.position, trigger if fresh(trigger) else quote):
+            if "protection_exit" not in pos:
+                # Keep a confirmed trigger across partial fills, disconnects and process restarts.
+                acc.position = {**acc.position, "protection_exit": why}
+                await save(self.db, acc)
+            self.protection.pop(acc.id, None)
+            if not await close_position(self.db, self.market, acc, why, limits.max_slippage_bps,
+                                        on_book_failure=lambda: self._record_quote_gap(acc)) and acc.position:
+                self.protection.setdefault(acc.id, "protection_execution")
+                return mark
+        self.protection.pop(acc.id, None)
+        return mark
+
     async def step(self, acc, current_limits: RiskLimits, control: dict, global_kill: bool = False,
                    trigger: dict | None = None) -> None:
         mode = control.get("action")
@@ -236,25 +296,17 @@ class ExperimentalWorker:
         started = acc.started_at.replace(tzinfo=acc.started_at.tzinfo or timezone.utc)
         elapsed = time.time() - started.timestamp()
         pos = dict(acc.position)
-        quote = self.quotes.get((pos["symbol"], pos["market"])) if pos else None
-        mark = None
-        if pos:
-            if not fresh(quote):
-                quote = await asyncio.wait_for(self.market.book(pos["symbol"], pos["market"]), timeout=5)
-            if fresh(quote):
-                mark = quote["bids"][0][0] if pos["dir"] > 0 else quote["asks"][0][0]
-                if limits.trailing_stop and "stop_distance" in pos:
-                    candidate = mark - pos["dir"] * pos["stop_distance"]
-                    if (candidate - pos["stop"]) * pos["dir"] > 0:
-                        acc.position = {**acc.position, "stop": candidate}
-                await protective_check(self.db, self.market, acc, trigger if fresh(trigger) else quote, limits.max_slippage_bps)
+        mark = await self._protect(acc, pos, trigger, limits) if pos else None
+        if not pos:
+            self.protection.pop(acc.id, None)
         eq = equity(acc, mark)
         risk.on_equity(eq)
         terminate = (acc.status == "stopping" or elapsed >= 30 * 86400 or eq >= TARGET or risk.state.breaker)
         if terminate and acc.position:
             acc.status = "stopping"
-            await close_position(self.db, self.market, acc, "experimental stop, risk limit, time limit or target",
-                                 limits.max_slippage_bps)
+            if mark is not None:
+                await close_position(self.db, self.market, acc, "experimental stop, risk limit, time limit or target",
+                                     limits.max_slippage_bps)
         if terminate and not acc.position:
             acc.status = "finished" if elapsed >= 30 * 86400 or acc.cash >= TARGET else "stopped"
             await self._event(acc, "finish", "experiment settled", cash=acc.cash, status=acc.status)
@@ -431,6 +483,9 @@ class ExperimentalWorker:
         if not transition(prev, direction):
             await self._decision(acc, state, symbol, "signal", "HOLD: no fresh directional entry", stage="transition")
             return False
+        if self.protection:
+            await self._decision(acc, state, symbol, "data", "open position protection degraded", stage="book")
+            return False
         if not 0 <= age <= ENTRY_WINDOW_MS:
             await self._decision(acc, state, symbol, "data", "signal arrived after the entry window", stage="timing",
                                  checks={"age_ms": age, "remaining_ms": ENTRY_WINDOW_MS - age})
@@ -464,6 +519,8 @@ class ExperimentalWorker:
             await self._decision(acc, state, symbol, plan.category, plan.reason, stage=plan.stage, checks=plan.values)
             return False
         async def guard(session):
+            if self.protection or not fresh(book):
+                return False
             if self.db.is_pg:
                 await session.execute(text("SELECT pg_advisory_xact_lock(724120)"))
             row = await session.get(KV, command_key(acc.run))
@@ -521,7 +578,8 @@ class ExperimentalWorker:
         return {"trade_count": len(closed), "profit": profit, "loss": loss, "net": profit + loss,
                 "fees": sum(t.fees for t in trades), "funding": sum(t.detail.get("funding", 0) for t in trades),
                 "slippage": sum(t.slippage_cost for t in trades), "profit_factor": profit / -loss if loss else None,
-                "regimes": dict(regimes), "hypotheses": hypotheses[-10:]}
+                "regimes": dict(regimes), "hypotheses": hypotheses[-10:],
+                "incident_comparison": incidents.trade_results(trades)}
 
     async def cycle(self) -> None:
         if self.db.is_pg:
@@ -552,17 +610,26 @@ class ExperimentalWorker:
         for key in keys - self.feeds.keys():
             self.feeds[key] = asyncio.create_task(self._watch(key))
         self.open_positions = {a.id: a.position for a in active if a.position}
+        self.protection = {aid: reason for aid, reason in self.protection.items() if aid in self.open_positions}
+        trade_ids = {p["trade_id"] for p in self.open_positions.values()}
+        self.incident_written = {k: ts for k, ts in self.incident_written.items() if k[0] in trade_ids}
         priority, self.triggered = self.triggered, {}
-        active.sort(key=lambda a: a.id not in priority)
+        active.sort(key=lambda a: (not bool(a.position), a.id not in priority))
         for a in active:
             control = await self.db.kv_get(command_key(a.run), {})
             try:
+                if a.position and self.previous_heartbeat:
+                    await self._protection_incident(a, "worker_gap", "No worker heartbeat for more than 60 seconds",
+                                                    since=self.previous_heartbeat)
                 await asyncio.wait_for(
                     self.step(a, current, control, bool((global_ctl.get("kill") or {}).get("requested")),
                               priority.get(a.id)), timeout=12,
                 )
             except Exception as exc:
                 log.exception("experimental paper account %s failed", a.id)
+                if a.position:
+                    self.protection[a.id] = "position_cycle_error"
+                    await self._protection_incident(a, "position_cycle_error", type(exc).__name__)
                 await self._event(a, "error", type(exc).__name__)
                 await self._notify(a, "error", error=type(exc).__name__)
             if a.position:
@@ -570,11 +637,14 @@ class ExperimentalWorker:
             else:
                 self.open_positions.pop(a.id, None)
         latest = max((int(q["recv_ms"]) for q in self.quotes.values() if fresh(q)), default=0)
+        self.previous_heartbeat = None
         await self.db.kv_set(STATUS_KEY, {"heartbeat_ms": now_ms(), "quote_ms": latest, "mode": ALWAYS_VIRTUAL,
                                           "feed": "websocket" if latest else "no fresh websocket",
                                           "universe": self.universe, "active_accounts": len(active),
                                           "discovery": self.discovery, "started_ms": self.started_ms, "disk": self.disk,
-                                          "clock": self.clock.status() if self.clock is not None else None})
+                                          "clock": self.clock.status() if self.clock is not None else None,
+                                          "protection": self.protection, "daily_reports": self.report_monitor,
+                                          "report_day": self.report_day})
 
     async def _check_lease(self) -> None:
         # A broken persistent connection must exit rather than silently reacquire on a pooled connection.
@@ -587,6 +657,9 @@ class ExperimentalWorker:
             if self.db.is_pg and not await lease.scalar(text("SELECT pg_try_advisory_lock(724121)")):
                 raise RuntimeError("another experimental worker holds the database lease")
             await lease.commit()
+            previous = (await self.db.kv_get(STATUS_KEY, {})).get("heartbeat_ms", 0)
+            if previous and now_ms() - previous > 60_000:
+                self.previous_heartbeat = previous
             clock_task = asyncio.create_task(self.clock.run()) if self.clock is not None else None
             try:
                 while True:

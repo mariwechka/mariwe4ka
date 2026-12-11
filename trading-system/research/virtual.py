@@ -115,7 +115,8 @@ async def open_position(db, mkt: OKXPublic, acc: VirtualAccount, *, symbol: str,
     return True, f"filled {f.qty:g} @ {f.avg:g}" + (" (partial)" if f.partial else "")
 
 
-async def close_position(db, mkt: OKXPublic, acc: VirtualAccount, reason: str, max_slip_bps: float = 50.0) -> bool:
+async def close_position(db, mkt: OKXPublic, acc: VirtualAccount, reason: str, max_slip_bps: float = 50.0,
+                         *, on_book_failure=None) -> bool:
     p = acc.position
     if not p:
         return True
@@ -124,6 +125,8 @@ async def close_position(db, mkt: OKXPublic, acc: VirtualAccount, reason: str, m
     book = await mkt.book(p["symbol"], p["market"])
     f = execute(book, ins, -p["dir"], p["qty"], max_slip_bps, decided)
     if not f.ok:
+        if on_book_failure and not fresh_book(book):
+            await on_book_failure()
         await event(db, acc.id, "reject", {"close": True, "reason": f.reason})
         return False
     fund = await funding_cost(mkt, {**p, "qty": f.qty}, now_ms())   # funding on the part being closed
@@ -161,23 +164,22 @@ async def close_position(db, mkt: OKXPublic, acc: VirtualAccount, reason: str, m
     return not acc.position
 
 
+def protection_reason(p: dict, book: dict) -> str | None:
+    px = book["bids"][0][0] if p["dir"] > 0 else book["asks"][0][0]
+    if (p["dir"] > 0 and px <= p["stop"]) or (p["dir"] < 0 and px >= p["stop"]):
+        return f"stop {p['stop']:.6g} hit (exit-side price {px:.6g})"
+    if p.get("tp") and ((p["dir"] > 0 and px >= p["tp"]) or (p["dir"] < 0 and px <= p["tp"])):
+        return f"take-profit {p['tp']:.6g} hit (exit-side price {px:.6g})"
+    return None
+
+
 async def protective_check(db, mkt: OKXPublic, acc: VirtualAccount, book: dict | None = None,
                            max_slip_bps: float = 50.0) -> str | None:
-    """Stop / take-profit against the live book (exit side). Fills at the book when detected, so a gap
-    or a missed poll is paid in full: never at the (no longer quoted) stop price."""
+    """Stop / take-profit against the exit side, filled from a newly fetched book."""
     p = acc.position
     if not p:
         return None
     book = book if book is not None else await mkt.book(p["symbol"], p["market"])
-    if not fresh_book(book):
-        return None
-    px = book["bids"][0][0] if p["dir"] > 0 else book["asks"][0][0]
-    if (p["dir"] > 0 and px <= p["stop"]) or (p["dir"] < 0 and px >= p["stop"]):
-        why = f"stop {p['stop']:.6g} hit (exit-side price {px:.6g})"
-    elif p.get("tp") and ((p["dir"] > 0 and px >= p["tp"]) or (p["dir"] < 0 and px <= p["tp"])):
-        why = f"take-profit {p['tp']:.6g} hit (exit-side price {px:.6g})"
-    else:
-        return None
-    if await close_position(db, mkt, acc, why, max_slip_bps):
+    if fresh_book(book) and (why := protection_reason(p, book)) and await close_position(db, mkt, acc, why, max_slip_bps):
         return why
     return None

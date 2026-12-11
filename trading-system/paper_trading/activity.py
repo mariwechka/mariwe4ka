@@ -5,6 +5,7 @@ from datetime import timezone
 from sqlalchemy import case, func, select
 
 from database.models import ExperimentalAssessment as Assessment, KV, VirtualAccount, VirtualEvent, VirtualTrade
+from paper_trading.incidents import trade_results
 from research.virtual import now_ms
 
 MIN_RESOLVED = 30
@@ -175,7 +176,8 @@ async def activity(db, run: int, *, lower_ms: int | None = None, upper_ms: int |
                 "by_account": {account: counts.most_common() for account, counts in by_account.items()},
                 "last_trade": None if latest is None else {
                     "symbol": latest.symbol, "id": latest.id, "entry_ts": latest.entry_ts,
-                    "exit_ts": latest.exit_ts, "pnl": latest.pnl, "fees": latest.fees},
+                    "exit_ts": latest.exit_ts, "pnl": latest.pnl, "fees": latest.fees,
+                    "technical_incidents": list(latest.detail.get("technical_incidents", {}))},
                 }
 
 
@@ -183,8 +185,42 @@ def report_prefix(run: int) -> str:
     return f"experimental_daily.{run}."
 
 
-async def build_daily_reports(db, run: int, as_of: int | None = None) -> None:
+async def _daily_account(session, account, cutoff: int, target: float) -> dict:
+    from paper_trading.intelligence import summarize_rows
+
+    trades = (await session.scalars(select(VirtualTrade).where(
+        VirtualTrade.account_id == account.id, VirtualTrade.entry_ts <= cutoff))).all()
+    fills = (await session.execute(select(VirtualEvent.kind, VirtualEvent.detail).where(
+        VirtualEvent.account_id == account.id, VirtualEvent.kind.in_(("open", "close")),
+        VirtualEvent.ts <= cutoff))).all()
+    marks = (await session.scalars(select(VirtualEvent.detail).where(
+        VirtualEvent.account_id == account.id, VirtualEvent.kind == "equity", VirtualEvent.ts <= cutoff)
+        .order_by(VirtualEvent.ts, VirtualEvent.id))).all()
+    forecasts = (await session.scalars(select(Assessment).where(
+        Assessment.account_id == account.id, Assessment.direction != 0, Assessment.observed_ms <= cutoff))).all()
+    peak = account.start_balance
+    drawdown = 0.0
+    for mark in marks:
+        equity = mark["equity"]
+        peak = max(peak, equity)
+        drawdown = max(drawdown, (peak - equity) / peak)
+    equity = marks[-1]["equity"] if marks else account.start_balance if not trades else None
+    costs = {"fees": sum(d["fill"]["fee"] for _, d in fills),
+             "funding": sum(d.get("funding", 0) for _, d in fills),
+             "slippage": sum(d["fill"]["slippage_cost"] for _, d in fills)}
+    return {"name": account.name, "start_balance": account.start_balance, "equity": equity,
+            "equity_change": equity - account.start_balance if equity is not None else None,
+            "target": target, "progress": (equity - account.start_balance) / (target - account.start_balance)
+            if equity is not None else None, "max_drawdown_sampled": drawdown if marks else None,
+            "costs": costs, "forecast_quality": summarize_rows(forecasts, cutoff),
+            "closed_fees": sum(t.fees for t in trades if t.exit_ts is not None and t.exit_ts <= cutoff),
+            **trade_results(trades, cutoff)}
+
+
+async def build_daily_reports(db, run: int, as_of: int | None = None) -> tuple[int, list[int]]:
     """Produce immutable daily summaries from event time, including after a restart."""
+    from research.challenge import TARGET
+
     as_of = now_ms() if as_of is None else as_of
     prefix = report_prefix(run)
     async with db.session() as session:
@@ -192,26 +228,27 @@ async def build_daily_reports(db, run: int, as_of: int | None = None) -> None:
             VirtualAccount.kind == "experimental", VirtualAccount.run == run).order_by(VirtualAccount.id))).all()
         existing = set((await session.scalars(select(KV.key).where(KV.key.startswith(prefix)))).all())
     if not accounts:
-        return
+        return 0, []
     started = min(int(a.started_at.replace(tzinfo=a.started_at.tzinfo or timezone.utc).timestamp() * 1000)
                   for a in accounts)
-    for day in range(1, min(30, (as_of - started) // DAY_MS) + 1):
+    elapsed_days = range(1, min(30, (as_of - started) // DAY_MS) + 1)
+    worker = await db.kv_get("experimental_status", {})
+    worker_start = worker.get("started_ms")
+    worker_heartbeat = worker.get("heartbeat_ms", 0)
+    for day in elapsed_days:
         key = f"{prefix}{day:02d}"
         if key in existing:
             continue
         cutoff = started + day * DAY_MS
         scores = await activity(db, run, lower_ms=started, upper_ms=cutoff)
         async with db.session() as session, session.begin():
-            summary = []
-            for account in accounts:
-                equity = await session.scalar(select(VirtualEvent.detail).where(
-                    VirtualEvent.account_id == account.id, VirtualEvent.kind == "equity", VirtualEvent.ts <= cutoff)
-                    .order_by(VirtualEvent.ts.desc()).limit(1))
-                closed = (await session.execute(select(func.count(), func.coalesce(func.sum(VirtualTrade.pnl), 0.0),
-                    func.coalesce(func.sum(VirtualTrade.fees), 0.0)).where(
-                    VirtualTrade.account_id == account.id, VirtualTrade.exit_ts < cutoff))).one()
-                summary.append({"name": account.name, "equity": equity.get("equity") if equity else None,
-                                "closed": closed[0], "net": closed[1], "closed_fees": closed[2]})
+            summary = [await _daily_account(session, account, cutoff, TARGET) for account in accounts]
             row = db._insert()(KV).values(key=key, value={"run": run, "day": day, "through_ms": cutoff,
-                "milestone": day in MILESTONES, "activity": scores, "accounts": summary})
+                "milestone": day in MILESTONES, "activity": scores, "accounts": summary,
+                "worker_uptime_ms": cutoff - worker_start
+                if worker_start is not None and worker_start <= cutoff <= worker_heartbeat else None})
             await session.execute(row.on_conflict_do_nothing(index_elements=["key"]))
+    recorded = await db.kv_prefix(prefix)
+    return max((record["day"] for record in recorded.values()), default=0), [
+        day for day in elapsed_days if f"{day:02d}" not in recorded
+    ]

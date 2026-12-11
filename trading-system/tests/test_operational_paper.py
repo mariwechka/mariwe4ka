@@ -12,7 +12,7 @@ from core.events import EventBus
 from core.config import Settings
 from core.types import Mode
 from database.models import ExperimentalAssessment, VirtualAccount, VirtualTrade
-from paper_trading import activity, experimental_control
+from paper_trading import activity, experimental_control, incidents
 from paper_trading.experimental import ExperimentalWorker
 from exchange_adapters.base import ExchangeError
 from exchange_adapters.factory import build_adapter
@@ -194,3 +194,74 @@ async def test_websocket_disconnect_reconnect_and_duplicate_book(db):
     finally:
         task.cancel()
         await asyncio.gather(task, return_exceptions=True)
+
+
+async def test_protection_gap_is_tagged_and_trigger_survives_restart(db):
+    cfg = settings()
+    run = await experimental_control.start_run(db, cfg)
+    aid = run["account_ids"][0]
+
+    class Market(ReplayMarket):
+        mid = 100
+        depth = 10
+        disconnected = False
+
+        async def instrument(self, symbol, market):
+            return Instrument(symbol, market, "ETH-USDT", 0.001, 0.001, 1, 0.01, True, False)
+
+        async def book(self, symbol, market):
+            if self.disconnected:
+                raise RuntimeError("fixture outage")
+            book = market_book(self.mid)
+            book["bids"][0][1] = self.depth
+            return book
+
+    async def account():
+        async with db.session() as session:
+            return await session.get(VirtualAccount, aid)
+
+    market = Market()
+    acc = await account()
+    ok, _ = await open_position(db, market, acc, symbol=market.symbol, market="spot", direction=1,
+                                qty=0.02, stop_d=1, tp_d=2, reason="fixture", max_slip_bps=20, decided_ms=now_ms())
+    assert ok
+    worker = ExperimentalWorker(db, market, EventBus(), cfg)
+    market.disconnected = True
+    await worker.step(acc, RiskLimits(), {"action": "pause"})
+    assert worker.protection == {aid: "market_data_gap"} and acc.position
+    market.disconnected = False
+    market.mid, market.depth = 98, 0.0001
+    await worker.step(acc, RiskLimits(), {"action": "pause"})
+    assert worker.protection == {aid: "protection_execution"}
+    acc = await account()
+    assert acc.position["protection_exit"].startswith("stop")
+    market.mid, market.depth = 100, 10
+    worker = ExperimentalWorker(db, market, EventBus(), cfg)
+    await worker.step(acc, RiskLimits(), {"action": "pause"})
+    assert not acc.position and not worker.protection
+    async with db.session() as session:
+        trade = await session.get(VirtualTrade, 1)
+        assert trade.reason_close.startswith("stop") and trade.exit_price == pytest.approx(99.99)
+    before = trade.pnl
+    await incidents.annotate_trade(db, trade.id, aid, trade.symbol, trade.entry_ts, "clock_sync",
+                                   trade.entry_ts, trade.exit_ts, "fixture annotation")
+    with pytest.raises(ValueError, match="fingerprint"):
+        await incidents.annotate_trade(db, trade.id, aid, trade.symbol, trade.entry_ts + 1, "clock_sync",
+                                       trade.entry_ts + 1, trade.exit_ts + 1, "wrong trade")
+    async with db.session() as session:
+        trade = await session.get(VirtualTrade, 1)
+    comparison = incidents.trade_results([trade])
+    assert comparison["net"] == before and comparison["clean_closed"] == 0
+    assert comparison["technical_incidents"] == {"market_data_gap": 1, "clock_sync": 1}
+
+    started = now_ms() - 30 * activity.DAY_MS - 60_000
+    async with db.session() as session, session.begin():
+        for row in (await session.scalars(select(VirtualAccount))).all():
+            row.started_at = datetime.fromtimestamp(started / 1000, timezone.utc)
+    # The fixture trade happened after the 30-day cutoff and must be absent from that report.
+    assert await activity.build_daily_reports(db, run["run"]) == (30, [])
+    snapshots = await db.kv_prefix(activity.report_prefix(run["run"]))
+    assert len(snapshots) == 30
+    assert {r["day"] for r in snapshots.values() if r["milestone"]} == {1, 3, 7, 14, 30}
+    final = snapshots["30"]["accounts"][0]
+    assert final["equity"] == 10 and final["net"] == 0 and final["profit_factor"] is None
