@@ -96,6 +96,7 @@ try {
                 if ($status.$key -ne 'ok') { $problems.Add("health_$key") }
             }
             if ($status.paper_protection -eq 'degraded') { $problems.Add('health_paper_protection') }
+            if ($status.research_review -and $status.research_review -ne 'ok') { $problems.Add('research_review_stale') }
             if ($status.experimental_watch) {
                 $reportDay = $status.experimental_watch.report_day
                 foreach ($key in @('feed', 'protection', 'daily_reports')) {

@@ -60,6 +60,8 @@ services:
 
   research:
     <<: *backend
+    # Research consumes public data and needs no credentials from the trading env file.
+    env_file: !reset []
     labels: { autoheal: "true" }
     command: ["python", "-m", "backend.main", "research"]
     environment:
@@ -67,8 +69,7 @@ services:
       REDIS_URL: redis://redis:6379/0
       DATA_DIR: /app/data
       USE_ENV_PROXY: "false"
-      RESEARCH_WORKERS: ${RESEARCH_WORKERS:-1}
-      RESEARCH_MAX_JOBS_PER_CYCLE: ${RESEARCH_MAX_JOBS_PER_CYCLE:-24}
+      RESEARCH_SYMBOLS: ${RESEARCH_SYMBOLS:-BTC/USDT,ETH/USDT,SOL/USDT,XRP/USDT,DOGE/USDT,NEAR/USDT}
     # CPU-heavy and never on the trading path: capped so it cannot starve the worker
     cpus: ${RESEARCH_CPUS:-1.0}
     mem_limit: ${RESEARCH_MEMORY:-2g}

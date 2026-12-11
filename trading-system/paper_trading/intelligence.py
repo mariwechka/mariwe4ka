@@ -103,14 +103,16 @@ async def score_recent(db, market, as_of: int | None = None) -> None:
                     current.detail = {**current.detail, "intelligence": {**record, "results": results}}
 
 
-def summarize_rows(rows: list[ExperimentalAssessment], through_ms: int | None = None) -> dict:
+def summarize_rows(rows: list[ExperimentalAssessment], through_ms: int | None = None,
+                   since_ms: int | None = None) -> dict:
     totals = {str(h): {"resolved": 0, "scored": 0, "brier_sum": 0.0, "shadow": 0,
                        "shadow_costed": 0, "shadow_net_sum": 0.0} for h in HORIZONS}
     for row in rows:
         if not (intelligence := row.detail.get("intelligence")):
             continue
         for horizon, result in intelligence["results"].items():
-            if through_ms is not None and intelligence["anchor_ms"] + int(horizon) * MINUTE > through_ms:
+            settled = result["settled_ms"]
+            if (through_ms is not None and settled > through_ms) or (since_ms is not None and settled < since_ms):
                 continue
             scores = totals[horizon]
             scores["resolved"] += 1

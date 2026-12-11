@@ -234,6 +234,9 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
         out["worker_heartbeat_age_s"] = age
         from paper_trading.experimental_control import STATUS_KEY
         experimental = await db.kv_get(STATUS_KEY, {}) if out["database"] == "ok" else {}
+        research = await db.kv_get("research_prospective", {}) if out["database"] == "ok" else {}
+        research_age = time.time() * 1000 - research.get("checked_ms", 0)
+        out["research_review"] = "ok" if 0 <= research_age <= 75 * 60_000 else "stale"
         out["experimental"] = ("ok" if 0 <= time.time() * 1000 - experimental.get("heartbeat_ms", 0) < 60_000 else "stale")
         quote_age = time.time() * 1000 - experimental.get("quote_ms", 0)
         out["experimental_watch"] = {
@@ -787,8 +790,10 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
     @app.get("/api/experimental/{run}/activity")
     async def experimental_activity(run: int, u: str = Depends(user)):
         from paper_trading.activity import activity, intelligence_summary, recent_signals, report_prefix
+        review = await db.kv_get("research_prospective", {})
         return {"run": run, **await activity(db, run), "recent_signals": await recent_signals(db, run),
                 "intelligence": await intelligence_summary(db, run),
+                "research": review if review.get("run") == run else None,
                 "daily": sorted((await db.kv_prefix(report_prefix(run))).values(), key=lambda day: day["day"])}
 
     def _acc(a: VirtualAccount) -> dict:

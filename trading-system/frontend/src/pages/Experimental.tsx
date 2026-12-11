@@ -48,6 +48,16 @@ type Activity = {
       results: Record<string, { entry: number; exit: number; mfe: number; mae: number; net: number | null; class: string }>;
     } }[];
   daily: { day: number; milestone: boolean; worker_uptime_ms?: number | null; accounts: DailyAccount[] }[];
+  research?: {
+    checked_ms: number; next_report_ms: number | null; last_report_day: number;
+    hourly: { missing_cost_on_directional: number; dominant_regime_changed?: boolean };
+    study: {
+      version: string; state: string; policy: { hypothesis: string; min_train: number };
+      training_samples?: number; holdout_issued?: number; next_eligible_ms?: number;
+      result?: { reason: string; training_samples: number; holdout_samples: number;
+        models?: Record<string, { brier: number; modeled_net_return: number; max_drawdown: number }> };
+    } | null;
+  } | null;
   intelligence?: { window_hours: number;
     accounts: Record<string, { evaluations: number; raw_triggers: number; raw_directional_targets: number; transitions: number; passed: Record<string, number> }>;
     quality: Record<string, { resolved: number; scored: number; brier: number | null; shadow: number; mean_shadow_net: number | null }> };
@@ -69,6 +79,8 @@ function TradingActivity({ run, accounts, status }: { run: number; accounts: Acc
   const value = (v: number | null) => v === null ? "—" : pct(v);
   const positions = accounts.filter((account) => account.position.symbol);
   const classified = accounts.filter((account) => account.stats.incident_comparison);
+  const research = a?.research;
+  const study = research?.study;
   return <Card title="Trading Activity">
     <ErrorLine error={request.error} />
     <div className="stats">
@@ -85,6 +97,7 @@ function TradingActivity({ run, accounts, status }: { run: number; accounts: Acc
       <Stat label="Position protection" value={status.protection ? Object.keys(status.protection).length ? "Degraded" : "Monitoring" : "—"}
         sub={Object.values(status.protection ?? {}).join(", ")} />
       <Stat label="Daily reporting" value={status.daily_reports ?? "—"} />
+      <Stat label="Next report cutoff" value={time(research?.next_report_ms)} />
       <Stat label="Open positions" value={positions.length} sub={positions.map((p) => p.position.symbol).join(", ")} />
       <Stat label="Realized net" value={signed(accounts.reduce((sum, account) => sum + (account.stats.net ?? 0), 0))} />
       <Stat label="Realized net · without incidents" value={classified.length === accounts.length && accounts.length
@@ -94,6 +107,19 @@ function TradingActivity({ run, accounts, status }: { run: number; accounts: Acc
         sub={status.disk?.warning ? "Low disk space" : undefined} />
     </div>
     {!!a?.last_trade?.technical_incidents?.length && <p>Last trade incident · {a.last_trade.technical_incidents.join(", ")}</p>}
+    {research && <details open><summary>Autonomous research</summary>
+      <p>Last review {time(research.checked_ms)} · directional signals missing cost {research.hourly.missing_cost_on_directional}
+        {research.hourly.dominant_regime_changed ? " · dominant regime changed" : ""}</p>
+      {study ? <>
+        <p>{study.policy.hypothesis} · {study.state.replaceAll("_", " ")} · {study.version.slice(0, 12)}</p>
+        {study.result ? <>
+          <p>{study.result.reason} · training {study.result.training_samples} · holdout {study.result.holdout_samples}</p>
+          {Object.entries(study.result.models ?? {}).map(([name, model]) => <p key={name}>{name} · Brier {fmt(model.brier, 4)}
+            {" · "}modeled net {pct(model.modeled_net_return)} · drawdown {pct(model.max_drawdown)}</p>)}
+        </> : <p>Training {study.training_samples ?? 0} / {study.policy.min_train} · holdout signals issued {study.holdout_issued ?? 0}
+          {" · "}eligible for evaluation {time(study.next_eligible_ms)}</p>}
+      </> : <p>Waiting for an eligible spot experiment.</p>}
+    </details>}
     {a && <p>{a.reasons.length ? a.reasons.map(([reason, count]) => `${reason} × ${count}`).join(" · ") : "No recorded refusals in the last hour."}</p>}
     {!!Object.keys(a?.by_account ?? {}).length && <details><summary>Breakdown by account</summary>
       {Object.entries(a?.by_account ?? {}).map(([account, reasons]) => <p key={account}>{account} · {reasons.map(([reason, count]) =>
