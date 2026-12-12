@@ -16,6 +16,8 @@ def snapshot(data_dir, out_dir, now=None):
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(now))
     made = []
+    for stale in out_dir.glob("*.partial*"):  # left by an interrupted copy
+        stale.unlink()
     for name, keep in KEEP.items():
         src = data_dir / f"{name}.sqlite3"
         if not src.is_file():
@@ -23,7 +25,7 @@ def snapshot(data_dir, out_dir, now=None):
         dst = out_dir / f"{name}-{stamp}.sqlite3"
         tmp = dst.with_suffix(".partial")
         with closing(sqlite3.connect(f"file:{src}?mode=ro", uri=True, timeout=30)) as s, closing(sqlite3.connect(tmp)) as d:
-            s.backup(d, pages=4096, sleep=.05)  # small steps: the live writers are never blocked for long
+            s.backup(d)  # one step: a WAL reader sees one consistent snapshot and never blocks the writer; stepped copies restart on every write
         tmp.replace(dst)
         made.append(dst.name)
         for old in sorted(out_dir.glob(f"{name}-*.sqlite3"))[:-keep]:
