@@ -26,6 +26,19 @@ def fixed_time() -> bool:
     return status.get("state") == "connected" and 0 <= time.time() * 1000 - status["heartbeat_ms"] <= 60_000
 
 
+def microstructure() -> bool:
+    import json
+    import sqlite3
+    from contextlib import closing
+    from pathlib import Path
+    from core.config import get_settings
+
+    path = Path(get_settings().data_dir).resolve() / "micro.sqlite3"
+    with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=5)) as db:
+        row = db.execute("SELECT value FROM meta WHERE key='quality'").fetchone()
+    return bool(row) and 0 <= time.time() * 1000 - json.loads(row[0])["heartbeat_ms"] <= 120_000
+
+
 def predictive() -> bool:
     import json
     import sqlite3

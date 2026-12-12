@@ -144,6 +144,24 @@ services:
     mem_limit: 768m
     healthcheck: { test: ["CMD", "python", "-m", "monitoring.healthcheck", "predictive"], interval: 30s, timeout: 10s, retries: 4, start_period: 180s }
 
+  # Stage 39 order-book and trade-flow recorder: OKX public WebSocket only, own SQLite file.
+  microstructure:
+    image: ats-backend:latest
+    build: { context: .., dockerfile: deployment/Dockerfile }
+    command: ["python", "-m", "research.predictive.micro"]
+    profiles: ["fixed-time"]
+    environment:
+      DATA_DIR: /app/data
+      ATS_DATA_DIR: /app/data
+    volumes: ["ats_data:/app/data"]
+    init: true
+    restart: unless-stopped
+    logging: *logging
+    labels: { autoheal: "true" }
+    cpus: 0.25
+    mem_limit: 256m
+    healthcheck: { test: ["CMD", "python", "-m", "monitoring.healthcheck", "microstructure"], interval: 30s, timeout: 10s, retries: 4, start_period: 60s }
+
   web:
     build: { context: .., dockerfile: deployment/Dockerfile.web }
     image: ats-web:latest
