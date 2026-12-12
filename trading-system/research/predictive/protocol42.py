@@ -6,7 +6,7 @@ Everything is research or shadow: no orders, no keys, no Paper account, Live sta
 import hashlib
 import json
 
-VERSION = "ec42-v1"
+VERSION = "ec42-v2"
 
 PROTOCOL = {
     "rules_version": {
@@ -28,6 +28,9 @@ PROTOCOL = {
         "quotes": "books from the ec41 REST collector (5 s) and the ec42 WebSocket collector (books5, bbo-tbt, trades, "
                   "index-tickers with receive time); a quote is usable at decision time d only if recv_ms <= d and "
                   "d - recv_ms <= 5000, otherwise DATA_UNAVAILABLE",
+        "ws_quote_rule": "amendment v2 (13.12.2026, before any confirmation data): books5 pushes only on change, so a "
+                         "WebSocket book received at r is current at d if r <= d and one collector session covers both "
+                         "(session connect <= r and session alive at >= d - 5000); REST snapshots keep the 5 s rule",
         "index_only_split": {"exploration_end_ms": 1796515200000,   # 2026-12-06 00:00 UTC: fit vol/df parameters
                              "confirmation": [1796515200000, 1797120000000]},  # 06.12-13.12 00:00 UTC, scored once
         "quote_split": {"exploration": "every contract expiring before 2026-12-16 00:00 UTC",
