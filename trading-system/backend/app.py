@@ -759,6 +759,14 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
         # static Monte Carlo and stage 40 summaries: polled rarely, kept out of the 5-second payload
         return {**(_json(GROWTH) or {}), "stage40": _json(STAGE40), "stage41": _json(STAGE41)}
 
+    @app.get("/api/fixed-time/event-contracts")
+    async def fixed_time_event_contracts(u: str = Depends(user)):
+        from research.predictive.report import EC_STATUS, STAGE42, _json
+
+        # stage 42 shadow agent (live, virtual) and the study summary; read-only
+        data = Path(s.data_dir).resolve()
+        return {"status": _json(data / EC_STATUS), "study": _json(data / STAGE42.name) or _json(STAGE42)}
+
     @app.get("/api/research/experiments")
     async def research_experiments(u: str = Depends(user), status: str | None = None, strategy: str | None = None,
                                    stage: str | None = None, limit: int = Query(200, le=2000), offset: int = 0):

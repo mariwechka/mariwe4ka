@@ -90,3 +90,9 @@ Paper-счёт не открыт. Кандидат RF 6 мин работает 
 задачи диспетчера идут без сети — сетевые шаги выполнять отдельно лёгким контейнером. Сборщик OKX Event Contracts
 `ats-research-ec41` (0,25 CPU, `data/stage41-events.sqlite3`) не останавливать: OKX хранит цены контрактов ≈ 2 суток.
 Override образов этапа 41: `deployment/.env.stage41-override.yml` (api, predictive, web).
+
+Этап 42 выполнен (`docs/research/stage42/STAGE42_REPORT.md`, протокол `protocol42.py` `ec42-v2`). Подтверждённого
+преимущества над рынком Event Contracts нет; подтверждающая проверка на котировках запустится сама, когда наберётся
+выборка с 16.12.2026 (агент `ats-research-ec42agent`). Постоянно работают и не останавливаются без причины:
+`ats-research-ec41`, `ats-research-ec42ws`, `ats-research-ec42agent`, `ats-diag42` (диагностика в `data/diagnostics`).
+Цена расчёта = среднее посекундных закрытий индекса за [экспирация − W, экспирация − 1]; страйк брать официальный.

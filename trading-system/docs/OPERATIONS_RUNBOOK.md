@@ -146,3 +146,18 @@ DATA_DIR=$(mktemp -d) RUN_NETWORK_TESTS=1 python -m pytest -q  # 203 passed, 4 s
   `--restart unless-stopped`, 0,25 CPU). Повтор сравнения: снимок базы (sqlite backup) → `ecsim41 prefetch SNAPSHOT TICKS.json`
   (сеть, лёгкий контейнер) → `pipeline41 /data` через диспетчер (без сети; готовые шаги пропускаются, для пересчёта
   удалить `data/stage41-ec.json`).
+
+## Этап 42: Event Contracts Intelligence
+
+- Постоянные контейнеры (все `--restart unless-stopped`, образы `ats-stage41-prod` / `ats-stage41-research`, код из репозитория `:ro`):
+  - `ats-research-ec42ws`: `python -m research.predictive.ec42ws /data/stage42-ws.sqlite3` (0,25 CPU);
+  - `ats-research-ec42agent`: `python -m research.predictive.ec42agent /data/stage42-ws.sqlite3 /data/stage41-events.sqlite3
+    /data/stage42-index.sqlite3 /data/stage42-shadow.sqlite3 /app/data/stage42_ec_status.json /data` (0,5 CPU, том
+    `ats-stage20_ats_data` смонтирован в `/app/data` для панели);
+  - `ats-diag42`: `python -m research.predictive.diag42 /out /data/stage42-ws.sqlite3` (0,1 CPU, `--group-add 0`,
+    сокет Docker `:ro`, вывод `data/diagnostics`).
+- Загрузка посекундного индекса: `python -m research.predictive.ec42idx /data/stage42-index.sqlite3 START_MS now SYMBOL` (сеть).
+- Исследование: `pwsh deployment/research-job.ps1 -Name ec42-explore -Image ats-stage41-research -Cpus 2 -Memory 3g
+  -Mounts "<data>:/data" -Command "env PYTHONWARNINGS=ignore python -m research.predictive.ec42 /data/stage41-events.sqlite3
+  /data/stage42-index.sqlite3 /data/stage42-ws.sqlite3 /data/stage42-explore.json"` (без сети, ~2 мин).
+- Тесты через диспетчер: `-Kind test -Image ats38-testbase` без `HOME=/tmp` (pytest установлен в домашнюю папку пользователя образа).

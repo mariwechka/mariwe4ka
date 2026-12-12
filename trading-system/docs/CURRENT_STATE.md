@@ -1,5 +1,13 @@
 # Текущее состояние
 
+## Этап 42 (13.12.2026, ≈03:35 местного / 23:35 UTC 12.12)
+
+- Отчёт: `docs/research/stage42/STAGE42_REPORT.md`; факты продукта: `docs/research/stage42/EVENT_CONTRACTS_FACTS_42.md`.
+- Протокол `ec42-v2`; подтверждающая проверка на котировках — автоматически после 16.12 (≥ 1 500 / 600 контрактов, покрытие ≥ 95 %).
+- Live выключен, счета и лимиты не менялись, Paper не открывался. api/web на образах `ats-stage42-prod` / `ats-stage42-web`
+  (override `deployment/.env.stage42-override.yml`), predictive — `ats-stage41-prod` без изменений.
+- Новые постоянные контейнеры: `ats-research-ec42ws`, `ats-research-ec42agent`, `ats-diag42`; `ats-research-ec41` продолжает работать.
+
 ## Этап 41 (13.12.2026, ≈01:55 местного / 21:55 UTC 12.12)
 - Образы: `api`, `predictive` — `ats-stage41-prod`; `web` — `ats-stage41-web` (override `deployment/.env.stage41-override.yml`);
   `fixed-time`, `microstructure` — `ats-stage40-prod`. Исследовательский образ `ats-stage41-research` (не для сервисов).
