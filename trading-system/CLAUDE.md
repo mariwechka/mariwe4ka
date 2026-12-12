@@ -56,5 +56,15 @@ RUN_NETWORK_TESTS=1 python -m pytest -q           # + 5 тестов публи�
 `docs/CLAUDE_HANDOVER.md` · `docs/PROJECT_HISTORY.md` · `docs/CURRENT_STATE.md` · `docs/TRADING_ARCHITECTURE.md` ·
 `docs/KNOWN_ISSUES.md` · `docs/DEVELOPMENT_ROADMAP.md` · `docs/OPERATIONS_RUNBOOK.md` · `docs/WORKLOG.md`.
 
+## Окружение на ПК пользователя (проверено 12.12.2026)
+- Рабочая копия: `C:\Users\ASUS\Documents\ChatGPT\мариша\mariwe4ka` — единственная; второй клон не делать.
+- Compose-проект `ats-stage20`, env `.env.stage25-local`, overrides этапов 26/27/31/32/33/34; контейнеры
+  `ats-stage20-<сервис>-1`; функция `dc` — в `docs/OPERATIONS_RUNBOOK.md`. Читать базы через `docker exec`, SQLite — `mode=ro`.
+- Тесты — в одноразовом контейнере на экспорте `git archive HEAD` (рецепт в RUNBOOK), не в сервисах с томом `ats_data`.
+- В рабочей папке лежит **незакоммиченный код этапа 38 от Codex** (`research/fixed_edge*.py` + правки
+  `fixed_lab*.py`, `fixed_time.py`): не удалять, не коммитить и не включать без задания на этап 38.
+- Не работать одновременно с Codex в этой же папке.
+- Актуальные балансы, проблемы и бэкапы — `docs/CURRENT_STATE.md`, `docs/KNOWN_ISSUES.md`.
+
 ## Текущая точка
 Этап 37 завершён. Этап 38 «Predictive Trading Engine — Profitability First» **не начат** — ждать отдельного задания.

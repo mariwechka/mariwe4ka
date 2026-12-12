@@ -4,8 +4,22 @@
 `claude/autonomous-trading-system-dwftys` (27 коммитов проекта, `ace1961` … `e2414d8`), `docs/WORKLOG.md` и
 отчётам этапов в `docs/`. Даты коммитов — 10–12.12.2026.
 
-**Недоступно:** диалоги и локальные журналы OpenAI Codex (они на Windows-машине пользователя, которая не была
-доступна облачной сессии передачи). Всё ниже взято из репозитория; отсутствующее отмечено, а не додумано.
+**Журналы Codex** (дополнено при проверке на Windows-хосте 12.12.2026): в `~/.codex/thread_history_1.sqlite`
+найден диалог «Аудит Paper Trading» (35 запросов пользователя, 10.12 19:23 — 12.12 11:27). Прочитаны только тексты
+запросов и последних ответов, без секретов. Он начинается с этапа 18; этапы 1–17 и 19 делались в других диалогах
+(ссылка на диалог ChatGPT, не сохранён локально) — для них источник только репозиторий. Задания этапов из журнала:
+18 «исследование стратегий и надёжность исполнения»; 20–25 «переход к работающему автономному боту»;
+26 Operational Trading & Deployment; 27 Trading Intelligence & Final Deployment; 28 Adaptive Trading Intelligence;
+29 Economic Edge & Autonomous Trading Optimization; 30 «исправление Windows и завершение этапа 30»;
+31 Autonomous Operation & Self-Monitoring; 32 Autonomous Trading Research Agent; 33 Real-Time UP/DOWN Prediction &
+Fixed Time Trading System; 34 Autonomous Real-Time Intelligent UP/DOWN Trading System; 35 Intelligent Market Analysis &
+Prediction Accuracy Optimization; 36 Intelligent Chart Analysis & Adaptive Strategy Selection; 37 Autonomous
+Intelligent Trading — Active Execution & Performance Optimization. Пользователь дал Codex общее согласие действовать
+без подтверждений, при этом Live не включать и счета не сбрасывать.
+**Этап 38** («Predictive Trading Engine — Profitability First») был отправлен Codex 12.12 в 00:30; ход завершился
+ошибкой (`failed`, 00:36). Остался незакоммиченный код `research/fixed_edge*.py` и правки `fixed_lab*.py`,
+`fixed_time.py` — в работу не введён (см. CURRENT_STATE.md). Этап 38 считается **не выполненным**.
+
 Финансовые числа — снимки на момент соответствующего отчёта, а не текущее состояние.
 
 ## Этапы 1–17 — базовая система (10.12)

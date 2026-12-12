@@ -4,10 +4,21 @@
 Desktop с Linux-контейнерами; все команды из каталога `trading-system`. Имя проекта и env-файл — параметры
 `-Project` / `-EnvFile` задачи `ATS-Paper-Watchdog` (в Планировщике) или `docker --context desktop-linux compose ls`.
 
+Фактические значения (проверено 12.12.2026): проект `ats-stage20`, env `.env.stage25-local`, overrides этапов
+26, 27, 31, 32, 33, 34 (полный список — `compose ls`). Без всех overrides `up` пересоздаст сервисы на других образах.
+
 ```powershell
-$P = '<project>'; $E = '<путь к env>'
-function dc { docker --context desktop-linux compose -p $P -f deployment/docker-compose.yml --env-file $E --profile fixed-time @args }
+Set-Location -LiteralPath 'C:\Users\ASUS\Documents\ChatGPT\мариша\mariwe4ka\trading-system'
+$P = 'ats-stage20'; $E = '.env.stage25-local'
+$O = 26,27,31,32,33,34 | % { '-f'; "deployment/.env.stage$_-override.yml" }
+function dc { docker --context desktop-linux compose -p $P -f deployment/docker-compose.yml @O --env-file $E --profile fixed-time @args }
 ```
+Контейнеры называются `ats-stage20-<сервис>-1`; для чтения достаточно `docker --context desktop-linux exec`.
+
+## Время Windows (нужны права администратора, выполняет пользователь)
+Если `w32tm /query /status` показывает `Local CMOS Clock`: в PowerShell **от имени администратора**
+`w32tm /config /manualpeerlist:"time.windows.com,0x9" /syncfromflags:manual /update`, затем
+`Restart-Service w32time` и `w32tm /resync`. Торговлю останавливать не нужно.
 
 ## Абсолютные запреты
 `dc down -v`, `docker volume rm`, удаление `deployment/backups/`, пересоздание БД, правка `lab_bets`/`wagers`/
@@ -67,6 +78,10 @@ Enable-ScheduledTask -TaskName ATS-Paper-Watchdog
 DATA_DIR=$(mktemp -d) python -m pytest -q                    # 198 passed, 9 skipped
 DATA_DIR=$(mktemp -d) RUN_NETWORK_TESTS=1 python -m pytest -q  # 203 passed, 4 skipped
 ```
+Проверенный на этом ПК способ (12.12.2026, 203 passed / 4 skipped): экспорт закоммиченного кода
+`git archive HEAD trading-system` во временную папку и запуск во временном контейнере без томов стека:
+`docker --context desktop-linux run --rm -v "<папка>/trading-system:/src" -w /src -e HOME=/tmp -e DATA_DIR=/tmp/data -e RUN_NETWORK_TESTS=1 --entrypoint sh ats-stage34-prod -c "pip install -q --user pytest==9.1.1 pytest-asyncio==1.5.0 && mkdir -p /tmp/data && python -m pytest -q -p no:cacheprovider"`.
+Прямой запуск на Windows не проверялся (`research.fixed_time` использует Linux-модуль `fcntl`); тестировать в контейнере.
 В Docker — без томов рабочего стека: `dc build --build-arg DEV=1 api`, затем
 `docker --context desktop-linux run --rm -e DATA_DIR=/tmp/t ats-backend:latest python -m pytest -q`.
 Не запускайте тесты через `dc run`/`dc exec` в сервисах с томом `ats_data`.
