@@ -56,7 +56,7 @@ def stakes(policy, p, n_eff, payout, capital, peak, risk, min_stake=MIN_STAKE):
 
 def simulate(policy="fixed_1", risk="R2", accuracy=.564, beta=None, signals_per_hour=2.6, expiry_min=6,
              payout=.85, void_rate=MC["void_rate"], flat_rate=MC["flat_rate"], paths=100_000, horizon_h=48,
-             n_eff=1000, block_sd=.03, noise_sd=.02, min_stake=MIN_STAKE, seed=39):
+             n_eff=1000, block_sd=.03, noise_sd=.02, min_stake=MIN_STAKE, seed=39, report_h=None):
     rng = np.random.default_rng(seed)
     lim = RISK[risk]
     horizon = horizon_h * 60.
@@ -72,7 +72,8 @@ def simulate(policy="fixed_1", risk="R2", accuracy=.564, beta=None, signals_per_
     max_dd = np.zeros(paths)
     contracts, staked_total = np.zeros(paths, np.int32), np.zeros(paths)
     last_trade = np.zeros(paths)  # end time of the last staked contract
-    cap_at = {h: None for h in HORIZONS_H if h <= horizon_h}
+    report_h = report_h or HORIZONS_H
+    cap_at = {h: None for h in report_h if h <= horizon_h}
     cap_at = {h: np.full(paths, np.nan) for h in cap_at}
     idx = np.arange(paths)
     while alive.any():
@@ -116,7 +117,7 @@ def simulate(policy="fixed_1", risk="R2", accuracy=.564, beta=None, signals_per_
         arr[np.isnan(arr)] = capital[np.isnan(arr)]
     q = lambda x: {k: float(np.quantile(x, v)) for k, v in (("p05", .05), ("p25", .25), ("median", .5), ("p75", .75), ("p95", .95))}
     by_h = {}
-    for h in HORIZONS_H:
+    for h in report_h:
         if h > horizon_h:
             continue
         m = h * 60

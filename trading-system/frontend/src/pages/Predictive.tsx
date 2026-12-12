@@ -2,6 +2,7 @@ import { fmt, pct, signed } from "../api";
 import { Badge, Card, Empty, ErrorLine, Stat, tone } from "../components/ui";
 import { usePoll } from "../hooks";
 import { DecisionChart, Growth, GrowthData, GrowthRoadmap, Reports, Simulator, StakeIntelligence } from "./PredictiveGrowth";
+import { Intel, Intelligence } from "./PredictiveIntel";
 
 type Stats = { trades: number; accuracy: number | null; net_per_trade: number | null; profit_factor: number | null;
   max_drawdown: number; lower_bound: number | null };
@@ -28,6 +29,8 @@ type Data = Omit<GrowthData, "recent"> & {
     net_units: number; accuracy: number | null };
   meta?: TrackStats | null;
   adaptive?: TrackStats | null;
+  intelligence?: Intelligence | null;
+  latest_tracks?: Parameters<typeof Intel>[0]["latest"];
   recent?: { id: number; track: string; decision_ms: number; action: string; symbol: string; horizon: number; p_up: number; ev: number;
     state: string; entry: number | null; exit: number | null; outcome: string | null; result: number | null; void_reason: string | null;
     stakes?: { ledger: string; proposed: number; capital_before: number; applied: number; delta: number | null }[] }[];
@@ -62,6 +65,7 @@ export function Predictive({ now }: { now: number }) {
       </>}
     </Card>
     {data?.enabled && <DecisionChart history={data.history} />}
+    {data?.enabled && <Intel data={data.intelligence} latest={data.latest_tracks} summary={growth?.stage40} />}
     <Card title="Shadow contracts · real OKX ticks, no money">
       {data?.shadow ? <div className="stats">
         <Stat label="Minutes decided" value={data.shadow.decisions} sub={`${data.shadow.holds} HOLD`} />

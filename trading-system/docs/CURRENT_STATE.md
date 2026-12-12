@@ -1,5 +1,14 @@
 # Текущее состояние
 
+## Этап 40 (12.12.2026, ≈14:35 UTC)
+- Образы: `api`, `predictive`, `microstructure`, `fixed-time` — `ats-stage40-prod`; `web` — `ats-stage40-web`
+  (override `deployment/.env.stage40-override.yml`). `experimental`, `worker` не менялись.
+- Лаборатория: 26 счетов, 238,91 USDT; риск-стоп 5; **в тени 6** (`stopped=2`: adaptive_95pct, adaptive, adaptive_1m,
+  adaptive_75pct, book, flow) — без денег, наблюдение в `lab_shadow_bets`.
+- `predictive`: треки control / adaptive / meta (E2), с каждым решением пишутся P(исполнения) и флаги фильтров H5/H6.
+- Тяжёлые расчёты — только через `deployment/research-job.ps1`; торговые контейнеры `cpu_shares 4096`.
+- Часы Windows отстают от OKX на ≈0,9 с; исправление — `deployment/fix-time-sync.ps1` (нужен администратор).
+- Отчёт: `docs/research/stage40/STAGE40_REPORT.md`.
 ## Этап 39 (12.12.2026, ≈12:50 UTC)
 - Новый контейнер `microstructure` (стакан OKX books5 + сделки BTC/ETH/SOL → `/app/data/micro.sqlite3`).
 - `predictive` ведёт три теневых трека: `control` (RF 6 мин, критерии FORWARD этапа 38), `adaptive` (RF всех

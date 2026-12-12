@@ -1,0 +1,24 @@
+{
+ "selected_rows": 5081,
+ "agree_counts": {
+  "3": 2,
+  "4": 1,
+  "5": 8,
+  "6": 11,
+  "7": 31,
+  "8": 75,
+  "9": 340,
+  "10": 1560,
+  "11": 3053
+ },
+ "exhaustion_run_ge5_with_trade": 24,
+ "divergence_nonzero": 989,
+ "divergence_against_trade": 6,
+ "trade_with_roc15": 0.027356819523715804,
+ "forward_thresholds": {
+  "atr_rel_p05": 0.00018415973463561385,
+  "atr_rel_p95": 0.001611124700866639,
+  "volume_ratio_p10": -1.766500174999237,
+  "source": "all stage 38 development rows (folds 0-7), fixed before any forward data"
+ }
+}

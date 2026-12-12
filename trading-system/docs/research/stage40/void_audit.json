@@ -1,0 +1,495 @@
+{
+ "lab": {
+  "bets": 4658,
+  "failed": 2219,
+  "system": 133,
+  "by_symbol": {
+   "ETH-USDT": {
+    "bets": 1009,
+    "failed": 608,
+    "system": 13,
+    "failed_share": 0.6104417670682731
+   },
+   "BTC-USDT": {
+    "bets": 2383,
+    "failed": 884,
+    "system": 95,
+    "failed_share": 0.38636363636363635
+   },
+   "SOL-USDT": {
+    "bets": 1266,
+    "failed": 727,
+    "system": 25,
+    "failed_share": 0.5858178887993554
+   }
+  },
+  "by_hour": {
+   "15": {
+    "bets": 243,
+    "failed": 45,
+    "system": 0,
+    "failed_share": 0.18518518518518517
+   },
+   "16": {
+    "bets": 253,
+    "failed": 64,
+    "system": 0,
+    "failed_share": 0.25296442687747034
+   },
+   "17": {
+    "bets": 273,
+    "failed": 74,
+    "system": 0,
+    "failed_share": 0.27106227106227104
+   },
+   "18": {
+    "bets": 298,
+    "failed": 115,
+    "system": 1,
+    "failed_share": 0.3872053872053872
+   },
+   "19": {
+    "bets": 275,
+    "failed": 115,
+    "system": 1,
+    "failed_share": 0.4197080291970803
+   },
+   "20": {
+    "bets": 325,
+    "failed": 154,
+    "system": 0,
+    "failed_share": 0.47384615384615386
+   },
+   "21": {
+    "bets": 426,
+    "failed": 271,
+    "system": 0,
+    "failed_share": 0.636150234741784
+   },
+   "22": {
+    "bets": 212,
+    "failed": 113,
+    "system": 15,
+    "failed_share": 0.5736040609137056
+   },
+   "7": {
+    "bets": 249,
+    "failed": 94,
+    "system": 0,
+    "failed_share": 0.37751004016064255
+   },
+   "8": {
+    "bets": 391,
+    "failed": 210,
+    "system": 0,
+    "failed_share": 0.5370843989769821
+   },
+   "9": {
+    "bets": 376,
+    "failed": 194,
+    "system": 0,
+    "failed_share": 0.5159574468085106
+   },
+   "10": {
+    "bets": 430,
+    "failed": 240,
+    "system": 6,
+    "failed_share": 0.5660377358490566
+   },
+   "11": {
+    "bets": 334,
+    "failed": 215,
+    "system": 77,
+    "failed_share": 0.8365758754863813
+   },
+   "12": {
+    "bets": 386,
+    "failed": 204,
+    "system": 33,
+    "failed_share": 0.5779036827195467
+   },
+   "13": {
+    "bets": 187,
+    "failed": 111,
+    "system": 0,
+    "failed_share": 0.5935828877005348
+   }
+  },
+  "by_weekend": {
+   "weekday": {
+    "bets": 2305,
+    "failed": 951,
+    "system": 17,
+    "failed_share": 0.4156468531468531
+   },
+   "weekend": {
+    "bets": 2353,
+    "failed": 1268,
+    "system": 116,
+    "failed_share": 0.5668305766651766
+   }
+  },
+  "by_symbol_weekend": {
+   "ETH-USDT|weekday": {
+    "bets": 594,
+    "failed": 285,
+    "system": 2,
+    "failed_share": 0.4814189189189189
+   },
+   "BTC-USDT|weekday": {
+    "bets": 1136,
+    "failed": 350,
+    "system": 10,
+    "failed_share": 0.3108348134991119
+   },
+   "SOL-USDT|weekday": {
+    "bets": 575,
+    "failed": 316,
+    "system": 5,
+    "failed_share": 0.5543859649122806
+   },
+   "BTC-USDT|weekend": {
+    "bets": 1247,
+    "failed": 534,
+    "system": 85,
+    "failed_share": 0.459552495697074
+   },
+   "ETH-USDT|weekend": {
+    "bets": 415,
+    "failed": 323,
+    "system": 11,
+    "failed_share": 0.7995049504950495
+   },
+   "SOL-USDT|weekend": {
+    "bets": 691,
+    "failed": 411,
+    "system": 20,
+    "failed_share": 0.6125186289120715
+   }
+  },
+  "reasons": {
+   "DOWN": {
+    "bets": 1079,
+    "failed": 0,
+    "system": 0,
+    "failed_share": 0.0
+   },
+   "UP": {
+    "bets": 1193,
+    "failed": 0,
+    "system": 0,
+    "failed_share": 0.0
+   },
+   "VOID": {
+    "bets": 140,
+    "failed": 140,
+    "system": 0,
+    "failed_share": 1.0
+   },
+   "FLAT": {
+    "bets": 34,
+    "failed": 0,
+    "system": 0,
+    "failed_share": 0.0
+   },
+   "entry_timeout": {
+    "bets": 1482,
+    "failed": 1482,
+    "system": 0,
+    "failed_share": 1.0
+   },
+   "process_restart": {
+    "bets": 4,
+    "failed": 0,
+    "system": 4,
+    "failed_share": 0.0
+   },
+   "entry_price_moved": {
+    "bets": 1,
+    "failed": 1,
+    "system": 0,
+    "failed_share": 1.0
+   },
+   "no_tick_in_window": {
+    "bets": 537,
+    "failed": 537,
+    "system": 0,
+    "failed_share": 1.0
+   },
+   "process_gap": {
+    "bets": 129,
+    "failed": 0,
+    "system": 129,
+    "failed_share": 0.0
+   },
+   "trade_freshness_gap": {
+    "bets": 53,
+    "failed": 53,
+    "system": 0,
+    "failed_share": 1.0
+   },
+   "websocket_gap": {
+    "bets": 6,
+    "failed": 6,
+    "system": 0,
+    "failed_share": 1.0
+   }
+  }
+ },
+ "predictor": {
+  "fit_rows": 2262,
+  "test_rows": 2263,
+  "a": -0.3346703802015685,
+  "b": 0.24252260058335356,
+  "brier_raw": 0.2811609969546387,
+  "brier_recalibrated": 0.23200711639667457,
+  "brier_constant": 0.2685532743296298,
+  "bins": [
+   {
+    "range": [
+     0,
+     0.5
+    ],
+    "n": 1546,
+    "predicted": 0.41578448059938683,
+    "observed": 0.34928848641655885
+   },
+   {
+    "range": [
+     0.5,
+     0.7
+    ],
+    "n": 542,
+    "predicted": 0.572882997501146,
+    "observed": 0.6033210332103321
+   },
+   {
+    "range": [
+     0.7,
+     0.85
+    ],
+    "n": 117,
+    "predicted": 0.7622482888429036,
+    "observed": 0.5982905982905983
+   },
+   {
+    "range": [
+     0.85,
+     0.95
+    ],
+    "n": 58,
+    "predicted": 0.8684385631065514,
+    "observed": 0.7758620689655172
+   },
+   {
+    "range": [
+     0.95,
+     1
+    ],
+    "n": 0,
+    "predicted": null,
+    "observed": null
+   }
+  ],
+  "gates": [
+   {
+    "threshold": 0.5,
+    "kept_share": 0.3168360583296509,
+    "failed_share_kept": 0.3835425383542538,
+    "failed_share_all": 0.5660627485638533
+   },
+   {
+    "threshold": 0.6,
+    "kept_share": 0.1506849315068493,
+    "failed_share_kept": 0.3196480938416423,
+    "failed_share_all": 0.5660627485638533
+   },
+   {
+    "threshold": 0.7,
+    "kept_share": 0.07733097657976137,
+    "failed_share_kept": 0.34285714285714286,
+    "failed_share_all": 0.5660627485638533
+   },
+   {
+    "threshold": 0.8,
+    "kept_share": 0.038886433937251434,
+    "failed_share_kept": 0.36363636363636365,
+    "failed_share_all": 0.5660627485638533
+   },
+   {
+    "threshold": 0.9,
+    "kept_share": 0.0,
+    "failed_share_kept": null,
+    "failed_share_all": 0.5660627485638533
+   }
+  ]
+ },
+ "micro": {
+  "by_symbol_hour": [
+   {
+    "symbol": "BTC-USDT",
+    "hour": 10,
+    "seconds": 503,
+    "empty": 287,
+    "first": 1797072675,
+    "last": 1797073199,
+    "empty_share": 0.5705765407554672
+   },
+   {
+    "symbol": "BTC-USDT",
+    "hour": 11,
+    "seconds": 3383,
+    "empty": 1843,
+    "first": 1797073200,
+    "last": 1797076799,
+    "empty_share": 0.5447827372154892
+   },
+   {
+    "symbol": "BTC-USDT",
+    "hour": 12,
+    "seconds": 3515,
+    "empty": 1740,
+    "first": 1797076800,
+    "last": 1797080399,
+    "empty_share": 0.4950213371266003
+   },
+   {
+    "symbol": "BTC-USDT",
+    "hour": 13,
+    "seconds": 2139,
+    "empty": 917,
+    "first": 1797080400,
+    "last": 1797082563,
+    "empty_share": 0.4287050023375409
+   },
+   {
+    "symbol": "ETH-USDT",
+    "hour": 10,
+    "seconds": 500,
+    "empty": 387,
+    "first": 1797072675,
+    "last": 1797073199,
+    "empty_share": 0.774
+   },
+   {
+    "symbol": "ETH-USDT",
+    "hour": 11,
+    "seconds": 3380,
+    "empty": 2369,
+    "first": 1797073200,
+    "last": 1797076799,
+    "empty_share": 0.7008875739644971
+   },
+   {
+    "symbol": "ETH-USDT",
+    "hour": 12,
+    "seconds": 3534,
+    "empty": 2318,
+    "first": 1797076800,
+    "last": 1797080399,
+    "empty_share": 0.6559139784946236
+   },
+   {
+    "symbol": "ETH-USDT",
+    "hour": 13,
+    "seconds": 2142,
+    "empty": 1315,
+    "first": 1797080400,
+    "last": 1797082563,
+    "empty_share": 0.6139122315592904
+   },
+   {
+    "symbol": "SOL-USDT",
+    "hour": 10,
+    "seconds": 449,
+    "empty": 357,
+    "first": 1797072675,
+    "last": 1797073199,
+    "empty_share": 0.7951002227171492
+   },
+   {
+    "symbol": "SOL-USDT",
+    "hour": 11,
+    "seconds": 3241,
+    "empty": 2197,
+    "first": 1797073200,
+    "last": 1797076799,
+    "empty_share": 0.6778771983955569
+   },
+   {
+    "symbol": "SOL-USDT",
+    "hour": 12,
+    "seconds": 3469,
+    "empty": 1824,
+    "first": 1797076800,
+    "last": 1797080399,
+    "empty_share": 0.5257999423464975
+   },
+   {
+    "symbol": "SOL-USDT",
+    "hour": 13,
+    "seconds": 2123,
+    "empty": 1111,
+    "first": 1797080400,
+    "last": 1797082563,
+    "empty_share": 0.5233160621761658
+   }
+  ],
+  "quality": {
+   "reconnects": 0,
+   "out_of_order": 0,
+   "duplicates": 0,
+   "rows": 10607,
+   "clock": {
+    "offset_ms": 861,
+    "rtt_ms": 326,
+    "checked_ms": 1797082003849
+   },
+   "heartbeat_ms": 1797082566543
+  }
+ },
+ "shadow": [
+  {
+   "track": "adaptive",
+   "symbol": "ETH-USDT",
+   "signals": 12,
+   "voids": 10,
+   "reasons": "no_entry_tick,no_settlement_tick"
+  },
+  {
+   "track": "adaptive",
+   "symbol": "SOL-USDT",
+   "signals": 6,
+   "voids": 6,
+   "reasons": "no_entry_tick,no_settlement_tick,settlement_ticks_out_of_reach"
+  },
+  {
+   "track": "control",
+   "symbol": "BTC-USDT",
+   "signals": 2,
+   "voids": 2,
+   "reasons": "no_settlement_tick,no_entry_tick"
+  },
+  {
+   "track": "control",
+   "symbol": "ETH-USDT",
+   "signals": 6,
+   "voids": 6,
+   "reasons": "no_entry_tick,no_settlement_tick"
+  },
+  {
+   "track": "control",
+   "symbol": "SOL-USDT",
+   "signals": 3,
+   "voids": 2,
+   "reasons": "no_settlement_tick,no_entry_tick"
+  },
+  {
+   "track": "meta",
+   "symbol": "ETH-USDT",
+   "signals": 3,
+   "voids": 3,
+   "reasons": "no_settlement_tick,no_entry_tick"
+  }
+ ]
+}

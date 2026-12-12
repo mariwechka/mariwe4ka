@@ -173,7 +173,7 @@ export function FixedLab({ symbol, now }: { symbol: string; now: number }) {
         {" · "}backup {data.backup ? time(data.backup.at_ms) : "pending"}</p>
       <div className="table-wrap"><table>
         <thead><tr><th>Algorithm</th><th>Capital</th><th>Net</th><th>Win / Loss</th><th>FLAT / VOID</th><th>PF</th><th>Drawdown</th></tr></thead>
-        <tbody>{data.accounts.map((r) => <tr key={r.id}><td>{label(r.id)}{r.stopped ? " · stopped" : ""}</td>
+        <tbody>{data.accounts.map((r) => <tr key={r.id}><td>{label(r.id)}{r.stopped === 2 ? " · shadow (owner)" : r.stopped ? " · stopped" : ""}</td>
           <td>{fmt((r.balance + r.reserved) / SCALE, 4)}</td><td>{signed(r.net / SCALE, 4)}</td>
           <td>{r.wins} / {r.losses}</td><td>{r.flats} / {r.voids}</td><td>{fmt(r.profit_factor)}</td><td>{pct(r.max_dd)}</td></tr>)}</tbody>
       </table></div>
@@ -238,7 +238,7 @@ function ExecutionResearch({ data, now, symbol, chart }: {
         <td>{signed(row.net / SCALE, 4)}</td><td>{row.wins} / {row.losses}</td>
         <td>{pct(row.wins + row.losses ? row.wins / (row.wins + row.losses) : null)}</td>
         <td>{row.flats} / {row.voids}</td><td>{pct(row.max_dd)}</td>
-        <td>{row.stopped ? "risk stop" : label(data.latest[row.id]?.state ?? "waiting")}</td></tr>)}</tbody>
+        <td>{row.stopped === 2 ? "shadow (owner)" : row.stopped ? "risk stop" : label(data.latest[row.id]?.state ?? "waiting")}</td></tr>)}</tbody>
     </table></div>
     <label>Active execution policy <select value={policy} onChange={event => setPolicy(event.target.value)}>
       <option value="adaptive_paper_A">A · chart</option>

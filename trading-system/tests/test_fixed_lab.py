@@ -9,7 +9,7 @@ from research.deriv_demo import demo_url
 from research.fixed_adaptive import closed_context, decide, horizons, neutral_rsi
 from research.fixed_adaptive_eval import evaluate as evaluate_adaptive
 from research.fixed_adaptive_paper import ACCOUNTS, active_decisions
-from research.fixed_lab import DELAY, Laboratory, cancel_queued, initialize_lab, match_tick, sweep
+from research.fixed_lab import DELAY, SHADOW, Laboratory, cancel_queued, initialize_lab, match_tick, move_to_shadow, sweep
 from research.fixed_lab_chart import COLUMNS, Chart
 from research.fixed_lab_models import DAY_MS, embargoed
 from research.fixed_lab_ops import backup, reports, summary_lab
@@ -73,6 +73,36 @@ def test_lab_first_subsequent_tick_fixed_expiry_and_independent_wallets(tmp_path
     snap = summary_lab(tmp_path, "BTC-USDT")
     assert len(snap["accounts"]) == 23 and len(snap["reports"]) == 3
     assert next(a for a in snap["accounts"] if a["id"] == "book")["net"] == 85_000
+
+
+def test_shadow_accounts_finish_open_bets_keep_balance_and_keep_observing(tmp_path):
+    with closing(open_db(tmp_path)) as db:
+        initialize(db)
+        initialize_lab(db)
+        lab = Laboratory(db, {}, {})
+        instant = 100_000
+        lab.decide({"BTC-USDT": snapshot()}, instant)
+        start = instant + DELAY + 15
+        match_tick(db, "BTC-USDT", start, 100.01, 20, start)
+        assert move_to_shadow(db, ["book"], "owner", instant) == []  # open bet: not yet
+        expiry = db.execute("SELECT expires_ms FROM lab_bets WHERE account='book'").fetchone()[0]
+        match_tick(db, "BTC-USDT", expiry + 100, 99.0, 30, expiry + 100)  # settles by the normal rule
+        balance = db.execute("SELECT balance FROM lab_accounts WHERE id='book'").fetchone()[0]
+        assert balance == START - 100_000
+        assert move_to_shadow(db, ["book"], "owner", expiry)[0]["balance"] == balance
+        assert db.execute("SELECT stopped FROM lab_accounts WHERE id='book'").fetchone()[0] == SHADOW
+        later = expiry + 20_000
+        lab.decide({"BTC-USDT": snapshot()}, later)
+        assert db.execute("SELECT count(*) FROM lab_bets WHERE account='book'").fetchone()[0] == 1
+        shadow = db.execute("SELECT * FROM lab_shadow_bets WHERE account='book'").fetchone()
+        assert shadow["state"] == "queued"
+        match_tick(db, "BTC-USDT", later + DELAY + 5, 100.0, 10, later + DELAY + 5)
+        end = db.execute("SELECT expires_ms FROM lab_shadow_bets WHERE id=?", (shadow["id"],)).fetchone()[0]
+        match_tick(db, "BTC-USDT", end + 50, 101.0, 10, end + 50)
+        assert tuple(db.execute("SELECT state,outcome FROM lab_shadow_bets WHERE id=?", (shadow["id"],)).fetchone()) == ("closed", "UP")
+        assert db.execute("SELECT balance FROM lab_accounts WHERE id='book'").fetchone()[0] == balance
+        log = json.loads(db.execute("SELECT value FROM metadata WHERE key='lab_shadow_accounts'").fetchone()[0])
+        assert log[0]["reason"] == "owner"
 
 
 def test_lab_preserves_expiries_across_reconnect_and_labels_missing_coverage(tmp_path):

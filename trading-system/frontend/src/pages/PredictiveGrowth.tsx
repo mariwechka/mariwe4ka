@@ -10,7 +10,7 @@ type Horizon = { p20: number; p50: number; p100: number; lost_most: number; medi
 type Scenario = { policy: string; risk: string; accuracy: number | string; rate: number; payout: number; min_stake: number;
   paths: number; horizon_h: number; by_h: Record<string, Horizon>; end: Record<string, number>; never_staked: number;
   median_drawdown: number; median_contracts: number; mean_stake: number };
-export type Growth = { protocol: string; scenarios: number; kelly_note: string; empirical: Scenario[]; accuracy_grid: Scenario[];
+export type Growth = { stage40?: import("./PredictiveIntel").Stage40Summary | null; protocol: string; scenarios: number; kelly_note: string; empirical: Scenario[]; accuracy_grid: Scenario[];
   payouts: Scenario[]; min_stake: Scenario[]; required_accuracy_48h: Record<string, number | null>;
   pareto: { config: string; p100_48h: number; p100_30d: number; lost_most_30d: number; median_max_drawdown: number; acceptable: boolean }[] };
 type WindowStats = { decisions: number; signals: number; wins: number; losses: number; voids: number; net_units: number;

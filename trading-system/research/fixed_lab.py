@@ -16,6 +16,7 @@ MIN_CASH = 8_000_000
 MAX_EXPOSURE = 1_500_000
 MAX_ACTIVE = 12
 SCANS_MS = 10_000
+SHADOW = 2  # lab_accounts.stopped value: owner moved the account to shadow observation (stage 40)
 FIXED_CONTROLS = {"adaptive_1m": 1, "adaptive_5m": 5, "adaptive_15m": 15}
 
 DDL = """
@@ -46,6 +47,14 @@ CREATE TABLE IF NOT EXISTS lab_bets (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS lab_account_one_active ON lab_bets(account) WHERE state IN ('queued','open');
 CREATE INDEX IF NOT EXISTS lab_bets_pending ON lab_bets(symbol,state,expires_ms);
+CREATE TABLE IF NOT EXISTS lab_shadow_bets (
+  id INTEGER PRIMARY KEY, account TEXT NOT NULL, symbol TEXT NOT NULL, decision_ms INTEGER NOT NULL,
+  minutes INTEGER NOT NULL, direction TEXT NOT NULL, payout INTEGER NOT NULL, reference REAL NOT NULL,
+  model TEXT NOT NULL, regime TEXT NOT NULL, evidence TEXT NOT NULL, state TEXT NOT NULL,
+  entry_ms INTEGER, entry REAL, expires_ms INTEGER, exit_ms INTEGER, exit REAL, outcome TEXT, void_reason TEXT,
+  UNIQUE(account,decision_ms)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS lab_shadow_one_active ON lab_shadow_bets(account) WHERE state IN ('queued','open');
 CREATE TABLE IF NOT EXISTS lab_reports (kind TEXT NOT NULL, bucket INTEGER NOT NULL, report TEXT NOT NULL,
   PRIMARY KEY(kind,bucket));
 """
@@ -96,9 +105,27 @@ def _close(db, row, outcome, ts=None, price=None, *, void_reason=None):
                (equity, peak, drawdown, int(equity <= MIN_CASH or drawdown >= .20 or equity >= 100_000_000), row["account"]))
 
 
+def move_to_shadow(db, ids, reason, now_ms):
+    """Owner-approved: stop new Paper bets once an account has nothing queued or open. Balance and history stay."""
+    moved = []
+    with db:
+        for account in ids:
+            row = db.execute("""UPDATE lab_accounts SET stopped=? WHERE id=? AND stopped=0 AND NOT EXISTS(
+                SELECT 1 FROM lab_bets b WHERE b.account=lab_accounts.id AND b.state IN ('queued','open'))
+                RETURNING balance""", (SHADOW, account)).fetchone()
+            if row:
+                moved.append({"id": account, "balance": row[0], "at_ms": now_ms, "reason": reason})
+        if moved:
+            old = db.execute("SELECT value FROM metadata WHERE key='lab_shadow_accounts'").fetchone()
+            log = json.loads(old[0]) if old else []
+            db.execute("INSERT OR REPLACE INTO metadata VALUES('lab_shadow_accounts',?)", (_json(log + moved),))
+    return moved
+
+
 def cancel_queued(db, cause):
     with db:
         db.execute("UPDATE lab_bets SET state='skipped',outcome=? WHERE state='queued'", (cause,))
+        db.execute("UPDATE lab_shadow_bets SET state='skipped',outcome=? WHERE state='queued'", (cause,))
 
 
 def match_tick(db, symbol, ts, price, lag, lower_now, *, coverage_gap=None):
@@ -134,6 +161,7 @@ def match_tick(db, symbol, ts, price, lag, lower_now, *, coverage_gap=None):
                     _close(db, row, trade_outcome(row["entry"], price) if valid else "VOID",
                            ts if valid else None, price if valid else None,
                            void_reason=None if valid else coverage_gap or "no_tick_in_window")
+        _match_shadow(db, symbol, ts, price, lower_now, coverage_gap)
         labels = db.execute("""SELECT f.issued_ms,f.minutes,f.expires_ms,s.entry
             FROM lab_forecasts f JOIN lab_scans s USING(symbol,issued_ms)
             WHERE f.symbol=? AND f.outcome IS NULL AND f.expires_ms<=?""", (symbol, ts)).fetchall()
@@ -142,6 +170,30 @@ def match_tick(db, symbol, ts, price, lag, lower_now, *, coverage_gap=None):
             db.execute("UPDATE lab_forecasts SET outcome=?,exit=?,exit_ms=? WHERE symbol=? AND issued_ms=? AND minutes=?",
                        (trade_outcome(row["entry"], price) if present else "VOID", price if present else None,
                         ts if present else None, symbol, row["issued_ms"], row["minutes"]))
+
+
+def _match_shadow(db, symbol, ts, price, lower_now, coverage_gap):
+    """Same entry and settlement rules as lab_bets, without any balance."""
+    for row in db.execute("SELECT * FROM lab_shadow_bets WHERE symbol=? AND state IN ('queued','open')", (symbol,)).fetchall():
+        if row["state"] == "queued":
+            if ts < row["decision_ms"] + DELAY:
+                if lower_now > row["decision_ms"] + DEADLINE:
+                    db.execute("UPDATE lab_shadow_bets SET state='skipped',outcome='entry_timeout' WHERE id=?", (row["id"],))
+                continue
+            if ts > row["decision_ms"] + DEADLINE or lower_now > row["decision_ms"] + DEADLINE:
+                reason = "entry_timeout"
+            elif abs(price / row["reference"] - 1) > .0015:
+                reason = "entry_price_moved"
+            else:
+                db.execute("UPDATE lab_shadow_bets SET state='open',entry_ms=?,entry=?,expires_ms=? WHERE id=?",
+                           (ts, price, ts + row["minutes"] * 60_000, row["id"]))
+                continue
+            db.execute("UPDATE lab_shadow_bets SET state='skipped',outcome=? WHERE id=?", (reason, row["id"]))
+        elif ts >= row["expires_ms"]:
+            valid = not coverage_gap and ts - row["expires_ms"] <= SETTLE_WINDOW_MS
+            db.execute("UPDATE lab_shadow_bets SET state='closed',outcome=?,exit_ms=?,exit=?,void_reason=? WHERE id=?",
+                       (trade_outcome(row["entry"], price) if valid else "VOID", ts if valid else None,
+                        price if valid else None, None if valid else coverage_gap or "no_tick_in_window", row["id"]))
 
 
 def sweep(db, lower_now, coverage_gaps):
@@ -154,6 +206,11 @@ def sweep(db, lower_now, coverage_gaps):
         for row in db.execute("SELECT * FROM lab_bets WHERE state='open' AND expires_ms<?", (cutoff,)).fetchall():
             _close(db, row, "VOID", void_reason=coverage_gaps.get(row["symbol"], "no_tick_in_window"))
         db.execute("UPDATE lab_forecasts SET outcome='VOID' WHERE outcome IS NULL AND expires_ms<?", (cutoff,))
+        db.execute("UPDATE lab_shadow_bets SET state='skipped',outcome='entry_timeout' WHERE state='queued' AND decision_ms<?",
+                   (lower_now - DEADLINE,))
+        for row in db.execute("SELECT id,symbol FROM lab_shadow_bets WHERE state='open' AND expires_ms<?", (cutoff,)).fetchall():
+            db.execute("UPDATE lab_shadow_bets SET state='closed',outcome='VOID',void_reason=? WHERE id=?",
+                       (coverage_gaps.get(row["symbol"], "no_tick_in_window"), row["id"]))
 
 
 class Laboratory:
@@ -174,8 +231,10 @@ class Laboratory:
             SELECT CASE WHEN b.state='queued' THEN b.decision_ms+?
                         WHEN a.strategy=? THEN b.expires_ms-? ELSE b.expires_ms END AS wake
             FROM lab_bets b JOIN lab_accounts a ON a.id=b.account WHERE b.symbol=? AND b.state IN ('open','queued')
-            UNION ALL SELECT min(expires_ms) FROM lab_forecasts WHERE symbol=? AND outcome IS NULL)""",
-                              (DELAY, execution.STRATEGY, SETTLE_WINDOW_MS, symbol, symbol)).fetchone()
+            UNION ALL SELECT min(expires_ms) FROM lab_forecasts WHERE symbol=? AND outcome IS NULL
+            UNION ALL SELECT CASE WHEN state='queued' THEN decision_ms+? ELSE expires_ms END FROM lab_shadow_bets
+                      WHERE symbol=? AND state IN ('open','queued'))""",
+                              (DELAY, execution.STRATEGY, SETTLE_WINDOW_MS, symbol, symbol, DELAY, symbol)).fetchone()
         self.watch[symbol] = row[0]
 
     def on_tick(self, symbol, ts, price, size, lag, lower_now, upper_now, tape, fresh, coverage_gaps, shadow_books=None):
@@ -294,4 +353,20 @@ class Laboratory:
                     decisions[account["id"]] = {key: candidate[key] for key in ("symbol", "minutes", "direction", "basis", "regime")}
                     used += 1
                     exposure += account["stake"]
+            # Shadow accounts: the same rule decides; nothing is debited and no exposure is used.
+            for account in self.db.execute("""SELECT * FROM lab_accounts a WHERE a.stopped=? AND NOT EXISTS(
+                    SELECT 1 FROM lab_shadow_bets w WHERE w.account=a.id AND w.state IN ('open','queued'))""",
+                                           (SHADOW,)).fetchall():
+                override = json.loads(account["parameters"])["fixed_override"]
+                candidate, details = select_candidate(account["strategy"], snapshots, self.models, account["payout"], override)
+                if candidate:
+                    self.db.execute("""INSERT OR IGNORE INTO lab_shadow_bets
+                        (account,symbol,decision_ms,minutes,direction,payout,reference,model,regime,evidence,state)
+                        VALUES(?,?,?,?,?,?,?,?,?,?,'queued')""",
+                        (account["id"], candidate["symbol"], now, candidate["minutes"], candidate["direction"],
+                         account["payout"], candidate["features"]["price"], candidate["model"], candidate["regime"],
+                         _json({**candidate, **details})))
+                    decisions[account["id"]] = {"shadow": True, **{key: candidate[key] for key in ("symbol", "minutes", "direction")}}
+                else:
+                    decisions[account["id"]] = {"shadow": True, **details}
         return decisions

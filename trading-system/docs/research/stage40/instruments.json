@@ -1,0 +1,257 @@
+{
+ "measured_at_ms": 1797082849807,
+ "rounds": 3,
+ "rows": [
+  {
+   "inst": "BTC-USDT",
+   "quote_volume_24h": 410210597.21902883,
+   "samples": 3,
+   "trades_per_s": 2.4458130127035527,
+   "window_share": 0.7448803355539106,
+   "spread_bp": 0.020913479887724896,
+   "depth5_usdt": 47724.287007972,
+   "candidate": true
+  },
+  {
+   "inst": "SOL-USDT",
+   "quote_volume_24h": 54068125.19245105,
+   "samples": 3,
+   "trades_per_s": 1.4003601726364021,
+   "window_share": 0.724036025893611,
+   "spread_bp": 1.7257744412814073,
+   "depth5_usdt": 156250.80509081,
+   "candidate": false
+  },
+  {
+   "inst": "ETH-USDT",
+   "quote_volume_24h": 88880393.29144841,
+   "samples": 3,
+   "trades_per_s": 1.6317526001977685,
+   "window_share": 0.5509893455098934,
+   "spread_bp": 0.06814101100811835,
+   "depth5_usdt": 32644.01976569,
+   "candidate": false
+  },
+  {
+   "inst": "USDC-USDT",
+   "quote_volume_24h": 142489352.72336555,
+   "samples": 3,
+   "trades_per_s": 1.0383633731857196,
+   "window_share": 0.5218342886920271,
+   "spread_bp": 0.09996651121939662,
+   "depth5_usdt": 3969051.276733925,
+   "candidate": false
+  },
+  {
+   "inst": "ZEC-USDT",
+   "quote_volume_24h": 46900568.0642546,
+   "samples": 3,
+   "trades_per_s": 2.80399513226445,
+   "window_share": 0.4835742444152431,
+   "spread_bp": 1.3485994794393743,
+   "depth5_usdt": 7868.9549634,
+   "candidate": false
+  },
+  {
+   "inst": "PONS-USDT",
+   "quote_volume_24h": 9693155.776677,
+   "samples": 3,
+   "trades_per_s": 1.0568567811101646,
+   "window_share": 0.4130688448074679,
+   "spread_bp": 5.995203836930211,
+   "depth5_usdt": 3649.7437692,
+   "candidate": false
+  },
+  {
+   "inst": "OKB-USDT",
+   "quote_volume_24h": 13248601.86243471,
+   "samples": 3,
+   "trades_per_s": 1.4348437455161132,
+   "window_share": 0.3800115373521777,
+   "spread_bp": 1.163805644457971,
+   "depth5_usdt": 2846.77674207,
+   "candidate": false
+  },
+  {
+   "inst": "ENA-USDT",
+   "quote_volume_24h": 4224472.6117725,
+   "samples": 3,
+   "trades_per_s": 1.0913098992720962,
+   "window_share": 0.35243940497243315,
+   "spread_bp": 3.035669112067012,
+   "depth5_usdt": 5243.1298891,
+   "candidate": false
+  },
+  {
+   "inst": "XLM-USDT",
+   "quote_volume_24h": 4716181.790615906,
+   "samples": 3,
+   "trades_per_s": 0.8077348691065644,
+   "window_share": 0.30336168489266907,
+   "spread_bp": 2.4087679152115498,
+   "depth5_usdt": 2436.65124605032,
+   "candidate": false
+  },
+  {
+   "inst": "XRP-USDT",
+   "quote_volume_24h": 14342047.894222619,
+   "samples": 3,
+   "trades_per_s": 0.5769581382253229,
+   "window_share": 0.26524830895531015,
+   "spread_bp": 1.2765685836470158,
+   "depth5_usdt": 59280.6288578145,
+   "candidate": false
+  },
+  {
+   "inst": "TRX-USDT",
+   "quote_volume_24h": 4841841.700755126,
+   "samples": 3,
+   "trades_per_s": 0.6313490034155981,
+   "window_share": 0.2431360585723002,
+   "spread_bp": 1.105440610202277,
+   "depth5_usdt": 11282.1349428257,
+   "candidate": false
+  },
+  {
+   "inst": "HYPE-USDT",
+   "quote_volume_24h": 15888984.2454212,
+   "samples": 3,
+   "trades_per_s": 0.5503431940157882,
+   "window_share": 0.2377722635787152,
+   "spread_bp": 0.9967108541812398,
+   "depth5_usdt": 4160.6147371,
+   "candidate": false
+  },
+  {
+   "inst": "LTC-USDT",
+   "quote_volume_24h": 10117502.62465674,
+   "samples": 3,
+   "trades_per_s": 0.37703637345301977,
+   "window_share": 0.20965001698946653,
+   "spread_bp": 2.578316359416788,
+   "depth5_usdt": 39925.19231842,
+   "candidate": false
+  },
+  {
+   "inst": "ZETA-USDT",
+   "quote_volume_24h": 41796583.37729724,
+   "samples": 3,
+   "trades_per_s": 0.33397924920128863,
+   "window_share": 0.185380860028088,
+   "spread_bp": 18.90716581584475,
+   "depth5_usdt": 4600.14500508,
+   "candidate": false
+  },
+  {
+   "inst": "DOGE-USDT",
+   "quote_volume_24h": 9251396.778718676,
+   "samples": 3,
+   "trades_per_s": 0.4337333511453163,
+   "window_share": 0.18127002867262607,
+   "spread_bp": 2.0927069163955476,
+   "depth5_usdt": 125778.87257669364,
+   "candidate": false
+  },
+  {
+   "inst": "DOOD-USDT",
+   "quote_volume_24h": 3715038.7291937,
+   "samples": 3,
+   "trades_per_s": 0.2550083642743482,
+   "window_share": 0.1697663926208141,
+   "spread_bp": 27.186225645674504,
+   "depth5_usdt": 6503.7393923,
+   "candidate": false
+  },
+  {
+   "inst": "NEAR-USDT",
+   "quote_volume_24h": 8412146.305211905,
+   "samples": 3,
+   "trades_per_s": 0.2700831099746014,
+   "window_share": 0.16971356473651714,
+   "spread_bp": 3.945551390808183,
+   "depth5_usdt": 142839.0981320896,
+   "candidate": false
+  },
+  {
+   "inst": "KITE-USDT",
+   "quote_volume_24h": 3887143.5006595,
+   "samples": 3,
+   "trades_per_s": 0.2235802986406765,
+   "window_share": 0.14289230493835448,
+   "spread_bp": 14.076396442510585,
+   "depth5_usdt": 2688.9183066,
+   "candidate": false
+  },
+  {
+   "inst": "PEPE-USDT",
+   "quote_volume_24h": 8121619.350845183,
+   "samples": 3,
+   "trades_per_s": 0.4392719682107662,
+   "window_share": 0.14092198961289287,
+   "spread_bp": 1.9435536490215342,
+   "depth5_usdt": 3050.8043630303,
+   "candidate": false
+  },
+  {
+   "inst": "STRK-USDT",
+   "quote_volume_24h": 5297733.939064359,
+   "samples": 3,
+   "trades_per_s": 0.27503052838865116,
+   "window_share": 0.14089857945160225,
+   "spread_bp": 7.835967088938813,
+   "depth5_usdt": 12137.405798454,
+   "candidate": false
+  },
+  {
+   "inst": "PROS-USDT",
+   "quote_volume_24h": 3828707.9786564,
+   "samples": 3,
+   "trades_per_s": 0.22248861525755725,
+   "window_share": 0.11501890250887845,
+   "spread_bp": 10.048087274814081,
+   "depth5_usdt": 1695.942069,
+   "candidate": false
+  },
+  {
+   "inst": "UNI-USDT",
+   "quote_volume_24h": 3583051.006902686,
+   "samples": 3,
+   "trades_per_s": 0.276586152437692,
+   "window_share": 0.11115725359911406,
+   "spread_bp": 2.6444532592883507,
+   "depth5_usdt": 115499.77963119099,
+   "candidate": false
+  },
+  {
+   "inst": "XSOXL-USDT",
+   "quote_volume_24h": 3949803.4712607,
+   "samples": 3,
+   "trades_per_s": 0.20339184374299568,
+   "window_share": 0.049541022979381656,
+   "spread_bp": 5.802146794312741,
+   "depth5_usdt": 11745.2691491,
+   "candidate": false
+  },
+  {
+   "inst": "XNVDA-USDT",
+   "quote_volume_24h": 5544620.0132252,
+   "samples": 3,
+   "trades_per_s": 0.04695493490731284,
+   "window_share": 0.04027989762133984,
+   "spread_bp": 0.7828095033077705,
+   "depth5_usdt": 19108.166942900003,
+   "candidate": false
+  },
+  {
+   "inst": "USDG-USDT",
+   "quote_volume_24h": 4334926.27380225,
+   "samples": 3,
+   "trades_per_s": 0.009591483008630301,
+   "window_share": 0.00996397315827639,
+   "spread_bp": 0.9992505620783311,
+   "depth5_usdt": 8017903.33841692,
+   "candidate": false
+  }
+ ],
+ "note": "snapshot of a weekend afternoon; weekday rates differ; candidates only enter an isolated collection"
+}

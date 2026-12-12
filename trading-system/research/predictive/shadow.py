@@ -13,6 +13,7 @@ import logging
 import os
 import sqlite3
 import time
+from contextlib import closing
 from pathlib import Path
 
 import httpx
@@ -25,6 +26,8 @@ from research.predictive.decision import decide
 from research.predictive.features import MINUTE, build
 from research.predictive.snapshots import snapshot
 from research.predictive.stake import POLICIES, propose
+from research.predictive.forward40 import forward_skips
+from research.predictive.void40 import EXEC_RECAL, execution_probability, recent_rate
 
 SYMBOLS = ("BTC-USDT", "ETH-USDT", "SOL-USDT")
 ENTRY_WINDOW = (100, 1800)
@@ -228,6 +231,23 @@ def monitor(db, track, bundle):
             "net_units": float(sum(r for _, r in rows)), "status": "degraded" if degraded else bundle.get("status", "shadow")}
 
 
+def execution_quality(root, symbols, now_ms):
+    """Stage 40 execution-quality predictor per symbol, recorded with every decision; it never gates a frozen track."""
+    path = Path(root) / "micro.sqlite3"
+    if not path.is_file():
+        return None
+    try:
+        with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=2)) as micro:
+            out = {}
+            for s in symbols:
+                rate = recent_rate(micro, s, now_ms // 1000)
+                out[s] = {"rate": rate, "p_raw": execution_probability(rate),
+                          "p": execution_probability(rate, *EXEC_RECAL)}
+            return out
+    except sqlite3.Error:
+        return None
+
+
 def out_of_range(row, ranges):
     if not row or not ranges:
         return []
@@ -321,6 +341,7 @@ async def run(root):
                 rows = feed.rows(bar_end - MINUTE)
                 t_features = clock.now()
                 stale = [s for s, r in rows.items() if r is None]
+                execution = execution_quality(root, rows, clock.now())
                 latest = {}
                 cache = {}
                 for track, (predictor, meta_filter, bundle) in tracks.items():
@@ -360,6 +381,8 @@ async def run(root):
                                       b.get("p_up"), b.get("p_flat"), b.get("ev"), reference,
                                       json.dumps({k: d[k] for k in ("reasons", "candidates", "paper_allowed")} |
                                                  {"explanation": b.get("explanation"), "timings": timings, "meta": meta_probs or None,
+                                                  "execution": execution,
+                                                  "filters": forward_skips(rows.get(b["symbol"]), b["horizon"]) if b else None,
                                                   "row": {k: (rows.get(b["symbol"]) or {}).get(k) for k in
                                                           ("regime", "breakout", "false_breakout", "divergence", "momentum_fade",
                                                            "roc5", "delta5", "roc60", "volume_ratio")} if b else None},
@@ -370,7 +393,7 @@ async def run(root):
                         TASKS.add(task)
                         task.add_done_callback(TASKS.discard)
                     latest[track] = {"bar_ms": bar_end, "decision_ms": decision_ms, "lag_ms": lag, "timings": timings,
-                                     "quality": quality, **d}
+                                     "quality": quality, "execution": execution, **d}
                 set_meta(db, "latest", latest.get("control") or next(iter(latest.values()), {}))
                 set_meta(db, "latest_tracks", latest)
                 set_meta(db, "clock", clock.state())

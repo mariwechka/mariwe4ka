@@ -60,7 +60,7 @@ RUN_NETWORK_TESTS=1 python -m pytest -q           # + 5 тестов публи�
 
 ## Окружение на ПК пользователя (проверено 12.12.2026)
 - Рабочая копия: `C:\Users\ASUS\Documents\ChatGPT\мариша\mariwe4ka` — единственная; второй клон не делать.
-- Compose-проект `ats-stage20`, env `.env.stage25-local`, overrides этапов 26/27/31/32/33/34/38/39; контейнеры
+- Compose-проект `ats-stage20`, env `.env.stage25-local`, overrides этапов 26/27/31/32/33/34/38/39/40; контейнеры
   `ats-stage20-<сервис>-1`; функция `dc` — в `docs/OPERATIONS_RUNBOOK.md`. Читать базы через `docker exec`, SQLite — `mode=ro`.
 - Тесты — в одноразовом контейнере на экспорте `git archive HEAD` (рецепт в RUNBOOK), не в сервисах с томом `ats_data`.
 - Незавершённый код этапа 38 от Codex убран в `git stash` («codex-stage38-unfinished») и скопирован в
@@ -79,3 +79,7 @@ Paper-счёт не открыт. Кандидат RF 6 мин работает 
 допустимом риске (Monte Carlo); `predictive` ведёт треки control/adaptive/meta и 117 виртуальных журналов
 капитала, `microstructure` пишет стакан OKX. Протокол `research/predictive/protocol39.py` (`growth-v1`) менять только новой
 версией. Тяжёлые расчёты — суммарно ≤ 6 CPU, не параллельно с тестами (autoheal перезапускает сервисы).
+
+Этап 40 выполнен (`docs/research/stage40/STAGE40_REPORT.md`, протокол `protocol40.py` `intel-v1`). Тяжёлые
+расчёты и полный pytest — только через `deployment/research-job.ps1`. Счета лаборатории со `stopped=2` — в тени по решению
+владельца (не возвращать в Paper без него). Python на хосте — заглушка Store: правки и скрипты гонять в контейнере.

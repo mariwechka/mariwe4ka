@@ -119,3 +119,12 @@ DATA_DIR=$(mktemp -d) RUN_NETWORK_TESTS=1 python -m pytest -q  # 203 passed, 4 s
 - Тяжёлые расчёты (Monte Carlo, E2): одноразовые контейнеры, суммарно `--cpus` ≤ 6 и `--memory` с запасом (VM 8 ГБ),
   не параллельно с тестами — иначе autoheal перезапускает торговые сервисы.
 - Пересчёт: `python -m research.predictive.growth_study OUT.json` (≈35–55 мин), `python -m research.predictive.meta DATA OUT.json [BUNDLE]` (≈27 мин), `python -m research.predictive.latency micro.sqlite3`.
+
+## Этап 40: диспетчер исследований, тень лаборатории, время
+- Любая тяжёлая задача (Monte Carlo, обучение, полный pytest): `pwsh deployment/research-job.ps1 -Name X -Cpus 4 -Memory 3g -Mounts "<data>:/data" -Command "python -m research.predictive.growth40 /data/stage40-growth.jsonl"`.
+  Одна задача одновременно, ≤ 6 CPU, пауза при нездоровом торговом контейнере. Журнал: `%LOCALAPPDATA%\ATS\research-jobs.log`.
+  Повторный запуск той же команды продолжает задачу с контрольной точки.
+- Перевод счёта лаборатории в тень: `research.fixed_lab.move_to_shadow(db, ids, reason, now_ms)`; счёт получает `stopped=2`
+  только без открытых и ожидающих ставок. Вернуть в Paper: `UPDATE lab_accounts SET stopped=0 WHERE id=?` — только по
+  решению владельца.
+- Время: `w32tm /query /status`; исправление опроса — `deployment/fix-time-sync.ps1` (запрос администратора).

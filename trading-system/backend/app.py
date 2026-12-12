@@ -754,9 +754,10 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
 
     @app.get("/api/fixed-time/predictive/growth")
     async def fixed_time_predictive_growth(u: str = Depends(user)):
-        from research.predictive.report import GROWTH, _json
+        from research.predictive.report import GROWTH, STAGE40, _json
 
-        return _json(GROWTH)  # static Monte Carlo summary: polled rarely, kept out of the 5-second payload
+        # static Monte Carlo and stage 40 summaries: polled rarely, kept out of the 5-second payload
+        return {**(_json(GROWTH) or {}), "stage40": _json(STAGE40)}
 
     @app.get("/api/research/experiments")
     async def research_experiments(u: str = Depends(user), status: str | None = None, strategy: str | None = None,

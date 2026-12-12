@@ -95,7 +95,18 @@ def summary_lab(root, symbol):
                                  ORDER BY issued_ms DESC LIMIT 1""",
                               (symbol, (current.get("at_ms") or 0) - 120_000)).fetchone()
         active = execution_summary(db, current)
-        return {"enabled": True, "chart": current.get("charts", {}).get(symbol), "at_ms": current.get("at_ms"),
+        observed = {}
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='lab_shadow_bets'").fetchone():
+            observed = {r["account"]: r for r in _rows(db, """SELECT account,count(*) AS decisions,
+                count(*) FILTER(WHERE outcome=direction) AS wins,
+                count(*) FILTER(WHERE outcome IN ('UP','DOWN') AND outcome<>direction) AS losses,
+                count(*) FILTER(WHERE outcome='FLAT') AS flats,count(*) FILTER(WHERE outcome='VOID') AS voids,
+                count(*) FILTER(WHERE state='skipped') AS skipped,
+                coalesce(sum(CASE WHEN outcome=direction THEN payout/100.0
+                                  WHEN outcome IN ('UP','DOWN') THEN -1 END),0) AS net_units
+                FROM lab_shadow_bets GROUP BY account""")}
+        moved = [{**m, **observed.get(m["id"], {})} for m in _meta(db, "lab_shadow_accounts", [])]
+        return {"shadow_accounts": moved, "enabled": True, "chart": current.get("charts", {}).get(symbol), "at_ms": current.get("at_ms"),
                 "decisions": current.get("decisions", {}), "accounts": scoreboard(db), "bets": wagers,
                 "horizons": ranges, "models": _meta(db, "lab_model_status", {}),
                 "breakdown": breakdown(db), "reports": reports, "backup": _meta(db, "lab_backup"),
