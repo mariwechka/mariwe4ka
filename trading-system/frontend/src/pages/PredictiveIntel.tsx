@@ -29,8 +29,8 @@ export type Intelligence = {
   execution: Exec | null;
   alerts: string[];
 };
-type Latest = Record<string, { action: string; reasons?: string[]; best?: { symbol: string; horizon: number; p_up: number; ev: number } | null;
-  execution?: Exec | null }>;
+export type Latest = Record<string, { action: string; reasons?: string[]; best?: { symbol: string; horizon: number; p_up: number; ev: number } | null;
+  execution?: Exec | null; regimes?: Record<string, string | null> }>;
 
 const TRACK: Record<string, string> = { control: "RF (stage 38, frozen)", meta: "E2 · RF + false-signal filter (frozen)",
   "meta+H5": "E2 + H5 volatility filter (nominated)", "meta+H6": "E2 + H6 liquidity filter (nominated)",

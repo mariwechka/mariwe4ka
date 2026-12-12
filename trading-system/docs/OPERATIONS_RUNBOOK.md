@@ -128,3 +128,21 @@ DATA_DIR=$(mktemp -d) RUN_NETWORK_TESTS=1 python -m pytest -q  # 203 passed, 4 s
   только без открытых и ожидающих ставок. Вернуть в Paper: `UPDATE lab_accounts SET stopped=0 WHERE id=?` — только по
   решению владельца.
 - Время: `w32tm /query /status`; исправление опроса — `deployment/fix-time-sync.ps1` (запрос администратора).
+## Этап 41: исследовательский образ и модули
+- Образ только для исследований: `docker build -f deployment/Dockerfile.research41 -t ats-stage41-research .`
+  (production-образ + PyTorch CPU + Chronos). Торговые сервисы его не используют. Веса Chronos-Bolt-small (Apache-2.0,
+  191 МБ) лежат в `data/hf/chronos-bolt-small` (вне Git).
+- Модели этапа 41 (с контрольными точками на каждую модель в каждом фолде; повторный запуск продолжает):
+  `pwsh deployment/research-job.ps1 -Name ai41-dev -Image ats-stage41-research -Cpus 4 -Memory 5g -Mounts "<data>:/data" -Command "env THREADS=4 OMP_NUM_THREADS=4 python -m research.predictive.ai41 /data/stage38 /data/stage41-dev 0-10 m1+m2 /data/hf/chronos-bolt-small"`.
+  Список моделей — через `+`: диспетчер режет команду по пробелам и запятым.
+- Сводка: `python -m research.predictive.summ41 FOLD_DIR OUT.json dev|replication [DEV.json]`;
+  итог для панели: `research.predictive.report41` → `research/predictive/stage41_summary.json`.
+- VOID против истории сделок OKX: `python -m research.predictive.void41 FIXED_COPY OUT.json HOURS` (сеть, ≈ 0,1 с на окно).
+- Качество исполнения: `research.predictive.x41`; устаревшие строки стакана: `research.predictive.stale41`;
+  матрица 10→100: `research.predictive.sens41` (через диспетчер).
+- Диспетчер с 12.12.2026: пауза при нагрузке > 8 (было 10), продолжение при < 5. Исследования — не больше 4 CPU:
+  на 6 CPU autoheal перезапустил `fixed-time` (12.12 17:08 UTC).
+- Event Contracts: сборщик `ats-research-ec41` (`python -m research.predictive.ec41 collect /data/stage41-events.sqlite3`,
+  `--restart unless-stopped`, 0,25 CPU). Повтор сравнения: снимок базы (sqlite backup) → `ecsim41 prefetch SNAPSHOT TICKS.json`
+  (сеть, лёгкий контейнер) → `pipeline41 /data` через диспетчер (без сети; готовые шаги пропускаются, для пересчёта
+  удалить `data/stage41-ec.json`).

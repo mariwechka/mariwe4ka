@@ -393,7 +393,8 @@ async def run(root):
                         TASKS.add(task)
                         task.add_done_callback(TASKS.discard)
                     latest[track] = {"bar_ms": bar_end, "decision_ms": decision_ms, "lag_ms": lag, "timings": timings,
-                                     "quality": quality, "execution": execution, **d}
+                                     "quality": quality, "execution": execution,
+                                     "regimes": {k: (v or {}).get("regime") for k, v in rows.items()}, **d}
                 set_meta(db, "latest", latest.get("control") or next(iter(latest.values()), {}))
                 set_meta(db, "latest_tracks", latest)
                 set_meta(db, "clock", clock.state())

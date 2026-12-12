@@ -1,5 +1,14 @@
 # Текущее состояние
 
+## Этап 41 (13.12.2026, ≈01:55 местного / 21:55 UTC 12.12)
+- Образы: `api`, `predictive` — `ats-stage41-prod`; `web` — `ats-stage41-web` (override `deployment/.env.stage41-override.yml`);
+  `fixed-time`, `microstructure` — `ats-stage40-prod`. Исследовательский образ `ats-stage41-research` (не для сервисов).
+- Новые модели (GRU, TCN, Chronos, HMM, MoE) отбор не прошли; теневые треки без изменений (RF, adaptive, meta/E2), в тень
+  добавлен текущий режим рынка. Live выключен, Paper-счета не открывались.
+- Сборщик OKX Event Contracts `ats-research-ec41` (публичные данные, 0,25 CPU) — постоянно.
+- Лаборатория: 26 счетов, в тени 6; ставок 6 238, теневых 1 734. Бэкап PostgreSQL `ats-20261212T215135Z`.
+- Тесты 235 passed, 9 skipped; с сетью 240 passed, 4 skipped. Отчёт: `docs/research/stage41/STAGE41_REPORT.md`.
+
 ## Этап 40 (12.12.2026, ≈14:35 UTC)
 - Образы: `api`, `predictive`, `microstructure`, `fixed-time` — `ats-stage40-prod`; `web` — `ats-stage40-web`
   (override `deployment/.env.stage40-override.yml`). `experimental`, `worker` не менялись.

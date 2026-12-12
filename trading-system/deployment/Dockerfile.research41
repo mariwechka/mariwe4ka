@@ -1,0 +1,5 @@
+# Stage 41 research image: the production image plus CPU-only PyTorch and Chronos for offline studies.
+# Never used by a trading service.
+FROM ats-stage40-prod
+RUN pip install --no-cache-dir torch==2.* --index-url https://download.pytorch.org/whl/cpu \
+ && pip install --no-cache-dir "chronos-forecasting>=2,<3" ruptures

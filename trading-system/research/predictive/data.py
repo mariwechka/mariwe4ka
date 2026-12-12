@@ -118,10 +118,10 @@ async def probe(client):
     return out
 
 
-async def acquire(root, days):
+async def acquire(root, days, end_ms=None):
     root = Path(root)
     root.mkdir(parents=True, exist_ok=True)
-    end = int(time.time() * 1000) // DAY * DAY
+    end = (end_ms or int(time.time() * 1000)) // DAY * DAY  # end_ms: an earlier, untouched period (stage 41)
     start = end - days * DAY
     manifest = {"created_utc": datetime.now(timezone.utc).isoformat(), "start_ms": start, "end_ms": end, "days": days}
     async with httpx.AsyncClient(timeout=30, follow_redirects=True) as client:
@@ -145,4 +145,5 @@ async def acquire(root, days):
 
 if __name__ == "__main__":
     import sys
-    print(json.dumps(asyncio.run(acquire(sys.argv[1], int(sys.argv[2]))), indent=1))
+    print(json.dumps(asyncio.run(acquire(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else None)),
+                     indent=1))

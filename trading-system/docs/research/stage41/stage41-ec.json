@@ -1,0 +1,648 @@
+{
+ "windows_total": 40563,
+ "windows_with_oos_prediction": 39558,
+ "period": [
+  1794067200000,
+  1797033600000
+ ],
+ "ties_settle_eq_strike": 14,
+ "disputed": 0,
+ "up_share_all_windows": 0.4881,
+ "direction_real_rule": {
+  "catboost|5": {
+   "n": 29667,
+   "accuracy": 0.5202
+  },
+  "catboost|15": {
+   "n": 9891,
+   "accuracy": 0.5247
+  },
+  "logistic|5": {
+   "n": 29667,
+   "accuracy": 0.5176
+  },
+  "logistic|15": {
+   "n": 9891,
+   "accuracy": 0.5212
+  },
+  "m1_moe|5": {
+   "n": 29667,
+   "accuracy": 0.5241
+  },
+  "m1_moe|15": {
+   "n": 9891,
+   "accuracy": 0.5231
+  },
+  "n1_gru|5": {
+   "n": 29667,
+   "accuracy": 0.5211
+  },
+  "n1_gru|15": {
+   "n": 9891,
+   "accuracy": 0.5291
+  },
+  "r1_hmm_rf|5": {
+   "n": 29667,
+   "accuracy": 0.5223
+  },
+  "r1_hmm_rf|15": {
+   "n": 9891,
+   "accuracy": 0.5244
+  },
+  "random_forest|5": {
+   "n": 29667,
+   "accuracy": 0.5249
+  },
+  "random_forest|15": {
+   "n": 9891,
+   "accuracy": 0.5303
+  }
+ },
+ "priced_windows": 1746,
+ "event_contracts": {
+  "catboost|all|15": {
+   "candidates": 640,
+   "executed": 192,
+   "not_executed_share": 0.7,
+   "accuracy": 0.5104,
+   "ev_per_usdt": -0.0002,
+   "net_usdt_per_1usdt_stake": -0.029,
+   "fee_impact": 4.32,
+   "price_impact_vs_050": -0.284,
+   "net_with_2pct_winner_fee": -3.868,
+   "mean_entry_cost": 0.5123,
+   "p_ev_positive_bootstrap": 0.501,
+   "p_lose_half_48h_min_stake": 0.7005
+  },
+  "catboost|all|5": {
+   "candidates": 1106,
+   "executed": 330,
+   "not_executed_share": 0.7016,
+   "accuracy": 0.5303,
+   "ev_per_usdt": -0.0235,
+   "net_usdt_per_1usdt_stake": -7.755,
+   "fee_impact": 6.772,
+   "price_impact_vs_050": 20.053,
+   "net_with_2pct_winner_fee": -14.2,
+   "mean_entry_cost": 0.5253,
+   "p_ev_positive_bootstrap": 0.346,
+   "p_lose_half_48h_min_stake": 0.854
+  },
+  "catboost|ev|15": {
+   "candidates": 102,
+   "executed": 102,
+   "not_executed_share": 0.0,
+   "accuracy": 0.4608,
+   "ev_per_usdt": 0.0746,
+   "net_usdt_per_1usdt_stake": 7.607,
+   "fee_impact": 2.87,
+   "price_impact_vs_050": -17.675,
+   "net_with_2pct_winner_fee": 5.415,
+   "mean_entry_cost": 0.4271,
+   "p_ev_positive_bootstrap": 0.72,
+   "p_lose_half_48h_min_stake": 0.461
+  },
+  "catboost|ev|5": {
+   "candidates": 171,
+   "executed": 171,
+   "not_executed_share": 0.0,
+   "accuracy": 0.3801,
+   "ev_per_usdt": -0.0719,
+   "net_usdt_per_1usdt_stake": -12.289,
+   "fee_impact": 4.292,
+   "price_impact_vs_050": -31.571,
+   "net_with_2pct_winner_fee": -15.464,
+   "mean_entry_cost": 0.3971,
+   "p_ev_positive_bootstrap": 0.204,
+   "p_lose_half_48h_min_stake": 0.9005
+  },
+  "logistic|all|15": {
+   "candidates": 640,
+   "executed": 200,
+   "not_executed_share": 0.6875,
+   "accuracy": 0.535,
+   "ev_per_usdt": 0.0699,
+   "net_usdt_per_1usdt_stake": 13.975,
+   "fee_impact": 4.915,
+   "price_impact_vs_050": -4.684,
+   "net_with_2pct_winner_fee": 9.695,
+   "mean_entry_cost": 0.5051,
+   "p_ev_positive_bootstrap": 0.815,
+   "p_lose_half_48h_min_stake": 0.462
+  },
+  "logistic|all|5": {
+   "candidates": 1106,
+   "executed": 334,
+   "not_executed_share": 0.698,
+   "accuracy": 0.5389,
+   "ev_per_usdt": 0.0169,
+   "net_usdt_per_1usdt_stake": 5.657,
+   "fee_impact": 7.338,
+   "price_impact_vs_050": 12.422,
+   "net_with_2pct_winner_fee": -1.137,
+   "mean_entry_cost": 0.5164,
+   "p_ev_positive_bootstrap": 0.65,
+   "p_lose_half_48h_min_stake": 0.722
+  },
+  "logistic|ev|15": {
+   "candidates": 108,
+   "executed": 108,
+   "not_executed_share": 0.0,
+   "accuracy": 0.4815,
+   "ev_per_usdt": 0.1549,
+   "net_usdt_per_1usdt_stake": 16.728,
+   "fee_impact": 3.332,
+   "price_impact_vs_050": -23.017,
+   "net_with_2pct_winner_fee": 14.234,
+   "mean_entry_cost": 0.4203,
+   "p_ev_positive_bootstrap": 0.892,
+   "p_lose_half_48h_min_stake": 0.303
+  },
+  "logistic|ev|5": {
+   "candidates": 169,
+   "executed": 169,
+   "not_executed_share": 0.0,
+   "accuracy": 0.4024,
+   "ev_per_usdt": 0.0106,
+   "net_usdt_per_1usdt_stake": 1.783,
+   "fee_impact": 4.705,
+   "price_impact_vs_050": -37.776,
+   "net_with_2pct_winner_fee": -1.632,
+   "mean_entry_cost": 0.3857,
+   "p_ev_positive_bootstrap": 0.53,
+   "p_lose_half_48h_min_stake": 0.7385
+  },
+  "m1_moe|all|15": {
+   "candidates": 640,
+   "executed": 204,
+   "not_executed_share": 0.6813,
+   "accuracy": 0.5441,
+   "ev_per_usdt": 0.0731,
+   "net_usdt_per_1usdt_stake": 14.909,
+   "fee_impact": 4.961,
+   "price_impact_vs_050": -1.794,
+   "net_with_2pct_winner_fee": 10.53,
+   "mean_entry_cost": 0.5084,
+   "p_ev_positive_bootstrap": 0.84,
+   "p_lose_half_48h_min_stake": 0.4395
+  },
+  "m1_moe|all|5": {
+   "candidates": 1106,
+   "executed": 333,
+   "not_executed_share": 0.6989,
+   "accuracy": 0.5315,
+   "ev_per_usdt": -0.0082,
+   "net_usdt_per_1usdt_stake": -2.717,
+   "fee_impact": 7.046,
+   "price_impact_vs_050": 15.927,
+   "net_with_2pct_winner_fee": -9.323,
+   "mean_entry_cost": 0.5262,
+   "p_ev_positive_bootstrap": 0.447,
+   "p_lose_half_48h_min_stake": 0.8115
+  },
+  "m1_moe|ev|15": {
+   "candidates": 126,
+   "executed": 126,
+   "not_executed_share": 0.0,
+   "accuracy": 0.5397,
+   "ev_per_usdt": 0.1905,
+   "net_usdt_per_1usdt_stake": 24.005,
+   "fee_impact": 3.763,
+   "price_impact_vs_050": -16.998,
+   "net_with_2pct_winner_fee": 21.005,
+   "mean_entry_cost": 0.442,
+   "p_ev_positive_bootstrap": 0.966,
+   "p_lose_half_48h_min_stake": 0.209
+  },
+  "m1_moe|ev|5": {
+   "candidates": 175,
+   "executed": 175,
+   "not_executed_share": 0.0,
+   "accuracy": 0.4057,
+   "ev_per_usdt": -0.0052,
+   "net_usdt_per_1usdt_stake": -0.918,
+   "fee_impact": 4.72,
+   "price_impact_vs_050": -35.207,
+   "net_with_2pct_winner_fee": -4.399,
+   "mean_entry_cost": 0.4023,
+   "p_ev_positive_bootstrap": 0.473,
+   "p_lose_half_48h_min_stake": 0.745
+  },
+  "n1_gru|all|15": {
+   "candidates": 640,
+   "executed": 196,
+   "not_executed_share": 0.6937,
+   "accuracy": 0.5408,
+   "ev_per_usdt": 0.0689,
+   "net_usdt_per_1usdt_stake": 13.511,
+   "fee_impact": 4.757,
+   "price_impact_vs_050": -2.176,
+   "net_with_2pct_winner_fee": 9.321,
+   "mean_entry_cost": 0.5089,
+   "p_ev_positive_bootstrap": 0.809,
+   "p_lose_half_48h_min_stake": 0.4355
+  },
+  "n1_gru|all|5": {
+   "candidates": 1106,
+   "executed": 333,
+   "not_executed_share": 0.6989,
+   "accuracy": 0.5375,
+   "ev_per_usdt": 0.0251,
+   "net_usdt_per_1usdt_stake": 8.35,
+   "fee_impact": 7.46,
+   "price_impact_vs_050": 8.772,
+   "net_with_2pct_winner_fee": 1.523,
+   "mean_entry_cost": 0.5118,
+   "p_ev_positive_bootstrap": 0.667,
+   "p_lose_half_48h_min_stake": 0.6845
+  },
+  "n1_gru|ev|15": {
+   "candidates": 99,
+   "executed": 99,
+   "not_executed_share": 0.0,
+   "accuracy": 0.4747,
+   "ev_per_usdt": 0.1392,
+   "net_usdt_per_1usdt_stake": 13.785,
+   "fee_impact": 3.014,
+   "price_impact_vs_050": -20.853,
+   "net_with_2pct_winner_fee": 11.529,
+   "mean_entry_cost": 0.4173,
+   "p_ev_positive_bootstrap": 0.869,
+   "p_lose_half_48h_min_stake": 0.322
+  },
+  "n1_gru|ev|5": {
+   "candidates": 184,
+   "executed": 184,
+   "not_executed_share": 0.0,
+   "accuracy": 0.4076,
+   "ev_per_usdt": 0.0142,
+   "net_usdt_per_1usdt_stake": 2.621,
+   "fee_impact": 5.11,
+   "price_impact_vs_050": -39.922,
+   "net_with_2pct_winner_fee": -1.112,
+   "mean_entry_cost": 0.3926,
+   "p_ev_positive_bootstrap": 0.538,
+   "p_lose_half_48h_min_stake": 0.723
+  },
+  "r1_hmm_rf|all|15": {
+   "candidates": 640,
+   "executed": 193,
+   "not_executed_share": 0.6984,
+   "accuracy": 0.5337,
+   "ev_per_usdt": 0.0389,
+   "net_usdt_per_1usdt_stake": 7.506,
+   "fee_impact": 4.483,
+   "price_impact_vs_050": 0.961,
+   "net_with_2pct_winner_fee": 3.496,
+   "mean_entry_cost": 0.5149,
+   "p_ev_positive_bootstrap": 0.688,
+   "p_lose_half_48h_min_stake": 0.5625
+  },
+  "r1_hmm_rf|all|5": {
+   "candidates": 1106,
+   "executed": 339,
+   "not_executed_share": 0.6935,
+   "accuracy": 0.5664,
+   "ev_per_usdt": 0.0565,
+   "net_usdt_per_1usdt_stake": 19.146,
+   "fee_impact": 7.638,
+   "price_impact_vs_050": 17.404,
+   "net_with_2pct_winner_fee": 11.983,
+   "mean_entry_cost": 0.5262,
+   "p_ev_positive_bootstrap": 0.833,
+   "p_lose_half_48h_min_stake": 0.5325
+  },
+  "r1_hmm_rf|ev|15": {
+   "candidates": 104,
+   "executed": 104,
+   "not_executed_share": 0.0,
+   "accuracy": 0.4615,
+   "ev_per_usdt": 0.0764,
+   "net_usdt_per_1usdt_stake": 7.943,
+   "fee_impact": 2.931,
+   "price_impact_vs_050": -18.056,
+   "net_with_2pct_winner_fee": 5.704,
+   "mean_entry_cost": 0.4311,
+   "p_ev_positive_bootstrap": 0.73,
+   "p_lose_half_48h_min_stake": 0.4795
+  },
+  "r1_hmm_rf|ev|5": {
+   "candidates": 176,
+   "executed": 176,
+   "not_executed_share": 0.0,
+   "accuracy": 0.4375,
+   "ev_per_usdt": 0.0709,
+   "net_usdt_per_1usdt_stake": 12.483,
+   "fee_impact": 5.105,
+   "price_impact_vs_050": -37.872,
+   "net_with_2pct_winner_fee": 8.714,
+   "mean_entry_cost": 0.3979,
+   "p_ev_positive_bootstrap": 0.774,
+   "p_lose_half_48h_min_stake": 0.547
+  },
+  "random_forest|all|15": {
+   "candidates": 640,
+   "executed": 196,
+   "not_executed_share": 0.6937,
+   "accuracy": 0.5408,
+   "ev_per_usdt": 0.0603,
+   "net_usdt_per_1usdt_stake": 11.811,
+   "fee_impact": 4.68,
+   "price_impact_vs_050": -0.476,
+   "net_with_2pct_winner_fee": 7.655,
+   "mean_entry_cost": 0.5127,
+   "p_ev_positive_bootstrap": 0.793,
+   "p_lose_half_48h_min_stake": 0.4525
+  },
+  "random_forest|all|5": {
+   "candidates": 1106,
+   "executed": 335,
+   "not_executed_share": 0.6971,
+   "accuracy": 0.5642,
+   "ev_per_usdt": 0.0354,
+   "net_usdt_per_1usdt_stake": 11.872,
+   "fee_impact": 7.261,
+   "price_impact_vs_050": 22.81,
+   "net_with_2pct_winner_fee": 4.934,
+   "mean_entry_cost": 0.5314,
+   "p_ev_positive_bootstrap": 0.753,
+   "p_lose_half_48h_min_stake": 0.622
+  },
+  "random_forest|ev|15": {
+   "candidates": 105,
+   "executed": 105,
+   "not_executed_share": 0.0,
+   "accuracy": 0.4667,
+   "ev_per_usdt": 0.1049,
+   "net_usdt_per_1usdt_stake": 11.018,
+   "fee_impact": 3.071,
+   "price_impact_vs_050": -20.174,
+   "net_with_2pct_winner_fee": 8.697,
+   "mean_entry_cost": 0.4247,
+   "p_ev_positive_bootstrap": 0.815,
+   "p_lose_half_48h_min_stake": 0.4225
+  },
+  "random_forest|ev|5": {
+   "candidates": 169,
+   "executed": 169,
+   "not_executed_share": 0.0,
+   "accuracy": 0.4201,
+   "ev_per_usdt": 0.017,
+   "net_usdt_per_1usdt_stake": 2.881,
+   "fee_impact": 4.621,
+   "price_impact_vs_050": -33.006,
+   "net_with_2pct_winner_fee": -0.556,
+   "mean_entry_cost": 0.4,
+   "p_ev_positive_bootstrap": 0.546,
+   "p_lose_half_48h_min_stake": 0.6865
+  }
+ },
+ "fixed_time_lab_rule": {
+  "catboost|all|15": {
+   "candidates": 640,
+   "executed": 524,
+   "not_executed_share": 0.1813,
+   "accuracy": 0.5,
+   "ev_per_usdt": -0.075,
+   "net_usdt_per_1usdt_stake": -39.3,
+   "p_ev_positive_bootstrap": 0.03,
+   "p_lose_half_48h_min_stake": 0.988
+  },
+  "catboost|all|5": {
+   "candidates": 1106,
+   "executed": 813,
+   "not_executed_share": 0.2649,
+   "accuracy": 0.5215,
+   "ev_per_usdt": -0.0352,
+   "net_usdt_per_1usdt_stake": -28.6,
+   "p_ev_positive_bootstrap": 0.135,
+   "p_lose_half_48h_min_stake": 0.9655
+  },
+  "catboost|ev|15": {
+   "candidates": 127,
+   "executed": 107,
+   "not_executed_share": 0.1575,
+   "accuracy": 0.4393,
+   "ev_per_usdt": -0.1874,
+   "net_usdt_per_1usdt_stake": -20.05,
+   "p_ev_positive_bootstrap": 0.021,
+   "p_lose_half_48h_min_stake": 0.9725
+  },
+  "catboost|ev|5": {
+   "candidates": 209,
+   "executed": 154,
+   "not_executed_share": 0.2632,
+   "accuracy": 0.5779,
+   "ev_per_usdt": 0.0692,
+   "net_usdt_per_1usdt_stake": 10.65,
+   "p_ev_positive_bootstrap": 0.835,
+   "p_lose_half_48h_min_stake": 0.341
+  },
+  "logistic|all|15": {
+   "candidates": 640,
+   "executed": 524,
+   "not_executed_share": 0.1813,
+   "accuracy": 0.5115,
+   "ev_per_usdt": -0.0538,
+   "net_usdt_per_1usdt_stake": -28.2,
+   "p_ev_positive_bootstrap": 0.086,
+   "p_lose_half_48h_min_stake": 0.971
+  },
+  "logistic|all|5": {
+   "candidates": 1106,
+   "executed": 813,
+   "not_executed_share": 0.2649,
+   "accuracy": 0.5228,
+   "ev_per_usdt": -0.0329,
+   "net_usdt_per_1usdt_stake": -26.75,
+   "p_ev_positive_bootstrap": 0.169,
+   "p_lose_half_48h_min_stake": 0.969
+  },
+  "logistic|ev|15": {
+   "candidates": 64,
+   "executed": 52,
+   "not_executed_share": 0.1875,
+   "accuracy": 0.3846,
+   "ev_per_usdt": -0.2885,
+   "net_usdt_per_1usdt_stake": -15.0,
+   "p_ev_positive_bootstrap": 0.008,
+   "p_lose_half_48h_min_stake": 0.955
+  },
+  "logistic|ev|5": {
+   "candidates": 79,
+   "executed": 60,
+   "not_executed_share": 0.2405,
+   "accuracy": 0.6,
+   "ev_per_usdt": 0.11,
+   "net_usdt_per_1usdt_stake": 6.6,
+   "p_ev_positive_bootstrap": 0.806,
+   "p_lose_half_48h_min_stake": 0.182
+  },
+  "m1_moe|all|15": {
+   "candidates": 640,
+   "executed": 524,
+   "not_executed_share": 0.1813,
+   "accuracy": 0.5248,
+   "ev_per_usdt": -0.0291,
+   "net_usdt_per_1usdt_stake": -15.25,
+   "p_ev_positive_bootstrap": 0.241,
+   "p_lose_half_48h_min_stake": 0.904
+  },
+  "m1_moe|all|5": {
+   "candidates": 1106,
+   "executed": 813,
+   "not_executed_share": 0.2649,
+   "accuracy": 0.5301,
+   "ev_per_usdt": -0.0192,
+   "net_usdt_per_1usdt_stake": -15.65,
+   "p_ev_positive_bootstrap": 0.253,
+   "p_lose_half_48h_min_stake": 0.9285
+  },
+  "m1_moe|ev|15": {
+   "candidates": 299,
+   "executed": 242,
+   "not_executed_share": 0.1906,
+   "accuracy": 0.5785,
+   "ev_per_usdt": 0.0702,
+   "net_usdt_per_1usdt_stake": 17.0,
+   "p_ev_positive_bootstrap": 0.897,
+   "p_lose_half_48h_min_stake": 0.37
+  },
+  "m1_moe|ev|5": {
+   "candidates": 405,
+   "executed": 310,
+   "not_executed_share": 0.2346,
+   "accuracy": 0.571,
+   "ev_per_usdt": 0.0563,
+   "net_usdt_per_1usdt_stake": 17.45,
+   "p_ev_positive_bootstrap": 0.84,
+   "p_lose_half_48h_min_stake": 0.466
+  },
+  "n1_gru|all|15": {
+   "candidates": 640,
+   "executed": 524,
+   "not_executed_share": 0.1813,
+   "accuracy": 0.521,
+   "ev_per_usdt": -0.0362,
+   "net_usdt_per_1usdt_stake": -18.95,
+   "p_ev_positive_bootstrap": 0.184,
+   "p_lose_half_48h_min_stake": 0.927
+  },
+  "n1_gru|all|5": {
+   "candidates": 1106,
+   "executed": 813,
+   "not_executed_share": 0.2649,
+   "accuracy": 0.5314,
+   "ev_per_usdt": -0.017,
+   "net_usdt_per_1usdt_stake": -13.8,
+   "p_ev_positive_bootstrap": 0.322,
+   "p_lose_half_48h_min_stake": 0.9225
+  },
+  "n1_gru|ev|15": {
+   "candidates": 79,
+   "executed": 61,
+   "not_executed_share": 0.2278,
+   "accuracy": 0.4098,
+   "ev_per_usdt": -0.2418,
+   "net_usdt_per_1usdt_stake": -14.75,
+   "p_ev_positive_bootstrap": 0.027,
+   "p_lose_half_48h_min_stake": 0.945
+  },
+  "n1_gru|ev|5": {
+   "candidates": 136,
+   "executed": 106,
+   "not_executed_share": 0.2206,
+   "accuracy": 0.6132,
+   "ev_per_usdt": 0.1344,
+   "net_usdt_per_1usdt_stake": 14.25,
+   "p_ev_positive_bootstrap": 0.936,
+   "p_lose_half_48h_min_stake": 0.1455
+  },
+  "r1_hmm_rf|all|15": {
+   "candidates": 640,
+   "executed": 524,
+   "not_executed_share": 0.1813,
+   "accuracy": 0.5057,
+   "ev_per_usdt": -0.0644,
+   "net_usdt_per_1usdt_stake": -33.75,
+   "p_ev_positive_bootstrap": 0.057,
+   "p_lose_half_48h_min_stake": 0.976
+  },
+  "r1_hmm_rf|all|5": {
+   "candidates": 1106,
+   "executed": 813,
+   "not_executed_share": 0.2649,
+   "accuracy": 0.5338,
+   "ev_per_usdt": -0.0124,
+   "net_usdt_per_1usdt_stake": -10.1,
+   "p_ev_positive_bootstrap": 0.368,
+   "p_lose_half_48h_min_stake": 0.9045
+  },
+  "r1_hmm_rf|ev|15": {
+   "candidates": 193,
+   "executed": 164,
+   "not_executed_share": 0.1503,
+   "accuracy": 0.4634,
+   "ev_per_usdt": -0.1427,
+   "net_usdt_per_1usdt_stake": -23.4,
+   "p_ev_positive_bootstrap": 0.029,
+   "p_lose_half_48h_min_stake": 0.9765
+  },
+  "r1_hmm_rf|ev|5": {
+   "candidates": 286,
+   "executed": 224,
+   "not_executed_share": 0.2168,
+   "accuracy": 0.6161,
+   "ev_per_usdt": 0.1397,
+   "net_usdt_per_1usdt_stake": 31.3,
+   "p_ev_positive_bootstrap": 0.988,
+   "p_lose_half_48h_min_stake": 0.166
+  },
+  "random_forest|all|15": {
+   "candidates": 640,
+   "executed": 524,
+   "not_executed_share": 0.1813,
+   "accuracy": 0.5057,
+   "ev_per_usdt": -0.0644,
+   "net_usdt_per_1usdt_stake": -33.75,
+   "p_ev_positive_bootstrap": 0.056,
+   "p_lose_half_48h_min_stake": 0.9795
+  },
+  "random_forest|all|5": {
+   "candidates": 1106,
+   "executed": 813,
+   "not_executed_share": 0.2649,
+   "accuracy": 0.5375,
+   "ev_per_usdt": -0.0056,
+   "net_usdt_per_1usdt_stake": -4.55,
+   "p_ev_positive_bootstrap": 0.418,
+   "p_lose_half_48h_min_stake": 0.8715
+  },
+  "random_forest|ev|15": {
+   "candidates": 190,
+   "executed": 158,
+   "not_executed_share": 0.1684,
+   "accuracy": 0.4873,
+   "ev_per_usdt": -0.0984,
+   "net_usdt_per_1usdt_stake": -15.55,
+   "p_ev_positive_bootstrap": 0.077,
+   "p_lose_half_48h_min_stake": 0.917
+  },
+  "random_forest|ev|5": {
+   "candidates": 324,
+   "executed": 243,
+   "not_executed_share": 0.25,
+   "accuracy": 0.5679,
+   "ev_per_usdt": 0.0506,
+   "net_usdt_per_1usdt_stake": 12.3,
+   "p_ev_positive_bootstrap": 0.784,
+   "p_lose_half_48h_min_stake": 0.4795
+  }
+ },
+ "lab_void_reasons": {
+  "no_entry_trade": 1766,
+  "no_settle_trade": 1119,
+  "flat": 79
+ },
+ "note": "Same windows, same out-of-sample predictions. Event-contract costs are VWAPs of real contract trades in the first minute; a side without trades counts as not executed. Small sample: OKX keeps contract prices about two days; the collector keeps archiving them. Policy 'all' is the causal comparison. Policy 'ev' (event contracts) filters on that first-minute price, which is not known at the decision time: it is look-ahead, reported for reference only and never as evidence."
+}

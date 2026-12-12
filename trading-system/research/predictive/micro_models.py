@@ -3,6 +3,7 @@
 Training is refused until readiness() reports every symbol ready; the walk-forward for E3/E4 is defined once
 14 days exist (the stage 38 windows of 60/10/10 days do not fit a 14-day sample).
 """
+import json
 import sqlite3
 
 import numpy as np
@@ -37,7 +38,16 @@ def readiness(path, now_s):
                       "progress": round(min(days / REQ["days"], 1), 3),
                       "ready": days >= REQ["days"] and coverage >= .95 and (stale or 0) / rows <= .01 and gaps <= 3,
                       "fresh": now_s - last < 120}
-    return {"symbols": out, "ready": all(v["ready"] for v in out.values()), "required_days": REQ["days"]}
+            lags = [r[0] for r in db.execute("SELECT trade_lag_ms FROM seconds WHERE symbol=? AND trades>0 "
+                                              "AND trade_lag_ms IS NOT NULL", (s,))]
+            if lags:  # delivery delay of trades (receive time minus exchange time), monitored, not a readiness rule
+                lags.sort()
+                out[s]["trade_lag_ms_p50"] = lags[len(lags) // 2]
+                out[s]["trade_lag_ms_p99"] = lags[int(len(lags) * .99)]
+                out[s]["trade_lag_over_1500_share"] = round(sum(x > 1500 for x in lags) / len(lags), 4)
+        quality = db.execute("SELECT value FROM meta WHERE key='quality'").fetchone()
+    return {"symbols": out, "ready": all(v["ready"] for v in out.values()), "required_days": REQ["days"],
+            "stream_quality": json.loads(quality[0]) if quality else None}
 
 
 def minute_features(path, symbol, start_s=None, end_s=None):

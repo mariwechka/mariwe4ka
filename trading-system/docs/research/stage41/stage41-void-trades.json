@@ -1,0 +1,117 @@
+{
+ "since_ms": 1797062764367.0,
+ "until_ms": 1797091564367,
+ "hours": 8.0,
+ "rules": {
+  "entry_window_ms": [
+   100,
+   1800
+  ],
+  "settle_window_ms": 2000
+ },
+ "by_kind": {
+  "entry_timeout|BTC-USDT": {
+   "windows": 381,
+   "okx_fill_in_window": 31,
+   "share_with_fill": 0.0814,
+   "median_first_fill_ms": 278
+  },
+  "entry_timeout|ETH-USDT": {
+   "windows": 230,
+   "okx_fill_in_window": 4,
+   "share_with_fill": 0.0174,
+   "median_first_fill_ms": 1147
+  },
+  "entry_timeout|SOL-USDT": {
+   "windows": 394,
+   "okx_fill_in_window": 8,
+   "share_with_fill": 0.0203,
+   "median_first_fill_ms": 823
+  },
+  "executed_control|BTC-USDT": {
+   "windows": 138,
+   "okx_fill_in_window": 138,
+   "share_with_fill": 1.0,
+   "median_first_fill_ms": 423
+  },
+  "executed_control|ETH-USDT": {
+   "windows": 16,
+   "okx_fill_in_window": 16,
+   "share_with_fill": 1.0,
+   "median_first_fill_ms": 840
+  },
+  "executed_control|SOL-USDT": {
+   "windows": 58,
+   "okx_fill_in_window": 58,
+   "share_with_fill": 1.0,
+   "median_first_fill_ms": 747
+  },
+  "void:no_tick_in_window|BTC-USDT": {
+   "windows": 155,
+   "okx_fill_in_window": 0,
+   "share_with_fill": 0.0,
+   "median_first_fill_ms": null
+  },
+  "void:no_tick_in_window|ETH-USDT": {
+   "windows": 90,
+   "okx_fill_in_window": 0,
+   "share_with_fill": 0.0,
+   "median_first_fill_ms": null
+  },
+  "void:no_tick_in_window|SOL-USDT": {
+   "windows": 93,
+   "okx_fill_in_window": 0,
+   "share_with_fill": 0.0,
+   "median_first_fill_ms": null
+  },
+  "void:process_gap|BTC-USDT": {
+   "windows": 83,
+   "okx_fill_in_window": 62,
+   "share_with_fill": 0.747,
+   "median_first_fill_ms": 479
+  },
+  "void:process_gap|ETH-USDT": {
+   "windows": 10,
+   "okx_fill_in_window": 2,
+   "share_with_fill": 0.2,
+   "median_first_fill_ms": 393
+  },
+  "void:process_gap|SOL-USDT": {
+   "windows": 20,
+   "okx_fill_in_window": 7,
+   "share_with_fill": 0.35,
+   "median_first_fill_ms": 361
+  },
+  "void:trade_freshness_gap|BTC-USDT": {
+   "windows": 42,
+   "okx_fill_in_window": 30,
+   "share_with_fill": 0.7143,
+   "median_first_fill_ms": 547
+  },
+  "void:trade_freshness_gap|ETH-USDT": {
+   "windows": 10,
+   "okx_fill_in_window": 7,
+   "share_with_fill": 0.7,
+   "median_first_fill_ms": 1108
+  },
+  "void:trade_freshness_gap|SOL-USDT": {
+   "windows": 15,
+   "okx_fill_in_window": 12,
+   "share_with_fill": 0.8,
+   "median_first_fill_ms": 1261
+  },
+  "void:websocket_gap|ETH-USDT": {
+   "windows": 1,
+   "okx_fill_in_window": 0,
+   "share_with_fill": 0.0,
+   "median_first_fill_ms": null
+  },
+  "void:websocket_gap|SOL-USDT": {
+   "windows": 1,
+   "okx_fill_in_window": 1,
+   "share_with_fill": 1.0,
+   "median_first_fill_ms": 1686
+  }
+ },
+ "note": "executed_control validates the method: those windows had a laboratory tick, so OKX must show a fill there"
+}

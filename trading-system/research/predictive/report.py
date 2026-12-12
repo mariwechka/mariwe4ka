@@ -14,6 +14,7 @@ HERE = Path(__file__).parent
 RESEARCH = HERE / "results.json"
 GROWTH = HERE / "growth_summary.json"
 STAGE40 = HERE / "stage40_summary.json"  # historical (development folds) and hypothetical (Monte Carlo) results
+STAGE41 = HERE / "stage41_summary.json"  # stage 41 study: development, replication, execution, VOID, sensitivity
 BREAK_EVEN = 1 / 1.85
 WINDOWS = {"15m": 15, "1h": 60, "3h": 180, "6h": 360, "12h": 720, "24h": 1440, "48h": 2880, "7d": 10080, "30d": 43200}
 

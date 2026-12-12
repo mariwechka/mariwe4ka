@@ -57,11 +57,11 @@ try {
   while ((docker @ctx inspect -f "{{.State.Running}}" $container) -eq "true") {
     Start-Sleep -Seconds 10
     $bad = Get-Unhealthy; $load = Get-Load
-    if (-not $paused -and ($bad -or $load -gt 10)) {
+    if (-not $paused -and ($bad -or $load -gt 8)) {
       docker @ctx pause $container | Out-Null; $paused = $true; $pauses++; $calm = 0
       Write-Log "paused: unhealthy=[$($bad -join ',')] load=$load"
     } elseif ($paused) {
-      if (-not $bad -and $load -lt 6) { $calm++ } else { $calm = 0 }
+      if (-not $bad -and $load -lt 5) { $calm++ } else { $calm = 0 }
       if ($calm -ge 3) { docker @ctx unpause $container | Out-Null; $paused = $false; Write-Log "resumed: load=$load" }
     }
   }

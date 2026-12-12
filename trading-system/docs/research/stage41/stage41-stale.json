@@ -1,0 +1,32 @@
+{
+ "threshold_ms": 5000,
+ "symbols": {
+  "BTC-USDT": {
+   "rows": 22820,
+   "stale_rows": 146,
+   "stale_share": 0.0064,
+   "episodes": 19,
+   "longest_s": 87,
+   "rows_in_longest": 82
+  },
+  "ETH-USDT": {
+   "rows": 22878,
+   "stale_rows": 147,
+   "stale_share": 0.0064,
+   "episodes": 19,
+   "longest_s": 88,
+   "rows_in_longest": 86
+  },
+  "SOL-USDT": {
+   "rows": 22437,
+   "stale_rows": 149,
+   "stale_share": 0.0066,
+   "episodes": 16,
+   "longest_s": 89,
+   "rows_in_longest": 88
+  }
+ },
+ "episodes_starting_together_on_all_symbols": 13,
+ "episodes_total_first_symbol": 19,
+ "interpretation": "episodes that start within the same seconds on every symbol are delivery or processing stalls of the host, not quiet markets (each symbol trades independently)"
+}

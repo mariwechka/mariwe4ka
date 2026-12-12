@@ -83,3 +83,10 @@ Paper-счёт не открыт. Кандидат RF 6 мин работает 
 Этап 40 выполнен (`docs/research/stage40/STAGE40_REPORT.md`, протокол `protocol40.py` `intel-v1`). Тяжёлые
 расчёты и полный pytest — только через `deployment/research-job.ps1`. Счета лаборатории со `stopped=2` — в тени по решению
 владельца (не возвращать в Paper без него). Python на хосте — заглушка Store: правки и скрипты гонять в контейнере.
+
+Этап 41 выполнен (`docs/research/stage41/STAGE41_REPORT.md`, протокол `protocol41.py` `ai41-v1`). Нейросети и модели
+этапа 41 — только в образе `ats-stage41-research` (torch CPU + Chronos), через `research-job.ps1` с `-Cpus 4` (не больше:
+на 6 CPU autoheal перезапускал `fixed-time`); списки моделей в `-Command` — через `+` (диспетчер режет по пробелам и запятым);
+задачи диспетчера идут без сети — сетевые шаги выполнять отдельно лёгким контейнером. Сборщик OKX Event Contracts
+`ats-research-ec41` (0,25 CPU, `data/stage41-events.sqlite3`) не останавливать: OKX хранит цены контрактов ≈ 2 суток.
+Override образов этапа 41: `deployment/.env.stage41-override.yml` (api, predictive, web).
