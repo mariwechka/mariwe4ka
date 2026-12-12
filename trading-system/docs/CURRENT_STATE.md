@@ -1,5 +1,14 @@
 # Текущее состояние
 
+## Этап 39 (12.12.2026, ≈12:50 UTC)
+- Новый контейнер `microstructure` (стакан OKX books5 + сделки BTC/ETH/SOL → `/app/data/micro.sqlite3`).
+- `predictive` ведёт три теневых трека: `control` (RF 6 мин, критерии FORWARD этапа 38), `adaptive` (RF всех
+  экспираций), `meta` (E2: RF 10/15 мин + meta-фильтр, на проверке новыми данными) и 117 виртуальных журналов
+  капитала 10 → 100 USDT. Paper-счёт **не открыт**; цель 10 → 100 за 48 ч признана недостижимой при допустимом риске.
+- `api`, `predictive`, `microstructure` — образ `ats-stage39-prod`; `web` — `ats-stage39-web` (override этапа 39).
+- Ежедневные снимки SQLite → `deployment/backups/sqlite/`.
+- Лаборатория: 241,09 из 260 USDT, остановлено 4 из 26. Live выключен.
+- Отчёт: `docs/research/stage39/STAGE39_REPORT.md`.
 ## Этап 38 (12.12.2026, 09:58 UTC)
 - Новый контейнер `predictive` (образ `ats-stage38-prod`) — теневые решения раз в минуту, модель RF 6 мин в статусе
   `shadow`; Paper-счёт **не открыт** (holdout не пройден). `api`/`web` переведены на `ats-stage38-prod`/`ats-stage38-web`;

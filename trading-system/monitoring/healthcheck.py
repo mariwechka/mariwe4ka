@@ -81,7 +81,7 @@ async def research(max_age_s: float = 3 * 3600) -> bool:
 if __name__ == "__main__":
     try:
         target = sys.argv[1]
-        checks = {"api": api, "fixed-time": fixed_time, "predictive": predictive,"research": lambda: asyncio.run(research()),
+        checks = {"api": api, "fixed-time": fixed_time, "predictive": predictive, "microstructure": microstructure, "research": lambda: asyncio.run(research()),
                   "worker": lambda: asyncio.run(worker()),
                   "experimental": lambda: asyncio.run(worker(60, "experimental_status")),
                   "telegram": lambda: asyncio.run(worker(90, "telegram_status"))}

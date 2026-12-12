@@ -31,3 +31,32 @@ def test_collector_aggregates_seconds_drops_duplicates_and_late_books(tmp_path):
     assert c.quality["out_of_order"] == 1 and c.quality["duplicates"] == 1
     c.flush(t + 10_000)
     assert db.execute("SELECT COUNT(*), SUM(bid IS NULL) FROM seconds").fetchone() == (2, 1)  # no book in second 2
+
+
+def test_sqlite_snapshots_restore_and_rotate(tmp_path):
+    import sqlite3
+    from research.predictive.snapshots import snapshot
+    data, out = tmp_path / "data", tmp_path / "backups"
+    data.mkdir()
+    db = sqlite3.connect(data / "predictive.sqlite3")
+    db.execute("PRAGMA journal_mode=WAL")
+    db.execute("CREATE TABLE t(x)")
+    db.execute("INSERT INTO t VALUES (42)")
+    db.commit()  # still open, WAL not checkpointed: the copy must contain the row
+    for i in range(16):
+        snapshot(data, out, now=1_800_000_000 + i)
+    copies = sorted(out.glob("predictive-*.sqlite3"))
+    assert len(copies) == 14 and not list(out.glob("*.partial"))
+    restored = sqlite3.connect(copies[-1])
+    assert restored.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+    assert restored.execute("SELECT x FROM t").fetchall() == [(42,)]
+
+
+def test_collector_pauses_above_size_limit(tmp_path, monkeypatch):
+    c = micro.Collector(micro.open_db(tmp_path))
+    c.path = tmp_path / "micro.sqlite3"
+    monkeypatch.setattr(micro, "MAX_BYTES", 1)
+    c.on_message({"arg": {"channel": "trades", "instId": "BTC-USDT"},
+                  "data": [{"tradeId": "1", "ts": "1000", "px": "1", "sz": "1", "side": "buy"}]}, 5000)
+    c.flush(10_000)
+    assert "paused" in c.quality and c.db.execute("SELECT COUNT(*) FROM seconds").fetchone()[0] == 0

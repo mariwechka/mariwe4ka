@@ -123,7 +123,7 @@ services:
     mem_limit: 512m
     healthcheck: { test: ["CMD", "python", "-m", "monitoring.healthcheck", "fixed-time"], interval: 15s, timeout: 5s, retries: 4, start_period: 45s }
 
-  # Stage 38 shadow forecasts: own SQLite file, public market data only, no wallet or order code.
+  # Stage 38/39 shadow forecasts (control + adaptive tracks, virtual growth ledgers): own SQLite file, public market data only, no wallet or order code.
   predictive:
     image: ats-backend:latest
     build: { context: .., dockerfile: deployment/Dockerfile }
@@ -133,9 +133,13 @@ services:
       DATA_DIR: /app/data
       ATS_DATA_DIR: /app/data
       PREDICTIVE_BUNDLE: /app/research/predictive/model.json
+      PREDICTIVE_ADAPTIVE_BUNDLE: /app/research/predictive/model_adaptive.json
+      PREDICTIVE_RANGES: /app/research/predictive/feature_ranges.json
+      PREDICTIVE_META_BUNDLE: /app/research/predictive/model_meta.json
+      SQLITE_BACKUP_DIR: /backups/sqlite
       OMP_NUM_THREADS: "1"
       OPENBLAS_NUM_THREADS: "1"
-    volumes: ["ats_data:/app/data"]
+    volumes: ["ats_data:/app/data", "./backups:/backups"]
     init: true
     restart: unless-stopped
     logging: *logging
@@ -158,9 +162,9 @@ services:
     restart: unless-stopped
     logging: *logging
     labels: { autoheal: "true" }
-    cpus: 0.25
+    cpus: 0.5
     mem_limit: 256m
-    healthcheck: { test: ["CMD", "python", "-m", "monitoring.healthcheck", "microstructure"], interval: 30s, timeout: 10s, retries: 4, start_period: 60s }
+    healthcheck: { test: ["CMD", "python", "-m", "monitoring.healthcheck", "microstructure"], interval: 60s, timeout: 30s, retries: 4, start_period: 60s }
 
   web:
     build: { context: .., dockerfile: deployment/Dockerfile.web }

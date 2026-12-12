@@ -1,6 +1,7 @@
 import { fmt, pct, signed } from "../api";
 import { Badge, Card, Empty, ErrorLine, Stat, tone } from "../components/ui";
 import { usePoll } from "../hooks";
+import { DecisionChart, Growth, GrowthData, GrowthRoadmap, Reports, Simulator, StakeIntelligence } from "./PredictiveGrowth";
 
 type Stats = { trades: number; accuracy: number | null; net_per_trade: number | null; profit_factor: number | null;
   max_drawdown: number; lower_bound: number | null };
@@ -17,21 +18,26 @@ type Research = {
   regimes: { regime: string; accuracy: number | null; n: number }[];
   monte_carlo: { probabilities: Record<string, number>; source: string } | null;
 };
-type Data = {
+type TrackStats = { decisions: number; signals: number; wins: number; losses: number; voids: number; net_units: number; accuracy: number | null };
+type Data = Omit<GrowthData, "recent"> & {
   enabled: boolean; research: Research | null; heartbeat_ms?: number; last_error?: { error: string } | null;
   service?: { model: string | null; status: string };
   latest?: { decision_ms: number; action: string; reasons: string[]; best: Candidate | null; candidates: Candidate[];
     quality: { status: string; decisive?: number; accuracy?: number | null } };
   shadow?: { decisions: number; holds: number; signals: number; wins: number; losses: number; flats: number; voids: number;
     net_units: number; accuracy: number | null };
-  recent?: { id: number; decision_ms: number; action: string; symbol: string; horizon: number; p_up: number; ev: number;
-    state: string; entry: number | null; exit: number | null; outcome: string | null; result: number | null; void_reason: string | null }[];
+  meta?: TrackStats | null;
+  adaptive?: TrackStats | null;
+  recent?: { id: number; track: string; decision_ms: number; action: string; symbol: string; horizon: number; p_up: number; ev: number;
+    state: string; entry: number | null; exit: number | null; outcome: string | null; result: number | null; void_reason: string | null;
+    stakes?: { ledger: string; proposed: number; capital_before: number; applied: number; delta: number | null }[] }[];
 };
 
 const time = (ms: number) => new Date(ms).toLocaleTimeString();
 
 export function Predictive({ now }: { now: number }) {
   const { data, error } = usePoll<Data>("/fixed-time/predictive", 5000);
+  const growth = usePoll<Growth>("/fixed-time/predictive/growth", 600_000).data;
   const r = data?.research;
   const latest = data?.latest;
   const alive = data?.heartbeat_ms ? now - data.heartbeat_ms < 180_000 : false;
@@ -55,21 +61,28 @@ export function Predictive({ now }: { now: number }) {
         {data.last_error && <p className="error small">Last data error: {data.last_error.error}</p>}
       </>}
     </Card>
+    {data?.enabled && <DecisionChart history={data.history} />}
     <Card title="Shadow contracts · real OKX ticks, no money">
       {data?.shadow ? <div className="stats">
         <Stat label="Minutes decided" value={data.shadow.decisions} sub={`${data.shadow.holds} HOLD`} />
         <Stat label="Shadow signals" value={data.shadow.signals} />
         <Stat label="Wins / losses" value={`${data.shadow.wins} / ${data.shadow.losses}`} sub={`${data.shadow.flats} FLAT · ${data.shadow.voids} VOID`} />
         <Stat label="Accuracy" value={pct(data.shadow.accuracy, 1)} sub="break-even 54.05% at 85%" />
-        <Stat label="Net, stakes" value={signed(data.shadow.net_units, 2)} tone={tone(data.shadow.net_units)} />
+        <Stat label="Net, stakes" value={signed(data.shadow.net_units, 2)} tone={tone(data.shadow.net_units)} sub="control: frozen RF 6 min" />
+        {data.adaptive && <Stat label="Adaptive track" value={`${data.adaptive.wins} / ${data.adaptive.losses}`}
+          sub={`${data.adaptive.signals} signals · ${data.adaptive.voids} VOID · ${pct(data.adaptive.accuracy, 1)}`} />}
+        {data.meta && <Stat label="Meta-filter track (E2, 10/15 min)" value={`${data.meta.wins} / ${data.meta.losses}`}
+          sub={`${data.meta.signals} signals · ${data.meta.voids} VOID · ${pct(data.meta.accuracy, 1)} · forward test`} />}
       </div> : <Empty>No shadow contracts yet.</Empty>}
       {!!data?.recent?.length && <div className="table-wrap"><table>
-        <thead><tr><th>Time</th><th>Asset</th><th>Min</th><th>Signal</th><th>P(up)</th><th>EV</th><th>Entry</th><th>Settlement</th><th>Result</th></tr></thead>
-        <tbody>{data.recent.map((x) => <tr key={x.id}><td>{time(x.decision_ms)}</td><td>{x.symbol}</td><td>{x.horizon}</td>
+        <thead><tr><th>Time</th><th>Track</th><th>Asset</th><th>Min</th><th>Signal</th><th>P(up)</th><th>EV</th><th>Entry</th><th>Settlement</th><th>Result</th></tr></thead>
+        <tbody>{data.recent.map((x) => <tr key={x.id}><td>{time(x.decision_ms)}</td><td>{x.track}</td><td>{x.symbol}</td><td>{x.horizon}</td>
           <td>{x.action}</td><td>{pct(x.p_up, 1)}</td><td>{signed(x.ev, 3)}</td><td>{fmt(x.entry, 4)}</td><td>{fmt(x.exit, 4)}</td>
           <td>{x.outcome ? `${x.outcome}${x.void_reason ? ` (${x.void_reason})` : ""}` : x.state}</td></tr>)}</tbody>
       </table></div>}
     </Card>
+    {data?.enabled && <><StakeIntelligence data={data} kellyNote={growth?.kelly_note} /><GrowthRoadmap ledgers={data.ledgers} /><Reports windows={data.windows} /></>}
+    <Simulator g={growth} micro={data?.microstructure} />
     {r ? <>
       <Card title={`Research verdict · protocol ${r.protocol}`}>
         <p><strong>{r.verdict}</strong></p>

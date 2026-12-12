@@ -752,6 +752,12 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
         except sqlite3.OperationalError as exc:
             raise HTTPException(503, "Predictive shadow data temporarily unavailable") from exc
 
+    @app.get("/api/fixed-time/predictive/growth")
+    async def fixed_time_predictive_growth(u: str = Depends(user)):
+        from research.predictive.report import GROWTH, _json
+
+        return _json(GROWTH)  # static Monte Carlo summary: polled rarely, kept out of the 5-second payload
+
     @app.get("/api/research/experiments")
     async def research_experiments(u: str = Depends(user), status: str | None = None, strategy: str | None = None,
                                    stage: str | None = None, limit: int = Query(200, le=2000), offset: int = 0):

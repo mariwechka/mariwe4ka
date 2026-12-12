@@ -19,6 +19,7 @@ from research.predictive.clock import OKXClock
 SYMBOLS = ("BTC-USDT", "ETH-USDT", "SOL-USDT")
 URL = "wss://ws.okx.com:8443/ws/v5/public"
 FLUSH_S = 10
+MAX_BYTES = int(os.environ.get("MICRO_MAX_MB", "4096")) << 20
 LOG = logging.getLogger("micro")
 DDL = """
 CREATE TABLE IF NOT EXISTS seconds(
@@ -66,6 +67,7 @@ class Second:
 
 class Collector:
     def __init__(self, db):
+        self.path = None
         self.db, self.open, self.quality = db, {}, {"reconnects": 0, "out_of_order": 0, "duplicates": 0, "rows": 0}
         self.last_book_ts = {}
         self.seen_trades = {}
@@ -113,6 +115,9 @@ class Collector:
         cutoff = now_ms // 1000 - 2
         done = [k for k in self.open if final or k[1] < cutoff]
         rows = [self.open.pop(k).row(*k) for k in sorted(done, key=lambda k: k[1])]
+        if rows and self.path and self.path.stat().st_size > MAX_BYTES:  # disk guard: keep heartbeat, stop growing
+            self.quality["paused"] = f"database above {MAX_BYTES >> 20} MB: recording paused"
+            rows = []
         if rows:
             self.db.executemany("INSERT OR IGNORE INTO seconds VALUES(" + ",".join("?" * 19) + ")", rows)
             self.quality["rows"] += len(rows)
@@ -125,6 +130,7 @@ async def run(root):
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     c = Collector(open_db(root))
+    c.path = Path(root) / "micro.sqlite3"
     clock, client = OKXClock(), httpx.AsyncClient()
     sub = {"op": "subscribe", "args": [{"channel": ch, "instId": s} for s in SYMBOLS for ch in ("books5", "trades")]}
     while True:

@@ -10,7 +10,7 @@
 
 ## Архитектура (кратко)
 Docker Compose (`deployment/docker-compose.yml`), 11 контейнеров: postgres, redis, api (FastAPI), worker, research,
-experimental, web (Caddy HTTPS + React/Vite), backup, autoheal, fixed-time и predictive (оба в профиле `fixed-time`).
+experimental, web (Caddy HTTPS + React/Vite), backup, autoheal, fixed-time, predictive и microstructure (все в профиле `fixed-time`).
 Хост пользователя — Windows + Docker Desktop (`--context desktop-linux`), Watchdog `deployment/watch-paper-windows.ps1`
 в задаче Планировщика `ATS-Paper-Watchdog` (каждые 3 мин). Панель: https://localhost:18443/fixed-time.
 Подробно: `docs/TRADING_ARCHITECTURE.md`, `docs/ARCHITECTURE.md`.
@@ -60,7 +60,7 @@ RUN_NETWORK_TESTS=1 python -m pytest -q           # + 5 тестов публи�
 
 ## Окружение на ПК пользователя (проверено 12.12.2026)
 - Рабочая копия: `C:\Users\ASUS\Documents\ChatGPT\мариша\mariwe4ka` — единственная; второй клон не делать.
-- Compose-проект `ats-stage20`, env `.env.stage25-local`, overrides этапов 26/27/31/32/33/34/38; контейнеры
+- Compose-проект `ats-stage20`, env `.env.stage25-local`, overrides этапов 26/27/31/32/33/34/38/39; контейнеры
   `ats-stage20-<сервис>-1`; функция `dc` — в `docs/OPERATIONS_RUNBOOK.md`. Читать базы через `docker exec`, SQLite — `mode=ro`.
 - Тесты — в одноразовом контейнере на экспорте `git archive HEAD` (рецепт в RUNBOOK), не в сервисах с томом `ats_data`.
 - Незавершённый код этапа 38 от Codex убран в `git stash` («codex-stage38-unfinished») и скопирован в
@@ -74,3 +74,8 @@ RUN_NETWORK_TESTS=1 python -m pytest -q           # + 5 тестов публи�
 Этап 38 выполнен (`docs/research/stage38/STAGE38_REPORT.md`): ни одна модель не прошла зарегистрированный holdout,
 Paper-счёт не открыт. Кандидат RF 6 мин работает в теневом режиме (`research/predictive/shadow.py`); критерии
 перехода к Paper — `protocol.FORWARD` (≥300 решающих теневых контрактов). Переобучение и смена модели — только по заданию.
+
+Этап 39 выполнен (`docs/research/stage39/STAGE39_REPORT.md`): цель 10 → 100 USDT за 48 ч недостижима при
+допустимом риске (Monte Carlo); `predictive` ведёт треки control/adaptive/meta и 117 виртуальных журналов
+капитала, `microstructure` пишет стакан OKX. Протокол `research/predictive/protocol39.py` (`growth-v1`) менять только новой
+версией. Тяжёлые расчёты — суммарно ≤ 6 CPU, не параллельно с тестами (autoheal перезапускает сервисы).

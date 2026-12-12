@@ -109,3 +109,13 @@ DATA_DIR=$(mktemp -d) RUN_NETWORK_TESTS=1 python -m pytest -q  # 203 passed, 4 s
   
   Запускать в одноразовом контейнере с `--cpus 8`; исследование идёт около 30 мин. Папка `data/` в gitignore.
 - **Модель** — `research/predictive/model.json`, только JSON. Её смена — новый коммит и пересборка образа. Сервис сам модель не заменяет.
+
+## Этап 39: предиктивные треки, стакан, снимки SQLite
+- Состояние: `docker exec ats-stage20-api-1 python -c "from research.predictive.report import summary; s=summary('/app/data'); print(s['shadow'], s['adaptive'], s['meta'])"`.
+- Стакан: `micro.sqlite3`, лимит 4 ГБ (`MICRO_MAX_MB`), при превышении запись паузится, heartbeat продолжается.
+- Снимки SQLite: раз в сутки сервисом `predictive` в `deployment/backups/sqlite/` (predictive ×14, fixed_time ×7,
+  micro ×2). Восстановление: остановить нужный сервис, скопировать снимок поверх файла в томе `ats_data`
+  (`docker cp`), удалить `-wal`/`-shm`, запустить сервис.
+- Тяжёлые расчёты (Monte Carlo, E2): одноразовые контейнеры, суммарно `--cpus` ≤ 6 и `--memory` с запасом (VM 8 ГБ),
+  не параллельно с тестами — иначе autoheal перезапускает торговые сервисы.
+- Пересчёт: `python -m research.predictive.growth_study OUT.json` (≈35–55 мин), `python -m research.predictive.meta DATA OUT.json [BUNDLE]` (≈27 мин), `python -m research.predictive.latency micro.sqlite3`.
