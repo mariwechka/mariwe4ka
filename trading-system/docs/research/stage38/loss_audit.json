@@ -1,0 +1,634 @@
+{
+ "bets": 2007,
+ "events": 1603,
+ "break_even": 0.5405405405405405,
+ "kinds": {
+  "loss": 634,
+  "void": 328,
+  "win": 623,
+  "flat": 18
+ },
+ "loss_causes": {
+  "prediction": 623,
+  "execution": 11
+ },
+ "void_reasons": {
+  "legacy_unclassified": 108,
+  "no_tick_in_window": 202,
+  "process_gap": 12,
+  "trade_freshness_gap": 4,
+  "websocket_gap": 2
+ },
+ "overall": {
+  "wins": 623,
+  "losses": 634,
+  "accuracy": 0.49562450278440734,
+  "p_vs_break_even": 0.001517752240748455
+ },
+ "split_ms": 1797014354701,
+ "by_dimension": {
+  "symbol": {
+   "BTC-USDT": {
+    "discovery": [
+     143,
+     174,
+     0.45110410094637227
+    ],
+    "confirmation": [
+     221,
+     219,
+     0.5022727272727273
+    ]
+   },
+   "ETH-USDT": {
+    "discovery": [
+     98,
+     93,
+     0.5130890052356021
+    ],
+    "confirmation": [
+     46,
+     45,
+     0.5054945054945055
+    ]
+   },
+   "SOL-USDT": {
+    "discovery": [
+     66,
+     54,
+     0.55
+    ],
+    "confirmation": [
+     49,
+     49,
+     0.5
+    ]
+   }
+  },
+  "minutes": {
+   "1": {
+    "discovery": [
+     81,
+     60,
+     0.574468085106383
+    ],
+    "confirmation": [
+     100,
+     85,
+     0.5405405405405406
+    ]
+   },
+   "15": {
+    "discovery": [
+     7,
+     5,
+     0.5833333333333334
+    ],
+    "confirmation": [
+     6,
+     9,
+     0.4
+    ]
+   },
+   "2": {
+    "discovery": [
+     86,
+     87,
+     0.49710982658959535
+    ],
+    "confirmation": [
+     66,
+     79,
+     0.45517241379310347
+    ]
+   },
+   "3": {
+    "discovery": [
+     74,
+     94,
+     0.44047619047619047
+    ],
+    "confirmation": [
+     62,
+     60,
+     0.5081967213114754
+    ]
+   },
+   "4": {
+    "discovery": [
+     29,
+     31,
+     0.48333333333333334
+    ],
+    "confirmation": [
+     42,
+     28,
+     0.6
+    ]
+   },
+   "5": {
+    "discovery": [
+     14,
+     19,
+     0.42424242424242425
+    ],
+    "confirmation": [
+     28,
+     24,
+     0.5384615384615384
+    ]
+   },
+   "7": {
+    "discovery": [
+     5,
+     11,
+     0.3125
+    ],
+    "confirmation": [
+     10,
+     9,
+     0.5263157894736842
+    ]
+   },
+   "8": {
+    "discovery": [
+     11,
+     14,
+     0.44
+    ],
+    "confirmation": [
+     2,
+     19,
+     0.09523809523809523
+    ]
+   }
+  },
+  "regime": {
+   "impulse": {
+    "discovery": [
+     98,
+     85,
+     0.5355191256830601
+    ],
+    "confirmation": [
+     111,
+     114,
+     0.49333333333333335
+    ]
+   },
+   "low_volatility": {
+    "discovery": [
+     0,
+     0,
+     null
+    ],
+    "confirmation": [
+     5,
+     1,
+     0.8333333333333334
+    ]
+   },
+   "potential_reversal": {
+    "discovery": [
+     66,
+     79,
+     0.45517241379310347
+    ],
+    "confirmation": [
+     82,
+     64,
+     0.5616438356164384
+    ]
+   },
+   "range": {
+    "discovery": [
+     75,
+     77,
+     0.4934210526315789
+    ],
+    "confirmation": [
+     50,
+     50,
+     0.5
+    ]
+   },
+   "strong_down": {
+    "discovery": [
+     0,
+     8,
+     0.0
+    ],
+    "confirmation": [
+     14,
+     33,
+     0.2978723404255319
+    ]
+   },
+   "strong_up": {
+    "discovery": [
+     43,
+     51,
+     0.4574468085106383
+    ],
+    "confirmation": [
+     5,
+     13,
+     0.2777777777777778
+    ]
+   },
+   "uncertain": {
+    "discovery": [
+     5,
+     6,
+     0.45454545454545453
+    ],
+    "confirmation": [
+     0,
+     1,
+     0.0
+    ]
+   },
+   "weak_down": {
+    "discovery": [
+     7,
+     1,
+     0.875
+    ],
+    "confirmation": [
+     35,
+     24,
+     0.5932203389830508
+    ]
+   },
+   "weak_up": {
+    "discovery": [
+     13,
+     14,
+     0.48148148148148145
+    ],
+    "confirmation": [
+     14,
+     13,
+     0.5185185185185185
+    ]
+   }
+  },
+  "model": {
+   "fixed-adaptive-v2": {
+    "discovery": [
+     0,
+     0,
+     null
+    ],
+    "confirmation": [
+     21,
+     38,
+     0.3559322033898305
+    ]
+   },
+   "fixed-lab-v1": {
+    "discovery": [
+     307,
+     321,
+     0.4888535031847134
+    ],
+    "confirmation": [
+     295,
+     275,
+     0.5175438596491229
+    ]
+   }
+  },
+  "direction": {
+   "DOWN": {
+    "discovery": [
+     137,
+     165,
+     0.45364238410596025
+    ],
+    "confirmation": [
+     171,
+     163,
+     0.5119760479041916
+    ]
+   },
+   "UP": {
+    "discovery": [
+     170,
+     156,
+     0.5214723926380368
+    ],
+    "confirmation": [
+     145,
+     150,
+     0.4915254237288136
+    ]
+   }
+  },
+  "opposing_signals": {
+   "False": {
+    "discovery": [
+     42,
+     41,
+     0.5060240963855421
+    ],
+    "confirmation": [
+     61,
+     43,
+     0.5865384615384616
+    ]
+   },
+   "True": {
+    "discovery": [
+     265,
+     280,
+     0.48623853211009177
+    ],
+    "confirmation": [
+     255,
+     270,
+     0.4857142857142857
+    ]
+   }
+  },
+  "book_agrees": {
+   "False": {
+    "discovery": [
+     0,
+     0,
+     null
+    ],
+    "confirmation": [
+     7,
+     14,
+     0.3333333333333333
+    ]
+   },
+   "True": {
+    "discovery": [
+     0,
+     0,
+     null
+    ],
+    "confirmation": [
+     14,
+     24,
+     0.3684210526315789
+    ]
+   },
+   "missing": {
+    "discovery": [
+     307,
+     321,
+     0.4888535031847134
+    ],
+    "confirmation": [
+     295,
+     275,
+     0.5175438596491229
+    ]
+   }
+  },
+  "against_15m_bar": {
+   "False": {
+    "discovery": [
+     0,
+     0,
+     null
+    ],
+    "confirmation": [
+     7,
+     31,
+     0.18421052631578946
+    ]
+   },
+   "True": {
+    "discovery": [
+     0,
+     0,
+     null
+    ],
+    "confirmation": [
+     13,
+     7,
+     0.65
+    ]
+   },
+   "missing": {
+    "discovery": [
+     307,
+     321,
+     0.4888535031847134
+    ],
+    "confirmation": [
+     296,
+     275,
+     0.5183887915936952
+    ]
+   }
+  },
+  "atr_relative": {
+   "<0.0008": {
+    "discovery": [
+     0,
+     0,
+     null
+    ],
+    "confirmation": [
+     12,
+     14,
+     0.46153846153846156
+    ]
+   },
+   "<0.0015": {
+    "discovery": [
+     0,
+     0,
+     null
+    ],
+    "confirmation": [
+     9,
+     24,
+     0.2727272727272727
+    ]
+   },
+   "missing": {
+    "discovery": [
+     307,
+     321,
+     0.4888535031847134
+    ],
+    "confirmation": [
+     295,
+     275,
+     0.5175438596491229
+    ]
+   }
+  },
+  "level_against_atr": {
+   "<0.5": {
+    "discovery": [
+     0,
+     0,
+     null
+    ],
+    "confirmation": [
+     8,
+     10,
+     0.4444444444444444
+    ]
+   },
+   "<1": {
+    "discovery": [
+     0,
+     0,
+     null
+    ],
+    "confirmation": [
+     0,
+     5,
+     0.0
+    ]
+   },
+   "<2": {
+    "discovery": [
+     0,
+     0,
+     null
+    ],
+    "confirmation": [
+     2,
+     7,
+     0.2222222222222222
+    ]
+   },
+   ">=2": {
+    "discovery": [
+     0,
+     0,
+     null
+    ],
+    "confirmation": [
+     11,
+     16,
+     0.4074074074074074
+    ]
+   },
+   "missing": {
+    "discovery": [
+     307,
+     321,
+     0.4888535031847134
+    ],
+    "confirmation": [
+     295,
+     275,
+     0.5175438596491229
+    ]
+   }
+  },
+  "adx": {
+   "<20": {
+    "discovery": [
+     0,
+     0,
+     null
+    ],
+    "confirmation": [
+     15,
+     15,
+     0.5
+    ]
+   },
+   "<25": {
+    "discovery": [
+     0,
+     0,
+     null
+    ],
+    "confirmation": [
+     3,
+     7,
+     0.3
+    ]
+   },
+   "<35": {
+    "discovery": [
+     0,
+     0,
+     null
+    ],
+    "confirmation": [
+     3,
+     14,
+     0.17647058823529413
+    ]
+   },
+   ">=35": {
+    "discovery": [
+     0,
+     0,
+     null
+    ],
+    "confirmation": [
+     0,
+     2,
+     0.0
+    ]
+   },
+   "missing": {
+    "discovery": [
+     307,
+     321,
+     0.4888535031847134
+    ],
+    "confirmation": [
+     295,
+     275,
+     0.5175438596491229
+    ]
+   }
+  },
+  "entry_lag_ms": {
+   "<1000": {
+    "discovery": [
+     0,
+     2,
+     0.0
+    ],
+    "confirmation": [
+     0,
+     0,
+     null
+    ]
+   },
+   "<250": {
+    "discovery": [
+     305,
+     312,
+     0.49432739059967584
+    ],
+    "confirmation": [
+     312,
+     310,
+     0.5016077170418006
+    ]
+   },
+   "<500": {
+    "discovery": [
+     2,
+     7,
+     0.2222222222222222
+    ],
+    "confirmation": [
+     4,
+     3,
+     0.5714285714285714
+    ]
+   }
+  }
+ },
+ "nominated": 13,
+ "confirmed": [],
+ "execution_losses": 11
+}

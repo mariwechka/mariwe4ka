@@ -27,7 +27,7 @@ foreach ($file in ($Overrides -split ',')) {
 }
 $compose += @('--env-file', $EnvFile)
 if ($FixedTime) {
-    $services += 'fixed-time'
+    $services += @('fixed-time', 'predictive')
     $compose += @('--profile', 'fixed-time')
 }
 $problems = [Collections.Generic.List[string]]::new()

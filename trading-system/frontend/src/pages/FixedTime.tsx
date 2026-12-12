@@ -4,6 +4,7 @@ import { LineChart } from "../components/charts";
 import { Card, Empty, ErrorLine, Stat } from "../components/ui";
 import { usePoll } from "../hooks";
 import { FixedLab } from "./FixedLab";
+import { Predictive } from "./Predictive";
 
 const SCALE = 1_000_000;
 const PAYOUTS = [70, 75, 80, 85, 90, 95];
@@ -29,7 +30,7 @@ export function FixedTime() {
   const [symbol, setSymbol] = useState("BTC-USDT");
   const [horizon, setHorizon] = useState(60);
   const [payout, setPayout] = useState(85);
-  const [mode, setMode] = useState<"lab" | "protected">("lab");
+  const [mode, setMode] = useState<"lab" | "protected" | "predictive">("lab");
   const [now, setNow] = useState(Date.now);
   const { data, error } = usePoll<TimeData>(`/fixed-time?symbol=${symbol}&horizon=${horizon}`, 2000);
   useEffect(() => {
@@ -60,11 +61,12 @@ export function FixedTime() {
     <nav className="fixed-modes" aria-label="Fixed time modes">
       <button className="btn" aria-pressed={mode === "lab"} onClick={() => setMode("lab")}>Active Paper lab</button>
       <button className="btn" aria-pressed={mode === "protected"} onClick={() => setMode("protected")}>Protected Fixed Time</button>
+      <button className="btn" aria-pressed={mode === "predictive"} onClick={() => setMode("predictive")}>Predictive Intelligence</button>
       {mode === "lab" && <label>Asset <select value={symbol} onChange={(e) => setSymbol(e.target.value)}>
         {["BTC-USDT", "ETH-USDT", "SOL-USDT"].map((asset) => <option key={asset}>{asset}</option>)}
       </select></label>}
     </nav>
-    {mode === "lab" ? <FixedLab symbol={symbol} now={now} /> : <>
+    {mode === "predictive" ? <Predictive now={now} /> : mode === "lab" ? <FixedLab symbol={symbol} now={now} /> : <>
     <ErrorLine error={error} />
     <Card title="OKX spot · public transaction prices">
       <div className="stats">

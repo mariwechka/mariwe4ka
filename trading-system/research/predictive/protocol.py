@@ -55,5 +55,17 @@ PROTOCOL = {
 }
 
 
+# Registered 12.12.2026 after the holdout and before any shadow contract existed. Kept outside PROTOCOL so the
+# digest of the pre-registered research stays unchanged.
+FORWARD = {
+    "candidate": "random_forest, fixed 6-minute expiry (best holdout result, Holm lower bound -0.0001: not promoted)",
+    "evidence": "shadow contracts entered and settled on real OKX trades by the laboratory tick rules",
+    "paper_gate": "at least 300 decisive shadow contracts and a one-sided 95% binomial lower bound of accuracy above "
+                  "54.05% (break-even at 85%) and positive net result; a Paper account is then opened by a person, "
+                  "never by the service",
+    "stop_shadow": "after 300 decisive contracts with accuracy below 54.05%, the candidate is rejected",
+}
+
+
 def digest():
     return hashlib.sha256(json.dumps(PROTOCOL, sort_keys=True).encode()).hexdigest()[:16]

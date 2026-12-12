@@ -9,8 +9,8 @@
 и модель не прошла независимую проверку; калиброванных ключей 0.
 
 ## Архитектура (кратко)
-Docker Compose (`deployment/docker-compose.yml`), 10 контейнеров: postgres, redis, api (FastAPI), worker, research,
-experimental, web (Caddy HTTPS + React/Vite), backup, autoheal, fixed-time (профиль `fixed-time`).
+Docker Compose (`deployment/docker-compose.yml`), 11 контейнеров: postgres, redis, api (FastAPI), worker, research,
+experimental, web (Caddy HTTPS + React/Vite), backup, autoheal, fixed-time и predictive (оба в профиле `fixed-time`).
 Хост пользователя — Windows + Docker Desktop (`--context desktop-linux`), Watchdog `deployment/watch-paper-windows.ps1`
 в задаче Планировщика `ATS-Paper-Watchdog` (каждые 3 мин). Панель: https://localhost:18443/fixed-time.
 Подробно: `docs/TRADING_ARCHITECTURE.md`, `docs/ARCHITECTURE.md`.
@@ -19,6 +19,7 @@ experimental, web (Caddy HTTPS + React/Vite), backup, autoheal, fixed-time (пр
 - PostgreSQL (том `pg_data`): основной worker, 5 спотовых Experimental-счетов (`virtual_accounts`), Alembic `0004`.
 - SQLite `/app/data/fixed_time.sqlite3` (том `ats_data`): 6 защищённых Fixed Time (`accounts`/`wagers`),
   23 лабораторных + 3 A/B/C (`lab_accounts`/`lab_bets`), тени (`lab_scans`, `lab_forecasts`). Суммы — целые 10⁻⁶ USDT.
+- SQLite `/app/data/predictive.sqlite3` (этап 38): теневые решения сервиса `predictive`, без денег.
 - Бэкапы: `deployment/backups/ats-*.sql.gz` (pg_dump ежесуточно), `deployment/backups/fixed-time-latest.sqlite3`.
 
 ## Правила виртуального исполнения (заморожены, `research/fixed_lab.py`)
@@ -59,15 +60,17 @@ RUN_NETWORK_TESTS=1 python -m pytest -q           # + 5 тестов публи�
 
 ## Окружение на ПК пользователя (проверено 12.12.2026)
 - Рабочая копия: `C:\Users\ASUS\Documents\ChatGPT\мариша\mariwe4ka` — единственная; второй клон не делать.
-- Compose-проект `ats-stage20`, env `.env.stage25-local`, overrides этапов 26/27/31/32/33/34; контейнеры
+- Compose-проект `ats-stage20`, env `.env.stage25-local`, overrides этапов 26/27/31/32/33/34/38; контейнеры
   `ats-stage20-<сервис>-1`; функция `dc` — в `docs/OPERATIONS_RUNBOOK.md`. Читать базы через `docker exec`, SQLite — `mode=ro`.
 - Тесты — в одноразовом контейнере на экспорте `git archive HEAD` (рецепт в RUNBOOK), не в сервисах с томом `ats_data`.
-- В рабочей папке лежит **незакоммиченный код этапа 38 от Codex** (`research/fixed_edge*.py` + правки
-  `fixed_lab*.py`, `fixed_time.py`): не удалять, не коммитить и не включать без задания на этап 38.
-  Аудит (этап 37.1): `docs/CODEX_STAGE38_AUDIT.md` — преимущества не найдено, есть риск для живой ленты.
+- Незавершённый код этапа 38 от Codex убран в `git stash` («codex-stage38-unfinished») и скопирован в
+  `deployment/backups/stage38-codex-unfinished/`; не интегрирован (аудит: `docs/CODEX_STAGE38_AUDIT.md`).
+- Тесты удобно гонять в образе `ats38-testbase` (= `ats-stage34-prod` + pytest), без `-e HOME=…`.
 - Watchdog запускается через `conhost.exe --headless` (без окон); `backup` ждёт postgres и повторяет дамп.
 - Не работать одновременно с Codex в этой же папке.
 - Актуальные балансы, проблемы и бэкапы — `docs/CURRENT_STATE.md`, `docs/KNOWN_ISSUES.md`.
 
 ## Текущая точка
-Этап 37 завершён. Этап 38 «Predictive Trading Engine — Profitability First» **не начат** — ждать отдельного задания.
+Этап 38 выполнен (`docs/research/stage38/STAGE38_REPORT.md`): ни одна модель не прошла зарегистрированный holdout,
+Paper-счёт не открыт. Кандидат RF 6 мин работает в теневом режиме (`research/predictive/shadow.py`); критерии
+перехода к Paper — `protocol.FORWARD` (≥300 решающих теневых контрактов). Переобучение и смена модели — только по заданию.

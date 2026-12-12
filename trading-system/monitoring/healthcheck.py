@@ -26,6 +26,19 @@ def fixed_time() -> bool:
     return status.get("state") == "connected" and 0 <= time.time() * 1000 - status["heartbeat_ms"] <= 60_000
 
 
+def predictive() -> bool:
+    import json
+    import sqlite3
+    from contextlib import closing
+    from pathlib import Path
+    from core.config import get_settings
+
+    path = Path(get_settings().data_dir).resolve() / "predictive.sqlite3"
+    with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=5)) as db:
+        row = db.execute("SELECT value FROM meta WHERE key='heartbeat_ms'").fetchone()
+    return bool(row) and 0 <= time.time() * 1000 - json.loads(row[0]) <= 180_000
+
+
 async def worker(max_age_s: float = 90, key: str = "worker_status") -> bool:
     from core.config import get_settings
     from database.session import Database
@@ -55,7 +68,7 @@ async def research(max_age_s: float = 3 * 3600) -> bool:
 if __name__ == "__main__":
     try:
         target = sys.argv[1]
-        checks = {"api": api, "fixed-time": fixed_time, "research": lambda: asyncio.run(research()),
+        checks = {"api": api, "fixed-time": fixed_time, "predictive": predictive,"research": lambda: asyncio.run(research()),
                   "worker": lambda: asyncio.run(worker()),
                   "experimental": lambda: asyncio.run(worker(60, "experimental_status")),
                   "telegram": lambda: asyncio.run(worker(90, "telegram_status"))}

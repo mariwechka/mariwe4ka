@@ -123,6 +123,27 @@ services:
     mem_limit: 512m
     healthcheck: { test: ["CMD", "python", "-m", "monitoring.healthcheck", "fixed-time"], interval: 15s, timeout: 5s, retries: 4, start_period: 45s }
 
+  # Stage 38 shadow forecasts: own SQLite file, public market data only, no wallet or order code.
+  predictive:
+    image: ats-backend:latest
+    build: { context: .., dockerfile: deployment/Dockerfile }
+    command: ["python", "-m", "research.predictive.shadow"]
+    profiles: ["fixed-time"]
+    environment:
+      DATA_DIR: /app/data
+      ATS_DATA_DIR: /app/data
+      PREDICTIVE_BUNDLE: /app/research/predictive/model.json
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    volumes: ["ats_data:/app/data"]
+    init: true
+    restart: unless-stopped
+    logging: *logging
+    labels: { autoheal: "true" }
+    cpus: 0.5
+    mem_limit: 768m
+    healthcheck: { test: ["CMD", "python", "-m", "monitoring.healthcheck", "predictive"], interval: 30s, timeout: 10s, retries: 4, start_period: 180s }
+
   web:
     build: { context: .., dockerfile: deployment/Dockerfile.web }
     image: ats-web:latest

@@ -741,6 +741,17 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
         except sqlite3.OperationalError as exc:
             raise HTTPException(503, "Fixed-time laboratory data temporarily unavailable") from exc
 
+    @app.get("/api/fixed-time/predictive")
+    async def fixed_time_predictive(u: str = Depends(user)):
+        import sqlite3
+        from pathlib import Path
+        from research.predictive.report import summary
+
+        try:
+            return await asyncio.to_thread(summary, Path(s.data_dir).resolve())
+        except sqlite3.OperationalError as exc:
+            raise HTTPException(503, "Predictive shadow data temporarily unavailable") from exc
+
     @app.get("/api/research/experiments")
     async def research_experiments(u: str = Depends(user), status: str | None = None, strategy: str | None = None,
                                    stage: str | None = None, limit: int = Query(200, le=2000), offset: int = 0):

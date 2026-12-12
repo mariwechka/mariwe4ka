@@ -94,3 +94,18 @@ DATA_DIR=$(mktemp -d) RUN_NETWORK_TESTS=1 python -m pytest -q  # 203 passed, 4 s
 В Docker — без томов рабочего стека: `dc build --build-arg DEV=1 api`, затем
 `docker --context desktop-linux run --rm -e DATA_DIR=/tmp/t ats-backend:latest python -m pytest -q`.
 Не запускайте тесты через `dc run`/`dc exec` в сервисах с томом `ats_data`.
+
+## Этап 38: сервис `predictive`
+
+- **Образы:** `ats-stage38-prod` для `api` и `predictive`, `ats-stage38-web` для `web`. `fixed-time` остаётся на `ats-stage34-prod`. Override: `deployment/.env.stage38-override.yml` (в gitignore), добавлять последним в `dc`.
+- **Обновление только этих сервисов** (не трогает `fixed-time` и `worker`):
+  `docker --context desktop-linux compose -p ats-stage20 -f deployment/docker-compose.yml <overrides 26..38> --env-file .env.stage25-local --profile fixed-time up -d --no-deps --no-build predictive api web`
+- **Данные:** `/app/data/predictive.sqlite3` в томе `ats_data`. Читать только с `mode=ro`.
+- **Healthcheck:** heartbeat не старше 180 с. Watchdog с `-FixedTime` ожидает сервисы `fixed-time` и `predictive`.
+- **Повтор исследования:**
+  1. Данные: `python -m research.predictive.data /data/stage38 180`.
+  2. Исследование: `python -m research.predictive.research /data/stage38 /data/stage38-out`.
+  3. Сводка: `python -m research.predictive.summarize /data/stage38-out`.
+  
+  Запускать в одноразовом контейнере с `--cpus 8`; исследование идёт около 30 мин. Папка `data/` в gitignore.
+- **Модель** — `research/predictive/model.json`, только JSON. Её смена — новый коммит и пересборка образа. Сервис сам модель не заменяет.

@@ -1,0 +1,51 @@
+{
+ "created_utc": "2026-12-12T08:32:49.423114+00:00",
+ "start_ms": 1781481600000,
+ "end_ms": 1797033600000,
+ "days": 180,
+ "okx": {
+  "BTC-USDT": {
+   "rows": 259200,
+   "expected": 259200,
+   "first": 1781481600000,
+   "last": 1797033540000
+  },
+  "ETH-USDT": {
+   "rows": 259200,
+   "expected": 259200,
+   "first": 1781481600000,
+   "last": 1797033540000
+  },
+  "SOL-USDT": {
+   "rows": 259200,
+   "expected": 259200,
+   "first": 1781481600000,
+   "last": 1797033540000
+  }
+ },
+ "binance": {
+  "BTC-USDT": {
+   "rows": 259200,
+   "missing_files": []
+  },
+  "ETH-USDT": {
+   "rows": 259200,
+   "missing_files": []
+  },
+  "SOL-USDT": {
+   "rows": 259200,
+   "missing_files": []
+  }
+ },
+ "probe": {
+  "okx_history_trades": {
+   "available": true,
+   "rows_per_page": 100,
+   "oldest_in_first_page_ms": 1797065805737
+  },
+  "binance_aggtrades_dump": {
+   "http_status": 200
+  },
+  "historical_order_book": "not acquired: OKX REST v5 /market/books returns only the current book; no historical spot depth is published on data.binance.vision. Order-book features are collected live from now on."
+ }
+}
