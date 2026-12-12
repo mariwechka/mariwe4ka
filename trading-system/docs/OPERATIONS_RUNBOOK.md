@@ -15,6 +15,15 @@ function dc { docker --context desktop-linux compose -p $P -f deployment/docker-
 ```
 Контейнеры называются `ats-stage20-<сервис>-1`; для чтения достаточно `docker --context desktop-linux exec`.
 
+## Watchdog без окон
+Действие задачи `ATS-Paper-Watchdog` (с этапа 37.1): `C:\Windows\System32\conhost.exe --headless "C:\Users\ASUS\AppData\Local\Microsoft\WindowsApps\pwsh.exe" -NoProfile -NonInteractive -WindowStyle Hidden -File "<repo>\trading-system\deployment\watch-paper-windows.ps1" -Project ats-stage20 ...`.
+Откат: `Register-ScheduledTask -TaskName ATS-Paper-Watchdog -Xml (Get-Content deployment/backups/watchdog/ATS-Paper-Watchdog.before-37.1.xml -Raw) -Force`.
+Проверка: `Start-ScheduledTask ATS-Paper-Watchdog`, через ~10 с `Get-ScheduledTaskInfo ATS-Paper-Watchdog` (код 0) и свежий `deployment/backups/watchdog/ats-stage20.json`.
+
+## Автобэкап PostgreSQL
+Сервис `backup` (с этапа 37.1) ждёт `pg_isready`, делает дамп, затем спит 24 ч; при ошибке пишет `backup FAILED` и
+повторяет через 5 мин. После правки `docker-compose.yml` пересоздавать только его: `dc up -d --no-deps backup`.
+
 ## Время Windows (нужны права администратора, выполняет пользователь)
 Если `w32tm /query /status` показывает `Local CMOS Clock`: в PowerShell **от имени администратора**
 `w32tm /config /manualpeerlist:"time.windows.com,0x9" /syncfromflags:manual /update`, затем

@@ -152,7 +152,8 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD}
       KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
     volumes: [ "./backups:/backups", "./backup.sh:/backup.sh:ro" ]
-    entrypoint: ["/bin/sh", "-c", "while true; do /bin/sh /backup.sh || echo 'backup FAILED'; sleep 86400; done"]
+    # restart: does not honour depends_on after a Docker cold start, so wait for postgres and retry a failed dump.
+    entrypoint: ["/bin/sh", "-c", "while true; do until pg_isready -q -h postgres -U ats; do sleep 5; done; if /bin/sh /backup.sh; then sleep 86400; else echo 'backup FAILED'; sleep 300; fi; done"]
     healthcheck:
       test: ["CMD-SHELL", "find /backups -type f -name 'ats-*.sql.gz' -mmin -1560 -print -quit | grep -q ."]
       interval: 5m

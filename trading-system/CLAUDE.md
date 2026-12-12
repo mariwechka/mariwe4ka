@@ -54,7 +54,8 @@ RUN_NETWORK_TESTS=1 python -m pytest -q           # + 5 тестов публи�
 
 ## Документы
 `docs/CLAUDE_HANDOVER.md` · `docs/PROJECT_HISTORY.md` · `docs/CURRENT_STATE.md` · `docs/TRADING_ARCHITECTURE.md` ·
-`docs/KNOWN_ISSUES.md` · `docs/DEVELOPMENT_ROADMAP.md` · `docs/OPERATIONS_RUNBOOK.md` · `docs/WORKLOG.md`.
+`docs/KNOWN_ISSUES.md` · `docs/DEVELOPMENT_ROADMAP.md` · `docs/OPERATIONS_RUNBOOK.md` · `docs/WORKLOG.md` ·
+`docs/CODEX_STAGE38_AUDIT.md`.
 
 ## Окружение на ПК пользователя (проверено 12.12.2026)
 - Рабочая копия: `C:\Users\ASUS\Documents\ChatGPT\мариша\mariwe4ka` — единственная; второй клон не делать.
@@ -63,6 +64,8 @@ RUN_NETWORK_TESTS=1 python -m pytest -q           # + 5 тестов публи�
 - Тесты — в одноразовом контейнере на экспорте `git archive HEAD` (рецепт в RUNBOOK), не в сервисах с томом `ats_data`.
 - В рабочей папке лежит **незакоммиченный код этапа 38 от Codex** (`research/fixed_edge*.py` + правки
   `fixed_lab*.py`, `fixed_time.py`): не удалять, не коммитить и не включать без задания на этап 38.
+  Аудит (этап 37.1): `docs/CODEX_STAGE38_AUDIT.md` — преимущества не найдено, есть риск для живой ленты.
+- Watchdog запускается через `conhost.exe --headless` (без окон); `backup` ждёт postgres и повторяет дамп.
 - Не работать одновременно с Codex в этой же папке.
 - Актуальные балансы, проблемы и бэкапы — `docs/CURRENT_STATE.md`, `docs/KNOWN_ISSUES.md`.
 
