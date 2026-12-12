@@ -7,7 +7,7 @@
   adaptive_75pct, book, flow) — без денег, наблюдение в `lab_shadow_bets`.
 - `predictive`: треки control / adaptive / meta (E2), с каждым решением пишутся P(исполнения) и флаги фильтров H5/H6.
 - Тяжёлые расчёты — только через `deployment/research-job.ps1`; торговые контейнеры `cpu_shares 4096`.
-- Часы Windows отстают от OKX на ≈0,9 с; исправление — `deployment/fix-time-sync.ps1` (нужен администратор).
+- Часы Windows синхронизированы (опрос NTP раз в 15 мин, исправлено 12.12.2026 скриптом `deployment/fix-time-sync.ps1`).
 - Отчёт: `docs/research/stage40/STAGE40_REPORT.md`.
 ## Этап 39 (12.12.2026, ≈12:50 UTC)
 - Новый контейнер `microstructure` (стакан OKX books5 + сделки BTC/ETH/SOL → `/app/data/micro.sqlite3`).
