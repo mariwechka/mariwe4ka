@@ -85,7 +85,7 @@ https://localhost:18443/fixed-time, свободное место, актуал�
 
 | Проверка | Результат |
 |---|---|
-| Локальная копия | `C:\Users\ASUS\Documents\ChatGPT\мариша\mariwe4ka`, ветка `claude/autonomous-trading-system-dwftys`; коммит `773b020` облачной сессии подтянут fast-forward без конфликтов |
+| Локальная копия | `D:\ChatGPT\мариша\mariwe4ka`, ветка `claude/autonomous-trading-system-dwftys`; коммит `773b020` облачной сессии подтянут fast-forward без конфликтов |
 | Незакоммиченные изменения | код этапа 38 от Codex (ход Codex завершился ошибкой) — сохранён как есть, не закоммичен, не запущен |
 | Журналы Codex | найдены локально; восстановлены задания этапов 18–38 (только заголовки) → PROJECT_HISTORY.md |
 | Docker | проект `ats-stage20`, 10/10 healthy, дублей процессов нет, тома на месте |

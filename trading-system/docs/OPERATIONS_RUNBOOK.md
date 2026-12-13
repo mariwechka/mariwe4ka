@@ -8,7 +8,7 @@ Desktop с Linux-контейнерами; все команды из катал
 26, 27, 31, 32, 33, 34 (полный список — `compose ls`). Без всех overrides `up` пересоздаст сервисы на других образах.
 
 ```powershell
-Set-Location -LiteralPath 'C:\Users\ASUS\Documents\ChatGPT\мариша\mariwe4ka\trading-system'
+Set-Location -LiteralPath 'D:\ChatGPT\мариша\mariwe4ka\trading-system'
 $P = 'ats-stage20'; $E = '.env.stage25-local'
 $O = 26,27,31,32,33,34 | % { '-f'; "deployment/.env.stage$_-override.yml" }
 function dc { docker --context desktop-linux compose -p $P -f deployment/docker-compose.yml @O --env-file $E --profile fixed-time @args }

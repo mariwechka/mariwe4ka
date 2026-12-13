@@ -59,7 +59,7 @@ RUN_NETWORK_TESTS=1 python -m pytest -q           # + 5 тестов публи�
 `docs/CODEX_STAGE38_AUDIT.md`.
 
 ## Окружение на ПК пользователя (проверено 12.12.2026)
-- Рабочая копия: `C:\Users\ASUS\Documents\ChatGPT\мариша\mariwe4ka` — единственная; второй клон не делать.
+- Рабочая копия: `D:\ChatGPT\мариша\mariwe4ka` — единственная; второй клон не делать.
 - Compose-проект `ats-stage20`, env `.env.stage25-local`, overrides этапов 26/27/31/32/33/34/38/39/40; контейнеры
   `ats-stage20-<сервис>-1`; функция `dc` — в `docs/OPERATIONS_RUNBOOK.md`. Читать базы через `docker exec`, SQLite — `mode=ro`.
 - Тесты — в одноразовом контейнере на экспорте `git archive HEAD` (рецепт в RUNBOOK), не в сервисах с томом `ats_data`.
