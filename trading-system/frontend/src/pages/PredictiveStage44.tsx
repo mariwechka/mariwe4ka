@@ -98,7 +98,7 @@ export const PositionManagement = () => {
       {Object.entries(st.results_all).filter(([k]) => k !== "maker").map(([k, c]) =>
         <div key={k}><p className="small"><b>{COH[k] ?? k}</b> · {(c as Cohort).positions} settled positions</p>
           {(c as Cohort).positions ? <Policies c={c as Cohort} /> : null}</div>)}
-      {st.errors.length ? <p className="error small">Last error: {st.errors[st.errors.length - 1].error}</p> : null}
+      {st.errors.length ? <p className="error small">Last error: {st.errors[st.errors.length - 1]?.error}</p> : null}
     </>}
     {s ? <>
       <h3>Study {KIND.hypo}: {s.contracts} contracts, {s.quote_hours} hours of quotes</h3>

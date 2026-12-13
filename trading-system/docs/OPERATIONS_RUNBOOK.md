@@ -176,3 +176,25 @@ DATA_DIR=$(mktemp -d) RUN_NETWORK_TESTS=1 python -m pytest -q  # 203 passed, 4 s
   "/data/stage41-events.sqlite3","/data/stage42-index.sqlite3","/data/stage42-ws.sqlite3","/vol/micro.sqlite3",
   "/data/stage43-explore.json")` (без сети, ≈1–3 мин). `-Mounts` передавать массивом из PowerShell, не строкой через `-File`.
 - Образы панели этапа 43: `ats-stage43-prod` (api), `ats-stage43-web` (web), override `deployment/.env.stage43-override.yml`.
+
+## Этап 44: живые базы исследований в томе, Position Management
+
+- **С 13.12.2026 живые SQLite исследовательских агентов лежат в томе Docker `ats-research-data`**, а не в `data/` на D:.
+  Сюда входят `stage41-events`, `stage42-ws`, `stage42-index`, `stage42-shadow`, `stage43-shadow`, `stage44-shadow`,
+  JSON агентов и `diagnostics/`. Причина: D: — жёсткий диск, и блокировки SQLite через файловый обмен Docker с Windows
+  (9p) на нём зависали (KNOWN_ISSUES 55). Перенос выполнен скриптом `deployment/move-research-data-to-volume.sh`.
+  Файлы этих баз в `data/` на D: — замороженные копии на 13.12 09:41 UTC, см. `data/LIVE_DATA_IN_VOLUME.txt`.
+  Старые контейнеры сохранены как `*-oldD` (остановлены), чтобы можно было откатить перенос.
+- Контейнеры `ats-research-ec41`, `-ec42ws`, `-ec42agent`, `-ec43agent` и `ats-diag42` монтируют том в `/data`.
+  `ats-diag42` пишет в `diagnostics` через `volume-subpath`. Код по-прежнему берётся из репозитория (`/src:ro`).
+- **Исследования не читают живые базы.** Сначала нужен снимок через SQLite backup внутри Docker, например в том
+  `ats-snap44` (`docker run --user 0 -v ats-research-data:/live:ro -v ats-snap44:/snap ... src.backup(dst)`). Затем
+  исследование запускается на снимке: `research-job.ps1 -Mounts @("ats-snap44:/data","ats-stage20_ats_data:/vol")`.
+  Иначе диспетчер может приостановить задачу с удерживаемой блокировкой чтения, и сборщики не смогут записывать данные.
+- Нагрузка (load average) теперь заметно выше, потому что весь диск Docker на HDD и процессы ждут ввода-вывода. Если
+  нагрузка выше 6, диспетчер не стартует, а выше 8 — ставит задачу на паузу. Задачу запускать повторно, обходить
+  диспетчер нельзя.
+- Менеджер позиций ec44 (`research/predictive/ec44agent.py`) работает внутри цикла агента ec43, отдельного контейнера
+  нет. Он пишет `stage44-shadow.sqlite3` в том `ats-research-data` и `stage44_status.json` в том панели. С 19.12 он один
+  раз выполняет подтверждающую проверку `ec44-v1` (`stage44-confirm.json`, `stage44_summary.json`).
+- Исследование: `python -m research.predictive.ec44 EVENTS INDEX WS MICRO OUT_JSON [MODELS_JSON]` (только на снимке).
