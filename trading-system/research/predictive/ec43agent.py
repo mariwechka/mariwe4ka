@@ -185,6 +185,19 @@ class Agent:
             opened.append((m["series"], fill["spent"]))
         ws.close()
 
+    def pm_tick(self):
+        """Stage 44 shadow position manager (ec44-v1) hosted here; isolated: its failure never touches ec43 decisions."""
+        try:
+            if getattr(self, "pm", None) is None:
+                from research.predictive.ec44agent import PositionManager
+                self.pm = PositionManager(self.ws_p, self.ev_p, os.path.join(self.out, "stage44-shadow.sqlite3"),
+                                          self.vol, self.out)
+            self.pm.tick(self.live)
+        except Exception as exc:
+            if getattr(self, "pm", None) is not None:
+                self.pm.errors.append({"ms": now_ms(), "error": repr(exc)[:300]})
+            traceback.print_exc()
+
     def reversal(self, p_up, f):
         """Exploratory RV1 (stage43-explore candidate, not frozen): probability that the side ahead now loses."""
         x = np.array([ec43.lg(max(p_up, 1 - p_up))] + [f[c] for c in ec43.RV])
@@ -437,6 +450,7 @@ class Agent:
                     self.refresh_markets()
                 self.decide()
                 self.settle()
+                self.pm_tick()
                 if time.time() - self.last_slow > 600:
                     self.last_slow = time.time()
                     self.slow_tick()

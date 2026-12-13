@@ -6,6 +6,7 @@ import { Intel, Intelligence } from "./PredictiveIntel";
 import { Stage41 } from "./PredictiveStage41";
 import { EventContractsIntel } from "./PredictiveStage42";
 import { IntelligentEntry } from "./PredictiveStage43";
+import { PositionManagement } from "./PredictiveStage44";
 
 type Stats = { trades: number; accuracy: number | null; net_per_trade: number | null; profit_factor: number | null;
   max_drawdown: number; lower_bound: number | null };
@@ -70,6 +71,7 @@ export function Predictive({ now }: { now: number }) {
     {data?.enabled && <DecisionChart history={data.history} />}
     <EventContractsIntel />
     <IntelligentEntry />
+    <PositionManagement />
     {data?.enabled && <Stage41 s={growth?.stage41} latest={data.latest_tracks} />}
     {data?.enabled && <Intel data={data.intelligence} latest={data.latest_tracks} summary={growth?.stage40} />}
     <Card title="Shadow contracts · real OKX ticks, no money">

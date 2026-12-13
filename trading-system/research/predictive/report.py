@@ -19,6 +19,8 @@ STAGE42 = HERE / "stage42_summary.json"  # stage 42 Event Contracts study (explo
 EC_STATUS = "stage42_ec_status.json"  # written into the data volume by the ec42 shadow agent every few seconds
 STAGE43 = HERE / "stage43_summary.json"  # stage 43 study (exploratory until its own confirmation from 19.12)
 EC43_STATUS = "stage43_status.json"  # written into the data volume by the ec43 shadow agent every second
+STAGE44 = HERE / "stage44_summary.json"  # stage 44 study (exploratory until its own confirmation from 19.12)
+EC44_STATUS = "stage44_status.json"  # written into the data volume by the ec44 position manager (hosted by the ec43 agent)
 BREAK_EVEN = 1 / 1.85
 WINDOWS = {"15m": 15, "1h": 60, "3h": 180, "6h": 360, "12h": 720, "24h": 1440, "48h": 2880, "7d": 10080, "30d": 43200}
 
