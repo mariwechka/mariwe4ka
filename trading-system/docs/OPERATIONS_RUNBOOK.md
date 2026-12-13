@@ -161,3 +161,18 @@ DATA_DIR=$(mktemp -d) RUN_NETWORK_TESTS=1 python -m pytest -q  # 203 passed, 4 s
   -Mounts "<data>:/data" -Command "env PYTHONWARNINGS=ignore python -m research.predictive.ec42 /data/stage41-events.sqlite3
   /data/stage42-index.sqlite3 /data/stage42-ws.sqlite3 /data/stage42-explore.json"` (без сети, ~2 мин).
 - Тесты через диспетчер: `-Kind test -Image ats38-testbase` без `HOME=/tmp` (pytest установлен в домашнюю папку пользователя образа).
+
+## Этап 43: Intelligent Entry
+
+- Постоянный контейнер `ats-research-ec43agent` (образ `ats-stage41-research`, 0,5 CPU, 768 МБ, `--restart unless-stopped`,
+  код из репозитория `:ro`): `python -m research.predictive.ec43agent /data/stage42-ws.sqlite3 /data/stage41-events.sqlite3
+  /data/stage42-index.sqlite3 /data/stage43-shadow.sqlite3 /app/data /data`; том `ats-stage20_ats_data` в `/app/data`
+  (читает `micro.sqlite3`, `predictive.sqlite3`, пишет `stage43_status.json` для панели). Только чтение рабочих баз.
+- Агент сам: 16.12 после 01:00 UTC замораживает RV1/MS1/MS2 (`data/stage43-models.json`, хеш внутри), с 19.12 ждёт
+  ≥ 1 500 контрактов и ≥ 200 сделок механизма входа и один раз пишет `data/stage43-confirm.json` и `stage43_summary.json`
+  в том панели. Если к 19.01.2027 сделок меньше 200 — статус INSUFFICIENT (это тоже результат).
+- Исследование вручную: `pwsh deployment/research-job.ps1 -Name ec43expl -Image ats-stage41-research -Cpus 2 -Memory 3g
+  -Mounts @("<data>:/data","ats-stage20_ats_data:/vol") -Command @("python","-m","research.predictive.ec43",
+  "/data/stage41-events.sqlite3","/data/stage42-index.sqlite3","/data/stage42-ws.sqlite3","/vol/micro.sqlite3",
+  "/data/stage43-explore.json")` (без сети, ≈1–3 мин). `-Mounts` передавать массивом из PowerShell, не строкой через `-File`.
+- Образы панели этапа 43: `ats-stage43-prod` (api), `ats-stage43-web` (web), override `deployment/.env.stage43-override.yml`.

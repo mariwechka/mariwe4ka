@@ -761,11 +761,12 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
 
     @app.get("/api/fixed-time/event-contracts")
     async def fixed_time_event_contracts(u: str = Depends(user)):
-        from research.predictive.report import EC_STATUS, STAGE42, _json
+        from research.predictive.report import EC43_STATUS, EC_STATUS, STAGE42, STAGE43, _json
 
-        # stage 42 shadow agent (live, virtual) and the study summary; read-only
+        # stage 42/43 shadow agents (live, virtual) and the study summaries; read-only
         data = Path(s.data_dir).resolve()
-        return {"status": _json(data / EC_STATUS), "study": _json(data / STAGE42.name) or _json(STAGE42)}
+        return {"status": _json(data / EC_STATUS), "study": _json(data / STAGE42.name) or _json(STAGE42),
+                "stage43": _json(data / EC43_STATUS), "study43": _json(data / STAGE43.name) or _json(STAGE43)}
 
     @app.get("/api/research/experiments")
     async def research_experiments(u: str = Depends(user), status: str | None = None, strategy: str | None = None,
