@@ -51,7 +51,23 @@ class ReplayMarket:
             yield await self.stream.get()
 
 
-async def test_experimental_lifecycle_with_real_strategy_and_mocked_okx_and_telegram(db):
+@pytest.fixture
+def frozen_wall_clock(monkeypatch):
+    """Wall time stands still during the replay.
+
+    A live book counts as fresh for 3 s of wall time (research.market.MAX_BOOK_AGE_MS, read via time.time_ns) and
+    scans for 120 s. The replay sets the book, then runs a full strategy step with database writes; on a loaded
+    1-CPU runner (or one paused by research-job.ps1) that step took longer than 3 s, the book aged out and the
+    worker correctly answered "no fresh websocket book". The freshness rules stay as they are; this test checks the
+    lifecycle, test_stale_book_and_size_cap_fail_before_open checks staleness. asyncio timers use the monotonic clock.
+    """
+    start_ns = time.time_ns()
+    monkeypatch.setattr(time, "time_ns", lambda: start_ns)
+    monkeypatch.setattr(time, "time", lambda: start_ns / 1e9)
+    return start_ns / 1e9
+
+
+async def test_experimental_lifecycle_with_real_strategy_and_mocked_okx_and_telegram(db, frozen_wall_clock):
     cfg = settings()
     bus = EventBus()
     mkt = ReplayMarket()

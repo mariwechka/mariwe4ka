@@ -111,6 +111,11 @@ def snapshot(c, log, ws_db, autoheal_since):
 def main(out, ws_db):
     log = Log(out)
     threading.Thread(target=events, args=(log,), daemon=True).start()
+    if os.environ.get("HEALTH45_PANEL"):  # stage 45: System Health & Research Progress for the panel
+        from research.predictive import health45
+        threading.Thread(target=health45.loop, daemon=True, args=(
+            out, os.environ.get("HEALTH45_DATA", "/data"), os.environ["HEALTH45_PANEL"], os.environ.get("HEALTH45_SRC", "/src"),
+            lambda e: log.write("error", {"where": "health45", "error": e}))).start()
     c, since = client(), int(time.time()) - 3600
     while True:
         t = int(time.time())

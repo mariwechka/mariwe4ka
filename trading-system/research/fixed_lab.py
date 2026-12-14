@@ -30,6 +30,8 @@ CREATE TABLE IF NOT EXISTS lab_scans (
   PRIMARY KEY(symbol,issued_ms)
 );
 CREATE INDEX IF NOT EXISTS lab_scans_issued ON lab_scans(issued_ms);
+-- stage 45: lets GROUP BY issued_ms,symbol stream in index order; without it each cohort read sorted ~0.5-1 GB in temp files
+CREATE INDEX IF NOT EXISTS lab_scans_time_symbol ON lab_scans(issued_ms,symbol);
 CREATE TABLE IF NOT EXISTS lab_forecasts (
   symbol TEXT NOT NULL, issued_ms INTEGER NOT NULL, minutes INTEGER NOT NULL, expires_ms INTEGER NOT NULL,
   direction TEXT NOT NULL, outcome TEXT, exit_ms INTEGER, exit REAL,

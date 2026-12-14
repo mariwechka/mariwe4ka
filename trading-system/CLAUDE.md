@@ -110,3 +110,13 @@ Override образов этапа 41: `deployment/.env.stage41-override.yml` (a
 зависают). Исследования запускать только на снимке в отдельном томе (OPERATIONS_RUNBOOK, этап 44). Старые
 контейнеры `*-oldD` хранятся для отката. api/web: `ats-stage44-prod` / `ats-stage44-web`, override
 `deployment/.env.stage44-override.yml`.
+
+Этап 45 выполнен (`docs/research/stage45/STAGE45_REPORT.md`): инфраструктура, без новых исследований. `fixed-time` —
+образ `ats-stage45-prod`, 1,5 ГБ памяти, индекс `lab_scans_time_symbol`, копия лаборатории раз в час через временную
+папку контейнера, WAL ≤ 64 МБ. Монитор `health45` работает потоком внутри `ats-diag42` (env `HEALTH45_PANEL=/app/data`,
+том `ats-stage20_ats_data` в `/app/data`), пишет `health45_status.json` / `health45_reports.json` /
+`health45-history.jsonl` в том панели (не в `/out`: diag42 сжимает там всё, кроме своего файла). Панель — раздел
+System Health, эндпоинт `/api/fixed-time/health`. Задача Планировщика `ATS-Research-Autorun` (раз в час,
+`deployment/research-autorun.ps1`) запускает обучение E3/E4 один раз и только при `train_allowed`. Диспетчер: ≤ 4 CPU,
+отказ при D: < 50 ГБ (по `host-metrics.json` от Watchdog). Тестам с живым стаканом нужны замороженные `time.time` и
+`time.time_ns` (стакан свеж 3 с). api/web/fixed-time: override `deployment/.env.stage45-override.yml`.

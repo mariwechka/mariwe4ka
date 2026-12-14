@@ -198,3 +198,34 @@ DATA_DIR=$(mktemp -d) RUN_NETWORK_TESTS=1 python -m pytest -q  # 203 passed, 4 s
   нет. Он пишет `stage44-shadow.sqlite3` в том `ats-research-data` и `stage44_status.json` в том панели. С 19.12 он один
   раз выполняет подтверждающую проверку `ec44-v1` (`stage44-confirm.json`, `stage44_summary.json`).
 - Исследование: `python -m research.predictive.ec44 EVENTS INDEX WS MICRO OUT_JSON [MODELS_JSON]` (только на снимке).
+
+## Этап 45: мониторинг, ресурсы, копии
+
+- **health45** — поток в `ats-diag42`. Пересоздание (только если контейнер потерян):
+  `docker run -d --name ats-diag42 --restart unless-stopped --cpus 0.25 --memory 256m --group-add 0
+  -v /var/run/docker.sock:/var/run/docker.sock:ro -v "<repo>:/src:ro" -w /src --entrypoint python
+  -v ats-research-data:/data:ro --mount "type=volume,src=ats-research-data,dst=/out,volume-subpath=diagnostics"
+  -v ats-stage20_ats_data:/app/data -e HEALTH45_PANEL=/app/data -e PYTHONDONTWRITEBYTECODE=1
+  ats-stage41-prod -m research.predictive.diag42 /out /data/stage42-ws.sqlite3`.
+- Пороги (`health45.TH`): D: < 100 ГБ — предупреждение; < 50 ГБ — критично, диспетчер не запускает исследования;
+  молчание данных > 120 с; `io full avg300` > 40 %; копия лаборатории > 2,5 ч; дамп Postgres > 30 ч; D: busy > 90 % —
+  информация. Автоматически действует только диспетчер (откладывает или приостанавливает исследования). Торговля и
+  сборщики монитором не останавливаются, автоудаления нет.
+- **Диспетчер** `research-job.ps1`: `-Cpus` от 0,25 до 4; коды выхода 3 (замок занят), 4 (отложено: нагрузка > 6,
+  нездоровые торговые контейнеры или D: < 50 ГБ); состояние в `deployment/backups/watchdog/research-job.json`.
+- **Watchdog** пишет `deployment/backups/watchdog/host-metrics.json` (диски, RAM, место) каждые 3 мин.
+- **ATS-Research-Autorun** (Планировщик, раз в час): `pwsh deployment/research-autorun.ps1 [-DryRun]`; состояние в
+  `research-autorun.json`. E3/E4: загрузка 16 суток свечей OKX (0,5 CPU, сеть), затем
+  `research.predictive.e34run` через диспетчер (2 CPU, без сети); результат `ats-research-data:/e34-result.json`.
+  Повтор поверх `trained` запрещён. Отключить: `Disable-ScheduledTask ATS-Research-Autorun`.
+- **Копии.** Лаборатория — раз в час (`FIXED_LAB_BACKUP`, проверка целостности до копирования). Postgres — `pg_dump`
+  раз в сутки, ротация 14 дней (`backup.sh`). Прогнозный сервис — `snapshot_loop`. Проверка восстановления лаборатории
+  (через диспетчер, 0,5 CPU): скопировать `fixed-time-latest.sqlite3` во временную папку, `PRAGMA integrity_check`,
+  сверить число счетов и ставок.
+- **Политика ротации (предложение, не применена):** хранить снимки прогнозного сервиса за 14 суток + по одному на
+  неделю 8 недель; `data/` до переноса и `*-oldD` — до 19.01.2027 (конец проверок ec43/44), затем удалить с
+  разрешения владельца. Удаление — только вручную, по разрешению.
+- **fixed-time:** перезапускать только при 0 ставок в очереди (`lab_bets.state='queued'`): перезапуск отменяет
+  очередь с `process_restart`.
+- **Тесты через диспетчер:** `-Kind test -Image ats38-testbase -Cpus 2 -Memory 3g -Command
+  python,-m,pytest,-q,-p,no:cacheprovider,-W,ignore,tests`.

@@ -769,6 +769,14 @@ def create_app(settings: Settings | None = None, db: Database | None = None, bus
                 "stage43": _json(data / EC43_STATUS), "study43": _json(data / STAGE43.name) or _json(STAGE43),
                 "stage44": _json(data / EC44_STATUS), "study44": _json(data / STAGE44.name) or _json(STAGE44)}
 
+    @app.get("/api/fixed-time/health")
+    async def fixed_time_health(u: str = Depends(user)):
+        from research.predictive.report import _json
+
+        # stage 45 System Health & Research Progress, written by health45 inside diag42; read-only
+        data = Path(s.data_dir).resolve()
+        return {"status": _json(data / "health45_status.json"), "reports": _json(data / "health45_reports.json")}
+
     @app.get("/api/research/experiments")
     async def research_experiments(u: str = Depends(user), status: str | None = None, strategy: str | None = None,
                                    stage: str | None = None, limit: int = Query(200, le=2000), offset: int = 0):

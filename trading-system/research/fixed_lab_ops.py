@@ -5,7 +5,9 @@ import json
 import logging
 import os
 from pathlib import Path
+import shutil
 import sqlite3
+import tempfile
 import time
 
 from research.fixed_time import open_db, set_meta
@@ -166,12 +168,20 @@ def backup(root, target):
     if target.resolve().is_relative_to(Path(root).resolve()):
         raise ValueError("lab backup must be outside the data volume")
     temp = target.with_suffix(".sqlite3.tmp")
-    with closing(open_db(root, readonly=True)) as source, closing(sqlite3.connect(temp)) as copy:
-        # One SQLite step takes a coherent read snapshot while the WAL writer
-        # runs. Small steps can restart indefinitely under continuous writes.
-        source.backup(copy)
-        if copy.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-            raise RuntimeError("fixed-time snapshot failed integrity check")
+    # Stage 45: snapshot and check on the container's own disk, then one sequential copy to the backup mount.
+    # Random page writes and the integrity check over the Windows file share (9p, D: HDD) took over 10 min.
+    with tempfile.TemporaryDirectory(dir=os.environ.get("FIXED_LAB_BACKUP_WORK")) as work:
+        local = Path(work) / "snapshot.sqlite3"
+        with closing(open_db(root, readonly=True)) as source, closing(sqlite3.connect(local)) as copy:
+            # One SQLite step takes a coherent read snapshot while the WAL writer
+            # runs. Small steps can restart indefinitely under continuous writes.
+            source.backup(copy)
+            copy.execute("PRAGMA journal_mode=DELETE")  # a single self-contained file, no -wal/-shm beside it
+            if copy.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                raise RuntimeError("fixed-time snapshot failed integrity check")
+        shutil.copyfile(local, temp)
+        with open(temp, "rb+") as fh:
+            os.fsync(fh.fileno())
     os.replace(temp, target)
     return {"at_ms": int(time.time() * 1000), "bytes": target.stat().st_size, "integrity": "ok"}
 
@@ -270,10 +280,14 @@ async def maintain_backups(root):
     while True:
         try:
             snapshot = await asyncio.to_thread(backup, root, target)
-            with closing(open_db(root)) as db:
-                set_meta(db, "lab_backup", snapshot)
         except Exception:
             LOG.exception("Fixed Time lab backup failed")
             await asyncio.sleep(60)
         else:
-            await asyncio.sleep(PERIODS["15min"] / 1000)
+            try:  # stage 45: a busy metadata write no longer repeats a finished 0.5 GB copy one minute later
+                with closing(open_db(root)) as db:
+                    set_meta(db, "lab_backup", snapshot)
+            except Exception:
+                LOG.exception("Fixed Time lab backup written, recording it failed")
+            # Stage 45: hourly (was 15 min). Each snapshot rewrites ~0.5 GB on the D: HDD; the live file keeps WAL + fsync.
+            await asyncio.sleep(PERIODS["hour"] / 1000)

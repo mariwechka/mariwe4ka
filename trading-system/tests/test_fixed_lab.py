@@ -312,6 +312,7 @@ def test_sqlite_backup_integrity_and_demo_endpoint_guard(tmp_path):
             db.execute("UPDATE lab_accounts SET balance=? WHERE id='book'", (START - 100000,))
     target = tmp_path / "restored.sqlite3"
     assert backup(root, target)["integrity"] == "ok"
+    assert not target.with_name(target.name + "-wal").exists()  # self-contained copy
     with closing(sqlite3.connect(target)) as db:
         assert db.execute("SELECT balance FROM lab_accounts WHERE id='book'").fetchone()[0] == START - 100000
         assert db.execute("SELECT count(*) FROM accounts WHERE balance=?", (START,)).fetchone()[0] == 6
@@ -320,3 +321,15 @@ def test_sqlite_backup_integrity_and_demo_endpoint_guard(tmp_path):
     for bad in (exact.replace("/demo", "/real"), exact.replace("derivws.com", "example.com"), exact.replace("wss://", "ws://")):
         with pytest.raises(ValueError):
             demo_url(bad)
+
+
+def test_cohort_reads_group_in_index_order_without_temp_sort(tmp_path):
+    """Stage 45: the cohort query once sorted ~0.5-1 GB in temp files every 2 min on the HDD."""
+    with closing(open_db(tmp_path)) as db:
+        initialize(db)
+        initialize_lab(db)
+        plan = db.execute("""EXPLAIN QUERY PLAN SELECT s.issued_ms,s.symbol,json_group_object(f.minutes,f.outcome)
+                             FROM lab_scans s JOIN lab_forecasts f USING (symbol,issued_ms)
+                             WHERE s.issued_ms>=? AND s.issued_ms<? GROUP BY s.issued_ms,s.symbol
+                             ORDER BY s.issued_ms,s.symbol""", (0, 1)).fetchall()
+    assert not any("TEMP B-TREE" in row[-1] for row in plan), plan

@@ -52,6 +52,9 @@ def open_db(root, *, readonly=False):
     path = database_path(root)
     db = sqlite3.connect(path.as_uri() + "?mode=ro" if readonly else path, uri=readonly, timeout=3)
     db.row_factory = sqlite3.Row
+    if not readonly:
+        # Stage 45: once a checkpoint completes, shrink the WAL back to 64 MB (it had grown to 250 MB). Durability unchanged.
+        db.execute("PRAGMA journal_size_limit=67108864")
     return db
 
 

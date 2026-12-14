@@ -128,6 +128,38 @@ try {
             if ($statusText) { Write-Warning $statusText }
         }
         $row | ConvertTo-Json -Compress | Set-Content -LiteralPath $statusPath -Encoding UTF8
+        try {
+            # Stage 45: Windows-side disk and memory figures for diag42/health45 and the panel; never affects the watchdog.
+            $raw0 = @(Get-CimInstance Win32_PerfRawData_PerfDisk_PhysicalDisk | Where-Object Name -ne '_Total')
+            Start-Sleep -Seconds 3
+            $raw1 = @(Get-CimInstance Win32_PerfRawData_PerfDisk_PhysicalDisk | Where-Object Name -ne '_Total')
+            $disks = foreach ($b in $raw1) {
+                $a = $raw0 | Where-Object Name -eq $b.Name
+                $dt = [double]($b.Timestamp_PerfTime - $a.Timestamp_PerfTime) / $b.Frequency_PerfTime
+                $ms = { param($n, $d) if ($d -gt 0) { [math]::Round(1000.0 * $n / $b.Frequency_PerfTime / $d, 1) } }
+                [ordered]@{
+                    name = $b.Name
+                    busy_pct = [math]::Round([math]::Min(100, 100 - 100.0 * ($b.PercentIdleTime - $a.PercentIdleTime) / ($b.Timestamp_Sys100NS - $a.Timestamp_Sys100NS)), 1)
+                    queue = [int]$b.CurrentDiskQueueLength
+                    read_ms = & $ms ($b.AvgDiskSecPerRead - $a.AvgDiskSecPerRead) ($b.AvgDiskSecPerRead_Base - $a.AvgDiskSecPerRead_Base)
+                    write_ms = & $ms ($b.AvgDiskSecPerWrite - $a.AvgDiskSecPerWrite) ($b.AvgDiskSecPerWrite_Base - $a.AvgDiskSecPerWrite_Base)
+                    read_iops = [math]::Round(($b.DiskReadsPersec - $a.DiskReadsPersec) / $dt, 1)
+                    write_iops = [math]::Round(($b.DiskWritesPersec - $a.DiskWritesPersec) / $dt, 1)
+                    read_kbs = [math]::Round(($b.DiskReadBytesPersec - $a.DiskReadBytesPersec) / 1KB / $dt)
+                    write_kbs = [math]::Round(($b.DiskWriteBytesPersec - $a.DiskWriteBytesPersec) / 1KB / $dt)
+                }
+            }
+            $os = Get-CimInstance Win32_OperatingSystem
+            [ordered]@{
+                utc = [DateTimeOffset]::UtcNow.ToString('o')
+                boot_utc = $os.LastBootUpTime.ToUniversalTime().ToString('o')
+                ram_total_gb = [math]::Round($os.TotalVisibleMemorySize / 1MB, 2)
+                ram_free_gb = [math]::Round($os.FreePhysicalMemory / 1MB, 2)
+                disks = @($disks)
+                volumes = @(Get-Volume -DriveLetter C, D | ForEach-Object {
+                    [ordered]@{ drive = "$($_.DriveLetter)"; size_gb = [math]::Round($_.Size / 1GB, 1); free_gb = [math]::Round($_.SizeRemaining / 1GB, 1); health = "$($_.HealthStatus)" } })
+            } | ConvertTo-Json -Depth 4 -Compress | Set-Content -LiteralPath (Join-Path $logDir 'host-metrics.json') -Encoding UTF8
+        } catch { }
     } finally {
         $lock.Dispose()
     }
