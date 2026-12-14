@@ -116,7 +116,7 @@ export const SystemHealth = () => {
         <thead><tr><th>E3/E4 coverage</th><th>15 min</th><th>1 h</th><th>6 h</th><th>24 h</th><th>Accumulated</th></tr></thead>
         <tbody>{Object.entries(h.data_quality.micro.symbols).map(([symbol, windows]) => <tr key={symbol}>
           <td>{symbol}</td>{["15m", "1h", "6h", "24h"].map((w) => <td key={w} title="Recorded seconds / observed book seconds">
-            {pct(windows[w].coverage)} / {pct(windows[w].book_coverage)}</td>)}
+            {pct(windows[w]?.coverage)} / {pct(windows[w]?.book_coverage)}</td>)}
           <td title="Accumulated book coverage, sampled hourly">
             {pct(h.data_quality?.accumulated_micro?.symbols[symbol]?.book_coverage)}</td></tr>)}</tbody>
       </table></div>}
