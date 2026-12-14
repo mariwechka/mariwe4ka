@@ -117,6 +117,20 @@ print(json.dumps(out))
 
 $stamp = $local.ToString('yyyy-MM-dd')
 $dailyJson = Join-Path $daily "$stamp.json"
+$readinessDir = Join-Path $root 'readiness'
+$null = New-Item -ItemType Directory -Force -Path $readinessDir
+$readinessJson = Join-Path $readinessDir "$stamp.json"
+if ($local.Hour -ge 18 -and $health -and $containers['ats-diag42'] -eq 'running' -and -not (Test-Path -LiteralPath $readinessJson)) {
+    try {
+        $raw = & $Docker @ctx exec -w /src ats-diag42 python -B -m research.predictive.readiness_report 2>$null
+        if ($LASTEXITCODE -ne 0 -or -not $raw) { throw 'readiness snapshot failed' }
+        $readiness = ($raw -join "`n") | ConvertFrom-Json -AsHashtable
+        if (-not $readiness.registered) { throw 'research monitor status is stale' }
+        Save-Text $readinessJson ($readiness | ConvertTo-Json -Depth 40)
+    } catch {
+        $Problems.Add('research_readiness_not_saved')
+    }
+}
 if ($health -and $containers['ats-diag42'] -eq 'running' -and -not (Test-Path -LiteralPath $dailyJson)) {
     try {
         $report = Read-JsonInMonitor 'health45_reports.json'
@@ -157,6 +171,7 @@ $status = [ordered]@{
     containers = $containers
     critical = $critical.ToArray()
     daily_report = if (Test-Path -LiteralPath $dailyJson) { "$stamp.json" }
+    readiness = if (Test-Path -LiteralPath $readinessJson) { "$stamp.json" }
     milestones = @(Get-ChildItem -LiteralPath $results -Filter '*.json' -File | Select-Object -ExpandProperty Name)
     monitor_alerts = @(if ($health) { $health.alerts })
     latest_critical_incident = $latestIncident
