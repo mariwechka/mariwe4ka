@@ -24,7 +24,7 @@ try {
     Write-State "E3/E4" "waiting" ([ordered]@{ days_left = $e.days_left; required_days = $e.required_days }); exit 0
   }
   # The running agent can have loaded stage 45 code. Verify readiness with the current source
-  # before downloading frames. e34.run checks the same requirement again on a data snapshot.
+  # before downloading frames. e34run checks the same requirement again on a data snapshot.
   $checked = docker @ctx exec -w /src ats-research-ec43agent python -B -c 'import json,time; from research.predictive.micro_models import readiness; print(json.dumps(readiness("/app/data/micro.sqlite3", int(time.time()))))'
   if ($LASTEXITCODE -ne 0) { throw "E3/E4 readiness check failed" }
   $gate = ($checked -join "`n") | ConvertFrom-Json

@@ -39,7 +39,8 @@ def main(frames_dir, micro_live, out_json, bundle=None):
             res = {"status": "trained", **e34.train(load_frames(frames_dir), micro, now, bundle)}
         except MM.NotReady as exc:
             res = {"status": "not_ready", "reason": str(exc)}
-    res.update(at_s=now, protocol="protocol40 MICRO_REQUIREMENTS", status_at_start=e34.status(micro_live, now)["symbols"])
+        snapshot_status = MM.readiness(micro, now)["symbols"]
+    res.update(at_s=now, protocol="protocol40 MICRO_REQUIREMENTS", status_at_start=snapshot_status)
     tmp = out.with_suffix(".tmp")
     tmp.write_text(json.dumps(res, indent=1, default=str))
     os.replace(tmp, out)

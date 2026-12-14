@@ -117,7 +117,7 @@ class Collector:
         done = [k for k in self.open if final or k[1] < cutoff]
         rows = [self.open[k].row(*k) for k in sorted(done, key=lambda k: k[1])]
         lag_start = time.monotonic()
-        quality = dict(self.quality, heartbeat_ms=now_ms)
+        quality = dict(self.quality, heartbeat_ms=int(time.time() * 1000))
         if rows and self.path and self.path.stat().st_size > MAX_BYTES:
             quality["paused"] = f"database above {MAX_BYTES >> 20} MB: recording paused"
             quality["size_guard_rows"] = quality.get("size_guard_rows", 0) + len(rows)

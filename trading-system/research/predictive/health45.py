@@ -86,7 +86,8 @@ def backups(src, panel, t):
             p = os.path.join(root, pg[-1])
             out["postgres"] = {"file": pg[-1], "bytes": os.path.getsize(p), "age_h": age_h(os.path.getmtime(p) * 1000, t),
                                "count": len(pg)}
-        sq = sorted(os.listdir(os.path.join(root, "sqlite")))
+        sq = sorted(name for name in os.listdir(os.path.join(root, "sqlite"))
+                    if name.startswith("predictive-") and name.endswith(".sqlite3"))
         if sq:
             p = os.path.join(root, "sqlite", sq[-1])
             out["predictive_sqlite"] = {"file": sq[-1], "age_h": age_h(os.path.getmtime(p) * 1000, t), "count": len(sq)}
@@ -108,7 +109,7 @@ def freshness(data, panel, t):
               "ec42_ws_books": (os.path.join(data, "stage42-ws.sqlite3"), "SELECT MAX(recv_ms) FROM books"),
               "ec42_index_ticks": (os.path.join(data, "stage42-ws.sqlite3"), "SELECT MAX(recv_ms) FROM index_ticks"),
               **{f"e34_micro_{s}": (os.path.join(panel, "micro.sqlite3"),
-                                    f"SELECT MAX(sec)*1000 FROM seconds WHERE symbol='{s}'") for s in health46.SYMBOLS}}
+                                    f"SELECT MAX(sec)*1000 FROM seconds WHERE symbol='{s}' AND bid IS NOT NULL") for s in health46.SYMBOLS}}
     out = {}
     for name, (path, q) in checks.items():
         try:
@@ -193,11 +194,15 @@ def alerts(st):
     lab = b.get("lab_sqlite", {})
     if lab.get("error") or lab.get("integrity") not in (None, "ok"):
         a.append(("critical", f"lab backup: {lab.get('error') or lab.get('integrity')}"))
-    elif (lab.get("age_h") or 0) > TH["lab_backup_max_age_h"]:
+    elif lab.get("age_h") is None:
+        a.append(("warning", "lab backup has no successful timestamp"))
+    elif lab["age_h"] > TH["lab_backup_max_age_h"]:
         a.append(("warning", f"lab backup is {lab['age_h']} h old (> {TH['lab_backup_max_age_h']} h)"))
     pg = b.get("postgres", {})
-    if not pg or (pg.get("age_h") or 0) > TH["pg_backup_max_age_h"]:
-        a.append(("warning", f"PostgreSQL dump is {pg.get('age_h')} h old (> {TH['pg_backup_max_age_h']} h)"))
+    if pg.get("age_h") is None:
+        a.append(("warning", "PostgreSQL dump has no successful timestamp"))
+    elif pg["age_h"] > TH["pg_backup_max_age_h"]:
+        a.append(("warning", f"PostgreSQL dump is {pg['age_h']} h old (> {TH['pg_backup_max_age_h']} h)"))
     for k, v in st["freshness"].items():
         if isinstance(v, str) or v is None or v > TH["feed_silence_s"]:
             a.append(("warning", f"{k}: no new data for {v} s"))
@@ -234,8 +239,16 @@ def alerts(st):
             a.append(("warning", f"{source}: OKX clock offset {clock['offset_ms']} ms"))
         if clock.get("checked_ms") and st["generated_ms"] - clock["checked_ms"] > 1_200_000:
             a.append(("warning", f"{source}: OKX clock calibration older than 20 min"))
-    if "backup_last_attempt_failed" in ((st.get("watchdog") or {}).get("problems") or ""):
+    stream = st.get("data_quality", {}).get("micro", {}).get("stream") or {}
+    if stream.get("paused"):
+        a.append(("critical", f"E3/E4 collector: {stream['paused']}"))
+    if stream.get("last_write_error_ms") and st["generated_ms"] - stream["last_write_error_ms"] <= 900_000:
+        a.append(("warning", "E3/E4 collector encountered a SQLite write error in the last 15 min"))
+    problems = ((st.get("watchdog") or {}).get("problems") or "").split(",")
+    if "backup_last_attempt_failed" in problems:
         a.append(("critical", "Watchdog detected a failed PostgreSQL backup"))
+    if any(code in problems for code in ("windows_time_source", "windows_time_unsynchronized", "windows_okx_time_offset")):
+        a.append(("warning", "Watchdog detected a Windows time synchronization issue"))
     if (b.get("predictive_sqlite", {}).get("age_h") or 0) > 30 or not b.get("predictive_sqlite"):
         a.append(("warning", "Predictive SQLite backup missing or older than 30 h"))
     return [{"level": lv, "text": tx} for lv, tx in a]
