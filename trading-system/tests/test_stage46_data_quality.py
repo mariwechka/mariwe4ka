@@ -1,7 +1,7 @@
 from contextlib import closing
 import sqlite3
 
-from research.predictive import health46, micro
+from research.predictive import health46, micro, micro_models
 from research.predictive.shadow import best_rejected_probability
 
 
@@ -24,6 +24,22 @@ def test_coverage_distinguishes_missing_seconds_from_trade_only_rows(tmp_path):
     assert windows["15m"] == {"expected": 900, "recorded": 2, "books": 1, "stale_books": 1,
                               "coverage": .0022, "book_coverage": .0011}
     assert result["symbols"]["SOL-USDT"]["15m"]["recorded"] == 0
+
+
+def test_readiness_counts_observed_books_and_each_day_in_a_gap(tmp_path):
+    day = micro_models.DAY_S
+    with closing(micro.open_db(tmp_path)) as db, db:
+        db.executemany("INSERT INTO seconds(symbol,sec,bid,book_lag_ms) VALUES('BTC-USDT',?,?,?)", [
+            (day - 5, 100, 5500),
+            (day, None, None),
+            (day + 80, 100, 5),
+        ])
+    btc = micro_models.readiness(tmp_path / "micro.sqlite3", day + 90)["symbols"]["BTC-USDT"]
+    assert btc["rows"] == 3 and btc["book_rows"] == 2
+    assert btc["coverage"] == .0233 and btc["recorded_coverage"] == .0349
+    assert btc["stale_share"] == .5
+    assert btc["days_with_long_gaps"] == 2
+    assert not btc["ready"]
 
 
 def test_failed_write_retains_actual_seconds(tmp_path):

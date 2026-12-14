@@ -229,3 +229,35 @@ DATA_DIR=$(mktemp -d) RUN_NETWORK_TESTS=1 python -m pytest -q  # 203 passed, 4 s
   очередь с `process_restart`.
 - **Тесты через диспетчер:** `-Kind test -Image ats38-testbase -Cpus 2 -Memory 3g -Command
   python,-m,pytest,-q,-p,no:cacheprovider,-W,ignore,tests`.
+
+
+## Этап 46 — диагностика качества данных и точечное развёртывание
+
+- E3/E4. Монитор показывает зарегистрированные секунды и секунды с фактическим стаканом за 15 мин, 1 ч, 6 ч и 24 ч.
+  Для последних секунд оставляется 15-секундный запас на запись. Накопительный показатель берётся из исходного
+  readiness E3/E4. Допуск к обучению определяется прежним протоколом. Пропуски в истории остаются видимыми.
+- Predictive. Часовой счётчик ожидает оценки по трекам с начала текущего процесса. Отсутствие решения и HOLD
+  считаются отдельно. Свежая ошибка получения свечей может временно остановить запись всех треков.
+- Функциональные проверки исследовательских сервисов читают SQLite с mode=ro, отметки сессии WS и файлы
+  состояния агентов. Текущее состояние публикует ats-diag42. Краткая задержка записей выдаёт предупреждение,
+  торговые процессы по нему не перезапускаются. Пример ручной проверки:
+  `docker --context desktop-linux exec -w /src ats-diag42 python -B -m research.predictive.health46 ats-research-ec42ws`.
+- При штатном пересоздании конкретного исследовательского контейнера к его существующей команде можно добавить
+  `--health-cmd "python -B -m research.predictive.health46 <имя-контейнера>" --health-interval 60s --health-timeout 15s --health-retries 4 --health-start-period 5m`.
+  Исходные монтирования, образ и рабочая папка /src сохраняются. У контейнеров исследовательских агентов нет метки
+  Autoheal. Для ec43 результат содержит также проверку свежести ec44. Для ec42 WS проверяется heartbeat сессии.
+- Windows. Действующая задача Watchdog сохраняет свежий windows-diagnostics.json и дневной windows-samples-YYYY-MM-DD.jsonl
+  в deployment/backups/watchdog на D:. Сохраняются события питания, WHEA, BugCheck, Windows Update, ошибки дисков и драйверов,
+  загрузка, RAM и статусы Docker. Значения ACPI показываются при доступных датчиках. Это периодические снимки с шагом Watchdog.
+- Сборочные варианты этих изменений для Predictive и microstructure используют их текущие базовые образы:
+  `docker --context desktop-linux build --network none -f deployment/Dockerfile.stage46-data --build-arg BASE_IMAGE=ats-stage41-prod --build-arg VCS_REF=<commit> -t ats-stage46-predictive .`
+  и аналогично `BASE_IMAGE=ats-stage40-prod` с тегом `ats-stage46-micro`.
+  Web собирается с `deployment/Dockerfile.web` и меткой `VCS_REF` в тег `ats-stage46-web`.
+- Добавлять `-f deployment/compose.stage46.yml` последним после действующих override. Запускать `up -d --no-deps --no-build`
+  отдельно для нужного сервиса. Перед заменой Predictive проверить отсутствие записей queued/open в predictive.sqlite3
+  через SQLite mode=ro. Откат сервиса выполняется той же командой с исходным списком override без stage46.
+  Версию сопоставлять по полному ID образа, Git-метке и времени сборки в панели.
+- Проверка копий через диспетчер использует read-only монтирование папки проекта и отдельный временный контейнер.
+  PostgreSQL восстанавливается в собственный каталог контейнера без сети и без рабочих томов.
+  SQLite проверяется командой `python -B /src/deployment/verify-stage46-sqlite.py` внутри диспетчера.
+  Диск D: остаётся общей точкой отказа для копий и живых данных.

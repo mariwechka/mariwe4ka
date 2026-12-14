@@ -23,21 +23,33 @@ def readiness(path, now_s):
     with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as db:
         out = {}
         for s in SYMBOLS:
-            first, last, rows, stale = db.execute("""SELECT min(sec),max(sec),count(*),sum(book_lag_ms>5000)
+            first, last, rows, books, stale, first_book, last_book = db.execute("""
+                SELECT MIN(sec), MAX(sec), COUNT(*), COUNT(bid),
+                       COUNT(*) FILTER (WHERE bid IS NOT NULL AND book_lag_ms>5000),
+                       MIN(sec) FILTER (WHERE bid IS NOT NULL), MAX(sec) FILTER (WHERE bid IS NOT NULL)
                 FROM seconds WHERE symbol=?""", (s,)).fetchone()
             if not rows:
-                out[s] = {"ready": False, "days": 0, "rows": 0}
+                out[s] = {"ready": False, "days": 0, "rows": 0, "book_rows": 0}
                 continue
-            gaps = db.execute("""SELECT count(DISTINCT d) FROM (SELECT sec/86400 AS d, sec - lag(sec) OVER (ORDER BY sec) AS g
-                FROM seconds WHERE symbol=?) WHERE g > 60""", (s,)).fetchone()[0]
+            intervals = list(db.execute("""SELECT previous+1, sec-1 FROM (
+                SELECT sec, LAG(sec) OVER (ORDER BY sec) AS previous
+                FROM seconds WHERE symbol=? AND bid IS NOT NULL
+                ) WHERE sec-previous>60""", (s,)))
+            for lo, hi in ((first, (first_book if books else last + 1) - 1),
+                           ((last_book if books else last) + 1, last)):
+                if hi - lo + 1 >= 60:
+                    intervals.append((lo, hi))
+            gap_days = {day for lo, hi in intervals for day in range(lo // DAY_S, hi // DAY_S + 1)}
             span = last - first + 1
             days = span / DAY_S
-            coverage = rows / span
-            out[s] = {"days": round(days, 2), "rows": rows, "coverage": round(coverage, 4),
-                      "stale_share": round((stale or 0) / rows, 4), "days_with_long_gaps": gaps,
-                      "progress": round(min(days / REQ["days"], 1), 3),
-                      "ready": days >= REQ["days"] and coverage >= .95 and (stale or 0) / rows <= .01 and gaps <= 3,
-                      "fresh": now_s - last < 120}
+            coverage = books / span
+            stale_share = stale / books if books else None
+            out[s] = {"days": round(days, 2), "rows": rows, "book_rows": books, "coverage": round(coverage, 4),
+                      "recorded_coverage": round(rows / span, 4),
+                      "stale_share": round(stale_share, 4) if stale_share is not None else None,
+                      "days_with_long_gaps": len(gap_days), "progress": round(min(days / REQ["days"], 1), 3),
+                      "ready": days >= REQ["days"] and coverage >= .95 and stale_share <= .01 and len(gap_days) <= 3,
+                      "fresh": last_book is not None and now_s - last_book < 120}
             lags = [r[0] for r in db.execute("SELECT trade_lag_ms FROM seconds WHERE symbol=? AND trades>0 "
                                               "AND trade_lag_ms IS NOT NULL", (s,))]
             if lags:  # delivery delay of trades (receive time minus exchange time), monitored, not a readiness rule

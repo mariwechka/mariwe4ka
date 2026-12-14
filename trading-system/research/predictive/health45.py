@@ -214,8 +214,8 @@ def alerts(st):
         a.append(("warning", "host metrics older than 15 min: the watchdog task may not be running"))
     for name, values in (st.get("data_quality", {}).get("micro", {}).get("symbols") or {}).items():
         latest = values["15m"]
-        if latest["coverage"] < .95:
-            a.append(("warning", f"E3/E4 {name}: 15 min coverage {latest['coverage']:.1%} (<95%)"))
+        if latest["book_coverage"] < .95:
+            a.append(("warning", f"E3/E4 {name}: 15 min book coverage {latest['book_coverage']:.1%} (<95%)"))
     for name, values in (st.get("data_quality", {}).get("predictive", {}).get("tracks") or {}).items():
         if values["missing"] >= 2:
             a.append(("warning", f"Predictive {name}: {values['missing']} missing decisions of {values['expected']}"))

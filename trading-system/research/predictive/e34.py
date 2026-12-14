@@ -28,10 +28,12 @@ PAYOUT = 1.85
 
 def completeness(path):
     with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as db:
-        rows = db.execute("""SELECT symbol, sec/86400 AS d, COUNT(*), SUM(book_lag_ms>5000), MIN(sec), MAX(sec)
+        rows = db.execute("""SELECT symbol, sec/86400 AS d, COUNT(*), COUNT(bid),
+                             COUNT(*) FILTER (WHERE bid IS NOT NULL AND book_lag_ms>5000), MIN(sec), MAX(sec)
                              FROM seconds GROUP BY symbol, d ORDER BY symbol, d""").fetchall()
-    return [{"symbol": s, "day": int(d), "seconds": n, "coverage": round(n / 86400, 4),
-             "stale_share": round((st or 0) / n, 4), "first": lo, "last": hi} for s, d, n, st, lo, hi in rows]
+    return [{"symbol": s, "day": int(d), "seconds": n, "book_seconds": books, "coverage": round(books / 86400, 4),
+             "stale_share": round(stale / books, 4) if books else None, "first": lo, "last": hi}
+            for s, d, n, books, stale, lo, hi in rows]
 
 
 def leakage_probe(path, symbol, minute_s):
