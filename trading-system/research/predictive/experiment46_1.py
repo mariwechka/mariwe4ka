@@ -104,6 +104,8 @@ def fixed_observation(panel, now, start_ms, cap):
         stamp = item.get("decision_ms")
         available = fresh(stamp, now, 110_000) and stamp >= start_ms
         best = item.get("best") if available else None
+        if best and (not finite(best.get("horizon")) or now >= stamp + 60_000 * best["horizon"]):
+            best, available = None, False
         row = {"lane": "Fixed Time", "model": name, "available": available, "source_ms": stamp,
                "reason": "capital_cap_below_minimum" if available else "data_unavailable", "action": "HOLD"}
         if best:
@@ -140,8 +142,11 @@ def event_observation(panel, now, start_ms):
 
         def candidates():
             for row in status.get("latest", []):
+                remaining = finite(row.get("remaining_s"))
+                if remaining is None or now >= stamp + remaining * 1000:
+                    continue
                 seen = row.get("ts")
-                if seen is None and isinstance(row.get("remaining_s"), (int, float)) and isinstance(row.get("d"), int):
+                if seen is None and isinstance(row.get("d"), int):
                     series = row.get("series", "")
                     duration = 900 if series.endswith("15MIN") else 300 if series.endswith("5MIN") else None
                     if duration is not None:

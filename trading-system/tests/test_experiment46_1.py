@@ -55,3 +55,7 @@ def test_live_forecast_is_observed_but_never_filled(tmp_path):
     assert rows["Intelligent Entry"]["probability"] == pytest.approx(.88)
     assert rows["Intelligent Entry"]["up_ask"] == .10
     assert all(row["action"] == "HOLD" and row["stake_usdt"] == 0 and row["entry_price"] is None for row in rows.values())
+    status = json.loads((tmp_path / "stage43_status.json").read_text())
+    status["latest"][0]["remaining_s"] = 0
+    (tmp_path / "stage43_status.json").write_text(json.dumps(status))
+    assert not exp.event_observation(tmp_path, t + 10, t)[1]["available"]
