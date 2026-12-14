@@ -24,6 +24,9 @@ def test_coverage_distinguishes_missing_seconds_from_trade_only_rows(tmp_path):
     assert windows["15m"] == {"expected": 900, "recorded": 2, "books": 1, "stale_books": 1,
                               "coverage": .0022, "book_coverage": .0011}
     assert result["symbols"]["SOL-USDT"]["15m"]["recorded"] == 0
+    overall = health46.accumulated_micro_coverage(tmp_path / "micro.sqlite3", 1_000_017_000)
+    assert overall["symbols"]["BTC-USDT"]["book_coverage"] == .6667
+    assert overall["symbols"]["ETH-USDT"]["book_coverage"] is None
 
 
 def test_readiness_counts_observed_books_and_each_day_in_a_gap(tmp_path):

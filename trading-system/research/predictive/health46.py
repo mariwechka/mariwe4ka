@@ -43,6 +43,19 @@ def micro_coverage(path, now_ms):
     return {"window_end_s": end, "symbols": result, "stream": json.loads(quality[0]) if quality else {}}
 
 
+def accumulated_micro_coverage(path, now_ms):
+    with closing(connect(path)) as db:
+        rows = {symbol: db.execute("""SELECT MIN(sec), MAX(sec), COUNT(*), COUNT(bid)
+                                     FROM seconds WHERE symbol=?""", (symbol,)).fetchone() for symbol in SYMBOLS}
+    result = {}
+    for symbol, (first, last, recorded, books) in rows.items():
+        span = last - first + 1 if first is not None else 0
+        result[symbol] = {"expected": span, "recorded": recorded, "books": books,
+                          "coverage": round(recorded / span, 4) if span else None,
+                          "book_coverage": round(books / span, 4) if span else None}
+    return {"observed_ms": now_ms, "symbols": result}
+
+
 def predictive_gaps(path, now_ms):
     end = (now_ms - 20_000) // MINUTE * MINUTE
     with closing(connect(path)) as db:

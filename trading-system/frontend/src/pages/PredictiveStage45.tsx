@@ -28,6 +28,7 @@ type Health = {
     ec42: { validation: string | null }; ec43: { validation: string | null }; ec44: { validation: string | null } };
   checkpoints: { at: string; what: string; days_left: number }[];
   data_quality?: { micro?: { symbols?: Record<string, Record<string, Coverage>> };
+    accumulated_micro?: { observed_ms: number; symbols: Record<string, { book_coverage: number | null }> };
     predictive?: { tracks?: Record<string, { expected: number; recorded: number; missing: number }> };
     research_checks?: Record<string, ResearchCheck> };
   windows_diagnostics?: { utc: string; cpu_pct: number | null; ram_used_pct: number | null; acpi_c: number[];
@@ -116,7 +117,8 @@ export const SystemHealth = () => {
         <tbody>{Object.entries(h.data_quality.micro.symbols).map(([symbol, windows]) => <tr key={symbol}>
           <td>{symbol}</td>{["15m", "1h", "6h", "24h"].map((w) => <td key={w} title="Recorded seconds / observed book seconds">
             {pct(windows[w].coverage)} / {pct(windows[w].book_coverage)}</td>)}
-          <td>{pct(h.research.e34.symbols[symbol]?.coverage)}</td></tr>)}</tbody>
+          <td title="Accumulated book coverage, sampled hourly">
+            {pct(h.data_quality?.accumulated_micro?.symbols[symbol]?.book_coverage)}</td></tr>)}</tbody>
       </table></div>}
       {h.data_quality?.predictive?.tracks && <div className="stats">
         {Object.entries(h.data_quality.predictive.tracks).map(([track, counts]) =>

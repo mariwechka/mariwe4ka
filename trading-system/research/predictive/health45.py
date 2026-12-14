@@ -283,6 +283,14 @@ def status(out, data, panel, src, t):
             quality[label] = fn(os.path.join(panel, filename), t)
         except (sqlite3.Error, OSError, ValueError) as exc:
             quality[label] = {"error": type(exc).__name__}
+    previous = read_json(os.path.join(panel, "health45_status.json")) or {}
+    accumulated = (previous.get("data_quality") or {}).get("accumulated_micro") or {}
+    if not accumulated or t - accumulated["observed_ms"] >= 3_600_000:
+        try:
+            accumulated = health46.accumulated_micro_coverage(os.path.join(panel, "micro.sqlite3"), t)
+        except (sqlite3.Error, OSError, ValueError):
+            pass  # preserve the last measurement; retry in the next sample
+    quality["accumulated_micro"] = accumulated or None
     st["data_quality"] = quality
     st["windows_diagnostics"] = read_json(os.path.join(wd, "windows-diagnostics.json"))
     return st
