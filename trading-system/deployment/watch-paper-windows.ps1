@@ -165,6 +165,13 @@ try {
         } catch {
             Write-Warning "Windows diagnostics: $($_.Exception.GetType().Name)"
         }
+        if ($Project -eq 'ats-stage20' -and $FixedTime) {
+            try {
+                & (Join-Path $PSScriptRoot 'autonomous-operations.ps1') -Docker $docker -Destination $logDir -Problems $problems
+            } catch {
+                Write-Warning "Autonomous operations: $($_.Exception.GetType().Name)"
+            }
+        }
     } finally {
         $lock.Dispose()
     }
