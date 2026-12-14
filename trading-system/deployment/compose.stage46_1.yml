@@ -1,0 +1,4 @@
+# Append after compose.stage46.yml to update only the dashboard image.
+services:
+  web:
+    image: ats-stage461-web

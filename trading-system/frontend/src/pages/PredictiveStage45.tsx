@@ -1,6 +1,7 @@
 import { fmt, pct, signed } from "../api";
 import { Badge, Card, Empty, ErrorLine, Stat } from "../components/ui";
 import { usePoll } from "../hooks";
+import { CapitalExperiment, type Experiment46 } from "./CapitalExperiment";
 
 type Psi = { avg10: number; avg60: number; avg300: number } | null;
 type Disk = { name: string; busy_pct: number; queue: number; read_ms: number; write_ms: number; read_iops: number; write_iops: number };
@@ -11,6 +12,7 @@ type ResearchCheck = { state: string; db_ok: boolean | null; last_ok_age_s: numb
 type Alert = { level: "critical" | "warning" | "info"; text: string };
 type Health = {
   generated_ms: number;
+  experiment46_1?: Experiment46 | null;
   vm: { load: number[]; io_full: Psi; memory_full: Psi; mem_total_mb: number; mem_available_mb: number };
   host: { age_s: number | null; boot_utc: string | null; ram_total_gb: number | null; ram_free_gb: number | null;
     disks: Disk[] | null; free_d_gb: number | null; free_c_gb: number | null };
@@ -50,7 +52,7 @@ export const SystemHealth = () => {
   const { data, error } = usePoll<{ status: Health | null; reports: Reports | null }>("/fixed-time/health", 15000);
   const h = data?.status;
   const r = data?.reports;
-  return <Card title="System Health & Research Progress" actions={<Badge tone="muted">Live off · read-only</Badge>}>
+  return <><CapitalExperiment state={h?.experiment46_1} /><Card title="System Health & Research Progress" actions={<Badge tone="muted">Live off · read-only</Badge>}>
     <ErrorLine error={error} />
     {!h ? <Empty>The health monitor (diag42) has not written a status yet.</Empty> : <>
       <p className="muted small">Updated {age(h.generated_ms)}. Thresholds and actions are in OPERATIONS_RUNBOOK (stage 45):
@@ -150,5 +152,5 @@ export const SystemHealth = () => {
       <p className="muted small">An incomplete window covers less monitoring history than its length; it is shown, not presented as complete.
         Lab figures are 26 virtual accounts; no real money is involved.</p>
     </>}
-  </Card>;
+  </Card></>;
 };

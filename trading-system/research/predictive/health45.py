@@ -306,6 +306,7 @@ def status(out, data, panel, src, t):
     quality["accumulated_micro"] = accumulated or None
     st["data_quality"] = quality
     st["windows_diagnostics"] = read_json(os.path.join(wd, "windows-diagnostics.json"))
+    st["experiment46_1"] = read_json(os.path.join(panel, "experiment46_1_status.json"))
     return st
 
 
