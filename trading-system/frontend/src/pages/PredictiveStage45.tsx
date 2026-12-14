@@ -4,7 +4,10 @@ import { usePoll } from "../hooks";
 
 type Psi = { avg10: number; avg60: number; avg300: number } | null;
 type Disk = { name: string; busy_pct: number; queue: number; read_ms: number; write_ms: number; read_iops: number; write_iops: number };
-type Container = { status: string; health: string | null; restarts: number; cpu_pct: number | null; mem_mb: number | null };
+type Container = { status: string; health: string | null; restarts: number; cpu_pct: number | null; mem_mb: number | null;
+  image?: string; image_id?: string; image_created?: number; git_revision?: string; image_mismatch?: boolean };
+type Coverage = { coverage: number; book_coverage: number; expected: number; recorded: number; books: number; stale_books: number };
+type ResearchCheck = { state: string; db_ok: boolean | null; last_ok_age_s: number | null; reason?: string };
 type Alert = { level: "critical" | "warning" | "info"; text: string };
 type Health = {
   generated_ms: number;
@@ -24,6 +27,11 @@ type Health = {
     symbols: Record<string, { days: number; coverage: number; stale_share: number; days_with_long_gaps: number }> };
     ec42: { validation: string | null }; ec43: { validation: string | null }; ec44: { validation: string | null } };
   checkpoints: { at: string; what: string; days_left: number }[];
+  data_quality?: { micro?: { symbols?: Record<string, Record<string, Coverage>> };
+    predictive?: { tracks?: Record<string, { expected: number; recorded: number; missing: number }> };
+    research_checks?: Record<string, ResearchCheck> };
+  windows_diagnostics?: { utc: string; cpu_pct: number | null; ram_used_pct: number | null; acpi_c: number[];
+    events: Record<string, { id: number; utc: string; provider: string; BugcheckCode?: string }[]> };
 };
 type Lab = { decisions: number; decisive: number; wins: number; losses: number; accuracy: number | null; void: number;
   skipped: number; net_virtual_usdt: number; max_drawdown_virtual_usdt: number; profit_factor: number | null;
@@ -41,7 +49,7 @@ export const SystemHealth = () => {
   const { data, error } = usePoll<{ status: Health | null; reports: Reports | null }>("/fixed-time/health", 15000);
   const h = data?.status;
   const r = data?.reports;
-  return <Card title="System Health & Research Progress (stage 45)" actions={<Badge tone="muted">Live off · read-only</Badge>}>
+  return <Card title="System Health & Research Progress" actions={<Badge tone="muted">Live off · read-only</Badge>}>
     <ErrorLine error={error} />
     {!h ? <Empty>The health monitor (diag42) has not written a status yet.</Empty> : <>
       <p className="muted small">Updated {age(h.generated_ms)}. Thresholds and actions are in OPERATIONS_RUNBOOK (stage 45):
@@ -64,11 +72,22 @@ export const SystemHealth = () => {
       </table></div>
       <p className="muted small">Host metrics {h.host.age_s != null ? `${h.host.age_s} s old` : "missing"} (watchdog, every 3 min) ·
         boot {h.host.boot_utc ?? "—"}</p>
+      {h.windows_diagnostics && <div className="stats">
+        <Stat label="Windows CPU / RAM" value={`${n(h.windows_diagnostics.cpu_pct)}% / ${n(h.windows_diagnostics.ram_used_pct)}%`}
+          sub={`Sample ${age(Date.parse(h.windows_diagnostics.utc))}`} />
+        <Stat label="ACPI thermal zones" value={h.windows_diagnostics.acpi_c.map((v) => `${n(v)} °C`).join(" / ") || "Unavailable"} />
+        <Stat label="Windows events · 7 d" value={`${h.windows_diagnostics.events.shutdown?.length ?? 0} unexpected shutdowns`}
+          sub={`WHEA ${h.windows_diagnostics.events.whea?.length ?? 0} · BugCheck ${h.windows_diagnostics.events.bugcheck?.length ?? 0}`} />
+      </div>}
       <div className="table-wrap"><table>
-        <thead><tr><th>Container</th><th>State</th><th>Restarts</th><th>CPU %</th><th>RAM MB</th></tr></thead>
+        <thead><tr><th>Container</th><th>State</th><th>Restarts</th><th>CPU %</th><th>RAM MB</th><th>Image</th><th>Git</th><th>Built (UTC)</th></tr></thead>
         <tbody>{Object.entries(h.containers).map(([k, c]) => <tr key={k}><td>{k.replace("ats-stage20-", "")}</td>
           <td><Badge tone={c.status === "running" && (c.health ?? "healthy") === "healthy" ? "ok" : "bad"}>{c.health ?? c.status}</Badge></td>
-          <td>{c.restarts}</td><td>{n(c.cpu_pct)}</td><td>{n(c.mem_mb, 0)}</td></tr>)}</tbody>
+          <td>{c.restarts}</td><td>{n(c.cpu_pct)}</td><td>{n(c.mem_mb, 0)}</td>
+          <td title={c.image_id}>{c.image ?? "—"} {c.image_id?.replace("sha256:", "").slice(0, 12)}
+            {c.image_mismatch && <Badge tone="warn">tag differs</Badge>}</td>
+          <td title={c.git_revision}>{c.git_revision?.slice(0, 12) ?? "—"}</td>
+          <td>{c.image_created ? new Date(c.image_created * 1000).toISOString().slice(0, 16).replace("T", " ") : "—"}</td></tr>)}</tbody>
       </table></div>
       <div className="stats">
         {Object.entries(h.freshness).map(([k, v]) => <Stat key={k} label={k} value={typeof v === "number" ? `${fmt(Math.max(0, v), 0)} s` : String(v)}
@@ -92,6 +111,23 @@ export const SystemHealth = () => {
         <Stat label="ec43" value={h.research.ec43.validation ?? "—"} />
         <Stat label="ec44" value={h.research.ec44.validation ?? "—"} />
       </div>
+      {h.data_quality?.micro?.symbols && <div className="table-wrap"><table>
+        <thead><tr><th>E3/E4 coverage</th><th>15 min</th><th>1 h</th><th>6 h</th><th>24 h</th><th>Accumulated</th></tr></thead>
+        <tbody>{Object.entries(h.data_quality.micro.symbols).map(([symbol, windows]) => <tr key={symbol}>
+          <td>{symbol}</td>{["15m", "1h", "6h", "24h"].map((w) => <td key={w} title="Recorded seconds / observed book seconds">
+            {pct(windows[w].coverage)} / {pct(windows[w].book_coverage)}</td>)}
+          <td>{pct(h.research.e34.symbols[symbol]?.coverage)}</td></tr>)}</tbody>
+      </table></div>}
+      {h.data_quality?.predictive?.tracks && <div className="stats">
+        {Object.entries(h.data_quality.predictive.tracks).map(([track, counts]) =>
+          <Stat key={track} label={`Predictive ${track} · 1 h`} value={`${counts.recorded} / ${counts.expected}`}
+            sub={`${counts.missing} missing minutes`} tone={counts.missing >= 2 ? "warn" : undefined} />)}
+      </div>}
+      {h.data_quality?.research_checks && <div className="table-wrap"><table>
+        <thead><tr><th>Research service</th><th>Functional check</th><th>Last successful operation</th></tr></thead>
+        <tbody>{Object.entries(h.data_quality.research_checks).map(([service, check]) => <tr key={service}>
+          <td>{service}</td><td>{check.reason ?? check.state}</td><td>{n(check.last_ok_age_s, 0)} s</td></tr>)}</tbody>
+      </table></div>}
       <ul className="small">{h.checkpoints.map((c) => <li key={c.at}>{c.at.slice(0, 10)} · {c.what}
         {c.days_left > 0 ? ` (in ${n(c.days_left)} d)` : " (reached)"}</li>)}</ul>
       {h.incidents_24h.length > 0 && <><h4>Incidents, 24 h</h4><ul className="small">{h.incidents_24h.slice(-10).map((i, k) =>

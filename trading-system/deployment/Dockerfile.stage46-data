@@ -1,0 +1,7 @@
+# Keep the dependencies of each running service. Replace only the collector code.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+COPY research/predictive/micro.py research/predictive/shadow.py /app/research/predictive/
+ARG BASE_IMAGE
+ARG VCS_REF
+LABEL org.opencontainers.image.revision="${VCS_REF}" org.opencontainers.image.base.name="${BASE_IMAGE}"

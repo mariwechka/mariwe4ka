@@ -67,9 +67,17 @@ def events(log):
 
 
 def snapshot(c, log, ws_db, autoheal_since):
-    for x in c.get("/containers/json").json():
+    images = c.get("/images/json").raise_for_status().json()
+    by_id = {image["Id"]: image for image in images}
+    by_tag = {tag: image["Id"] for image in images for tag in image.get("RepoTags") or []}
+    for x in c.get("/containers/json").raise_for_status().json():
         name = x["Names"][0].lstrip("/")
         info = c.get(f"/containers/{x['Id']}/json").json()
+        image_id = info.get("Image")
+        image = by_id.get(image_id) or {}
+        tag = info.get("Config", {}).get("Image") or ""
+        last_part = tag.rsplit("/", 1)[-1]
+        tagged_id = by_tag.get(tag if ":" in last_part else tag + ":latest")
         st = info.get("State", {})
         health = st.get("Health") or {}
         stats = c.get(f"/containers/{x['Id']}/stats", params={"stream": "false", "one-shot": "true"}).json()
@@ -81,6 +89,9 @@ def snapshot(c, log, ws_db, autoheal_since):
         log.write("container", {"container": name, "status": st.get("Status"), "health": health.get("Status"),
                                 "failing_streak": health.get("FailingStreak"), "restart_count": info.get("RestartCount"),
                                 "started_at": st.get("StartedAt"), "exit_code": st.get("ExitCode"), "oom": st.get("OOMKilled"),
+                                "image": tag, "image_id": image_id, "image_created": image.get("Created"),
+                                "git_revision": (image.get("Labels") or {}).get("org.opencontainers.image.revision"),
+                                "image_mismatch": bool(tagged_id and tagged_id != image_id),
                                 "cpu_pct": round(100 * dt / ds * cpu.get("online_cpus", 1), 2) if ds > 0 else None,
                                 "mem_mb": round(mem.get("usage", 0) / 2 ** 20, 1),
                                 "last_health": [{"start": h.get("Start"), "exit": h.get("ExitCode"),

@@ -276,6 +276,13 @@ class MetaFilter:
         return out, meta
 
 
+def best_rejected_probability(preds, meta_probs):
+    """Return the best scored probability only when every candidate was rejected."""
+    if any(preds.values()):
+        return None
+    return max((p for scores in meta_probs.values() for p in scores.values()), default=None)
+
+
 def load_tracks():
     """track -> (predictor, meta filter or None, bundle used for the model column and monitoring)."""
     tracks = {}
@@ -333,7 +340,10 @@ async def run(root):
             await asyncio.sleep(max(0, bar_end + 1200 - clock.now()) / 1000)  # OKX confirms the bar ~1 s late
             try:
                 if clock.now() - clock.checked_ms > 600_000:
-                    await clock.calibrate(client)
+                    try:
+                        await clock.calibrate(client)
+                    except (httpx.HTTPError, KeyError, ValueError) as exc:
+                        LOG.warning("clock calibration failed: %s", exc)
                 await feed.refresh(clock.now())
                 t_data = clock.now()
                 await settle_due(db, feed, clock.now())
@@ -355,8 +365,8 @@ async def run(root):
                     quality = monitor(db, track, bundle)
                     busy = db.execute("SELECT 1 FROM decisions WHERE track=? AND state IN ('queued','open')", (track,)).fetchone() is not None
                     d = decide(preds, {s: r or {} for s, r in rows.items()}, quality["status"], busy)
-                    if meta_filter and meta_probs and not any(preds.values()):
-                        top = max(v for m in meta_probs.values() for v in m.values())
+                    top = best_rejected_probability(preds, meta_probs)
+                    if top is not None:
                         d["reasons"] = [f"meta filter: no {'/'.join(map(str, meta_filter.doc['horizons']))}-min candidate reaches "
                                         f"P(right) {meta_filter.doc['threshold']:.2%} (best {top:.2%})"] + \
                             [x for x in d["reasons"] if not x.startswith("no complete feature row")]
@@ -402,7 +412,7 @@ async def run(root):
                 db.commit()
             except (httpx.HTTPError, KeyError, ValueError, sqlite3.Error) as exc:
                 LOG.warning("minute %s skipped: %s", bar_end, exc)
-                set_meta(db, "last_error", {"ms": clock.now(), "error": str(exc)[:300]})
+                set_meta(db, "last_error", {"ms": clock.now(), "bar_ms": bar_end, "error": str(exc)[:300]})
                 db.commit()
 
 

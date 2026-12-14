@@ -160,6 +160,11 @@ try {
                     [ordered]@{ drive = "$($_.DriveLetter)"; size_gb = [math]::Round($_.Size / 1GB, 1); free_gb = [math]::Round($_.SizeRemaining / 1GB, 1); health = "$($_.HealthStatus)" } })
             } | ConvertTo-Json -Depth 4 -Compress | Set-Content -LiteralPath (Join-Path $logDir 'host-metrics.json') -Encoding UTF8
         } catch { }
+        try {
+            & (Join-Path $PSScriptRoot 'windows-diagnostics.ps1') -Destination $logDir
+        } catch {
+            Write-Warning "Windows diagnostics: $($_.Exception.GetType().Name)"
+        }
     } finally {
         $lock.Dispose()
     }

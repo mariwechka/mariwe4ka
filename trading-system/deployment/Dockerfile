@@ -1,5 +1,7 @@
 # Backend image: api, worker, research and telegram services all run from it.
 FROM python:3.12-slim AS base
+ARG VCS_REF=unknown
+LABEL org.opencontainers.image.revision=${VCS_REF}
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 NUMBA_CACHE_DIR=/tmp/numba
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
 WORKDIR /app

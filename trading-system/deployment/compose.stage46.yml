@@ -1,0 +1,8 @@
+# Append after the existing site overrides. Apply only the services listed here.
+services:
+  predictive:
+    image: ats-stage46-predictive
+  microstructure:
+    image: ats-stage46-micro
+  web:
+    image: ats-stage46-web

@@ -15,6 +15,8 @@ import sqlite3
 import time
 from datetime import datetime, timezone
 
+from research.predictive import health46
+
 DAY = 86_400_000
 WINDOWS = {"1h": 3_600_000, "24h": DAY, "3d": 3 * DAY, "7d": 7 * DAY, "14d": 14 * DAY, "30d": 30 * DAY}
 # Documented thresholds (OPERATIONS_RUNBOOK, stage 45). Measured on 13.12.2026: D: busy 84-94 % and VM IO pressure
@@ -105,7 +107,8 @@ def freshness(data, panel, t):
     checks = {"ec41_events_books": (os.path.join(data, "stage41-events.sqlite3"), "SELECT MAX(recv_ms) FROM books"),
               "ec42_ws_books": (os.path.join(data, "stage42-ws.sqlite3"), "SELECT MAX(recv_ms) FROM books"),
               "ec42_index_ticks": (os.path.join(data, "stage42-ws.sqlite3"), "SELECT MAX(recv_ms) FROM index_ticks"),
-              "e34_micro_seconds": (os.path.join(panel, "micro.sqlite3"), "SELECT MAX(sec)*1000 FROM seconds")}
+              **{f"e34_micro_{s}": (os.path.join(panel, "micro.sqlite3"),
+                                    f"SELECT MAX(sec)*1000 FROM seconds WHERE symbol='{s}'") for s in health46.SYMBOLS}}
     out = {}
     for name, (path, q) in checks.items():
         try:
@@ -122,8 +125,12 @@ def containers(diag_records):
     for r in diag_records:
         if r.get("kind") == "container":
             latest[r["container"]] = r
+        elif r.get("kind") == "event" and r.get("action") in ("die", "stop"):
+            latest.pop(r.get("container"), None)
     return {k: {"status": v.get("status"), "health": v.get("health"), "restarts": v.get("restart_count"),
-                "cpu_pct": v.get("cpu_pct"), "mem_mb": v.get("mem_mb"), "started_at": v.get("started_at")}
+                "cpu_pct": v.get("cpu_pct"), "mem_mb": v.get("mem_mb"), "started_at": v.get("started_at"),
+                "image": v.get("image"), "image_id": v.get("image_id"), "image_created": v.get("image_created"),
+                "git_revision": v.get("git_revision"), "image_mismatch": v.get("image_mismatch")}
             for k, v in sorted(latest.items()) if k.startswith("ats-") and not k.endswith("-oldD")}
 
 
@@ -205,6 +212,32 @@ def alerts(st):
             a.append(("info", f"D: busy {d['busy_pct']} % (queue {d.get('queue')})"))
     if (st["host"].get("age_s") or 0) > 900:
         a.append(("warning", "host metrics older than 15 min: the watchdog task may not be running"))
+    for name, values in (st.get("data_quality", {}).get("micro", {}).get("symbols") or {}).items():
+        latest = values["15m"]
+        if latest["coverage"] < .95:
+            a.append(("warning", f"E3/E4 {name}: 15 min coverage {latest['coverage']:.1%} (<95%)"))
+    for name, values in (st.get("data_quality", {}).get("predictive", {}).get("tracks") or {}).items():
+        if values["missing"] >= 2:
+            a.append(("warning", f"Predictive {name}: {values['missing']} missing decisions of {values['expected']}"))
+    for name, v in st.get("data_quality", {}).get("research_checks", {}).items():
+        if v.get("state") != "ok":
+            a.append(("warning", f"{name}: {v.get('reason')}"))
+    for name, v in st["containers"].items():
+        if v.get("image_mismatch"):
+            a.append(("warning", f"{name}: running image differs from the current tag {v['image']}"))
+    for source in ("predictive", "micro"):
+        data = st.get("data_quality", {}).get(source, {})
+        clock = data.get("clock") or data.get("stream", {}).get("clock") or {}
+        if data.get("error"):
+            a.append(("warning", f"{source} data quality unavailable: {data['error']}"))
+        if abs(clock.get("offset_ms") or 0) > 1000:
+            a.append(("warning", f"{source}: OKX clock offset {clock['offset_ms']} ms"))
+        if clock.get("checked_ms") and st["generated_ms"] - clock["checked_ms"] > 1_200_000:
+            a.append(("warning", f"{source}: OKX clock calibration older than 20 min"))
+    if "backup_last_attempt_failed" in ((st.get("watchdog") or {}).get("problems") or ""):
+        a.append(("critical", "Watchdog detected a failed PostgreSQL backup"))
+    if (b.get("predictive_sqlite", {}).get("age_h") or 0) > 30 or not b.get("predictive_sqlite"):
+        a.append(("warning", "Predictive SQLite backup missing or older than 30 h"))
     return [{"level": lv, "text": tx} for lv, tx in a]
 
 
@@ -242,6 +275,16 @@ def status(out, data, panel, src, t):
           "incidents_24h": incidents(recs, t - DAY), "research": research(panel),
           "checkpoints": [{"at": a, "what": w, "days_left": round((datetime.fromisoformat(a.replace("Z", "+00:00")).timestamp() * 1000 - t) / DAY, 1)}
                           for a, w in CHECKPOINTS]}
+    quality = {"research_checks": {name: health46.research_check(name, data, panel, t)
+                                  for name in health46.RESEARCH}}
+    for label, fn, filename in (("predictive", health46.predictive_gaps, "predictive.sqlite3"),
+                                ("micro", health46.micro_coverage, "micro.sqlite3")):
+        try:
+            quality[label] = fn(os.path.join(panel, filename), t)
+        except (sqlite3.Error, OSError, ValueError) as exc:
+            quality[label] = {"error": type(exc).__name__}
+    st["data_quality"] = quality
+    st["windows_diagnostics"] = read_json(os.path.join(wd, "windows-diagnostics.json"))
     return st
 
 

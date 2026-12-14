@@ -4,6 +4,7 @@ Isolated: own process and SQLite file (micro.sqlite3), no wallet or order code, 
 Rows hold only what was observed in that second; a second without data is a gap, never filled in.
 """
 import asyncio
+from contextlib import suppress
 import json
 import logging
 import os
@@ -114,16 +115,83 @@ class Collector:
         """Write seconds that ended more than 2 s ago (late messages for them are dropped as out of order)."""
         cutoff = now_ms // 1000 - 2
         done = [k for k in self.open if final or k[1] < cutoff]
-        rows = [self.open.pop(k).row(*k) for k in sorted(done, key=lambda k: k[1])]
-        if rows and self.path and self.path.stat().st_size > MAX_BYTES:  # disk guard: keep heartbeat, stop growing
-            self.quality["paused"] = f"database above {MAX_BYTES >> 20} MB: recording paused"
+        rows = [self.open[k].row(*k) for k in sorted(done, key=lambda k: k[1])]
+        lag_start = time.monotonic()
+        quality = dict(self.quality, heartbeat_ms=now_ms)
+        if rows and self.path and self.path.stat().st_size > MAX_BYTES:
+            quality["paused"] = f"database above {MAX_BYTES >> 20} MB: recording paused"
+            quality["size_guard_rows"] = quality.get("size_guard_rows", 0) + len(rows)
             rows = []
-        if rows:
-            self.db.executemany("INSERT OR IGNORE INTO seconds VALUES(" + ",".join("?" * 19) + ")", rows)
-            self.quality["rows"] += len(rows)
-        self.db.execute("INSERT INTO meta VALUES('quality',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
-                        (json.dumps(dict(self.quality, heartbeat_ms=now_ms)),))
-        self.db.commit()
+        elif rows:
+            quality.pop("paused", None)
+        with self.db:
+            if rows:
+                inserted = self.db.executemany("INSERT OR IGNORE INTO seconds VALUES(" + ",".join("?" * 19) + ")",
+                                               rows).rowcount
+                quality["rows"] += inserted
+                quality["seconds_already_written"] = quality.get("seconds_already_written", 0) + len(rows) - inserted
+            self.db.execute("INSERT INTO meta VALUES('quality',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                            (json.dumps(quality),))
+        for k in done:
+            del self.open[k]
+        self.quality.update(quality, last_flush_ms=round((time.monotonic() - lag_start) * 1000))
+        if "paused" not in quality:
+            self.quality.pop("paused", None)
+
+    def try_flush(self, now_ms):
+        try:
+            self.flush(now_ms)
+        except (OSError, sqlite3.OperationalError) as exc:
+            self.quality["write_errors"] = self.quality.get("write_errors", 0) + 1
+            self.quality["last_write_error_ms"] = int(time.time() * 1000)
+            LOG.warning("micro write failed; retaining pending seconds: %s", exc)
+
+
+async def calibrate(clock, collector):
+    async with httpx.AsyncClient() as client:
+        while True:
+            try:
+                await clock.calibrate(client)
+            except (httpx.HTTPError, KeyError, ValueError) as exc:
+                LOG.warning("clock calibration failed: %s", exc)
+            collector.quality["clock"] = clock.state()
+            await asyncio.sleep(600 if clock.checked_ms else 30)
+
+
+async def collect(c, clock):
+    sub = {"op": "subscribe", "args": [{"channel": ch, "instId": s} for s in SYMBOLS for ch in ("books5", "trades")]}
+    while True:
+        try:
+            async with websockets.connect(URL, ping_interval=20, max_size=2 ** 22) as ws:
+                await ws.send(json.dumps(sub))
+                c.quality["ws_connected"] = True
+                next_flush = time.monotonic() + FLUSH_S
+                last_message = time.monotonic()
+                while True:
+                    try:
+                        raw = await asyncio.wait_for(ws.recv(), timeout=max(.01, next_flush - time.monotonic()))
+                    except asyncio.TimeoutError:
+                        if time.monotonic() - last_message >= 30:
+                            raise
+                    else:
+                        last_message = time.monotonic()
+                        msg = json.loads(raw)
+                        if msg.get("event") == "error":
+                            raise OSError(f"subscription rejected ({msg.get('code')})")
+                        if msg.get("data"):
+                            c.quality["last_message_ms"] = int(time.time() * 1000)
+                        c.on_message(msg, clock.now())
+                    if time.monotonic() >= next_flush:
+                        c.try_flush(clock.now())
+                        next_flush = time.monotonic() + FLUSH_S
+        except (OSError, asyncio.TimeoutError, websockets.WebSocketException, ValueError) as exc:
+            c.quality["reconnects"] += 1
+            c.quality["ws_connected"] = False
+            c.quality["last_disconnect_ms"] = int(time.time() * 1000)
+            c.quality["last_disconnect"] = f"{type(exc).__name__}: {exc}"[:160]
+            LOG.warning("reconnect after %s", c.quality["last_disconnect"])
+            c.try_flush(clock.now())
+            await asyncio.sleep(3)
 
 
 async def run(root):
@@ -131,30 +199,15 @@ async def run(root):
     logging.getLogger("httpx").setLevel(logging.WARNING)
     c = Collector(open_db(root))
     c.path = Path(root) / "micro.sqlite3"
-    clock, client = OKXClock(), httpx.AsyncClient()
-    sub = {"op": "subscribe", "args": [{"channel": ch, "instId": s} for s in SYMBOLS for ch in ("books5", "trades")]}
-    while True:
-        try:
-            async with websockets.connect(URL, ping_interval=20, max_size=2 ** 22) as ws:
-                await ws.send(json.dumps(sub))
-                next_flush = time.time() + FLUSH_S
-                while True:
-                    if time.time() * 1000 - clock.checked_ms > 600_000:
-                        try:
-                            await clock.calibrate(client)
-                        except (httpx.HTTPError, KeyError, ValueError) as exc:
-                            LOG.warning("clock calibration failed: %s", exc)
-                        c.quality["clock"] = clock.state()
-                    raw = await asyncio.wait_for(ws.recv(), timeout=30)
-                    c.on_message(json.loads(raw), clock.now())
-                    if time.time() >= next_flush:
-                        c.flush(clock.now())
-                        next_flush = time.time() + FLUSH_S
-        except (OSError, asyncio.TimeoutError, websockets.WebSocketException) as exc:
-            c.quality["reconnects"] += 1
-            LOG.warning("reconnect after %s", exc)
-            c.flush(clock.now(), final=True)
-            await asyncio.sleep(3)
+    clock = OKXClock()
+    calibration = asyncio.create_task(calibrate(clock, c))
+    try:
+        await collect(c, clock)
+    finally:
+        calibration.cancel()
+        with suppress(asyncio.CancelledError):
+            await calibration
+        c.db.close()
 
 
 if __name__ == "__main__":
