@@ -50,6 +50,60 @@ foreach ($name in $names) {
 }
 
 $critical = [System.Collections.Generic.List[string]]::new()
+$experimentDir = Join-Path $root 'experiment-46.1'
+$experimentFile = Join-Path $experimentDir 'status.json'
+$previousExperiment = $null
+if (Test-Path -LiteralPath $experimentFile) {
+    try { $previousExperiment = Get-Content -Raw -LiteralPath $experimentFile | ConvertFrom-Json -AsHashtable -DateKind String }
+    catch { $Problems.Add('experiment46_1_archive_unreadable') }
+}
+if ($containers['ats-diag42'] -eq 'running' -and $previousExperiment.active -ne $false) {
+    try {
+        $raw = & $Docker @ctx exec -w /src ats-diag42 python -B -m research.predictive.experiment46_1 2>$null
+        if ($LASTEXITCODE -ne 0) { throw 'experiment observer failed' }
+        if ($raw) {
+            $state = ($raw -join "`n") | ConvertFrom-Json -AsHashtable -DateKind String
+            $null = New-Item -ItemType Directory -Force -Path $experimentDir
+            foreach ($report in $state.checkpoints) {
+                $target = Join-Path $experimentDir ("{0:00}h.json" -f [int]$report.hour)
+                if (-not (Test-Path -LiteralPath $target)) {
+                    Save-Text $target ($report | ConvertTo-Json -Depth 30)
+                }
+                if ([int]$report.hour -ge 24) {
+                    $doc = Join-Path $PSScriptRoot '../docs/research/stage46_1/STAGE46_1_10AZN_EXPERIMENT.md'
+                    $current = Get-Content -LiteralPath $doc -Raw
+                    $heading = "## Замер $($report.hour) ч"
+                    if ($current -notmatch ('(?m)^' + [regex]::Escape($heading) + '\s*$')) {
+                        $why = ($report.refusal_reasons.GetEnumerator() | ForEach-Object { "$($_.Key) = $($_.Value)" }) -join ', '
+                        $targets = ($report.targets | ForEach-Object {
+                            if ($_.reached_at) { "$($_.azn) AZN — $($_.reached_at)" }
+                            else { "$($_.azn) AZN — не достигнуто" }
+                        }) -join ', '
+                        $lines = @(
+                            '', '', $heading, '',
+                            "Отсечка $($report.cutoff). Записано $($report.recorded_at).",
+                            "Старт $($report.initial_azn) AZN / $($report.initial_usdt) USDT. Итог $($report.balance_azn) AZN / $($report.balance_usdt) USDT.",
+                            "Чистый результат $($report.net_usdt) USDT, доходность $($report.net_return * 100)%. Комиссии $($report.fees_usdt) USDT, максимальная просадка $($report.max_drawdown * 100)%.",
+                            "Сделки $($report.trades), независимые события по сделкам $($report.independent_events), победы $($report.wins), поражения $($report.losses). Win Rate и Profit Factor не определены при отсутствии сделок.",
+                            "Циклы HOLD $($report.holds). Сохранено $($report.observed_slots) из $($report.expected_slots) слотов. Причины по наблюдениям моделей — $why.",
+                            "Цели — $targets. Причин убытков по сделкам нет, поскольку входов не было.",
+                            "Минимальный капитал по лимиту R1 — $($report.minimum_capital_usdt) USDT. Прибыли нет. Журнал не содержит торговой выборки для оценки преимущества.",
+                            ''
+                        )
+                        Save-Text $doc ($current + ($lines -join "`n"))
+                    }
+                }
+            }
+            Save-Text $experimentFile ($state | ConvertTo-Json -Depth 30)
+        }
+    } catch {
+        $Problems.Add('experiment46_1_observer_failed')
+    }
+}
+
+if (Test-Path -LiteralPath (Join-Path $PSScriptRoot '../docs/research/stage46_2/STAGE46_2_MINIMUM_CAPITAL_REPORT.md')) {
+    & (Join-Path $PSScriptRoot 'experiment46-2-operations.ps1') -Docker $Docker -Root $root -Problems $Problems -Critical $critical
+}
 $health = $null
 try {
     $health = Read-JsonInMonitor 'health45_status.json'
@@ -153,57 +207,6 @@ if ($health -and $containers['ats-diag42'] -eq 'running' -and -not (Test-Path -L
         $Problems.Add('daily_report_not_saved')
     }
 }
-$experimentDir = Join-Path $root 'experiment-46.1'
-$experimentFile = Join-Path $experimentDir 'status.json'
-$previousExperiment = $null
-if (Test-Path -LiteralPath $experimentFile) {
-    try { $previousExperiment = Get-Content -Raw -LiteralPath $experimentFile | ConvertFrom-Json -AsHashtable -DateKind String }
-    catch { $Problems.Add('experiment46_1_archive_unreadable') }
-}
-if ($containers['ats-diag42'] -eq 'running' -and $previousExperiment.active -ne $false) {
-    try {
-        $raw = & $Docker @ctx exec -w /src ats-diag42 python -B -m research.predictive.experiment46_1 2>$null
-        if ($LASTEXITCODE -ne 0) { throw 'experiment observer failed' }
-        if ($raw) {
-            $state = ($raw -join "`n") | ConvertFrom-Json -AsHashtable -DateKind String
-            $null = New-Item -ItemType Directory -Force -Path $experimentDir
-            foreach ($report in $state.checkpoints) {
-                $target = Join-Path $experimentDir ("{0:00}h.json" -f [int]$report.hour)
-                if (-not (Test-Path -LiteralPath $target)) {
-                    Save-Text $target ($report | ConvertTo-Json -Depth 30)
-                }
-                if ([int]$report.hour -ge 24) {
-                    $doc = Join-Path $PSScriptRoot '../docs/research/stage46_1/STAGE46_1_10AZN_EXPERIMENT.md'
-                    $current = Get-Content -LiteralPath $doc -Raw
-                    $heading = "## Замер $($report.hour) ч"
-                    if ($current -notmatch ('(?m)^' + [regex]::Escape($heading) + '\s*$')) {
-                        $why = ($report.refusal_reasons.GetEnumerator() | ForEach-Object { "$($_.Key) = $($_.Value)" }) -join ', '
-                        $targets = ($report.targets | ForEach-Object {
-                            if ($_.reached_at) { "$($_.azn) AZN — $($_.reached_at)" }
-                            else { "$($_.azn) AZN — не достигнуто" }
-                        }) -join ', '
-                        $lines = @(
-                            '', '', $heading, '',
-                            "Отсечка $($report.cutoff). Записано $($report.recorded_at).",
-                            "Старт $($report.initial_azn) AZN / $($report.initial_usdt) USDT. Итог $($report.balance_azn) AZN / $($report.balance_usdt) USDT.",
-                            "Чистый результат $($report.net_usdt) USDT, доходность $($report.net_return * 100)%. Комиссии $($report.fees_usdt) USDT, максимальная просадка $($report.max_drawdown * 100)%.",
-                            "Сделки $($report.trades), независимые события по сделкам $($report.independent_events), победы $($report.wins), поражения $($report.losses). Win Rate и Profit Factor не определены при отсутствии сделок.",
-                            "Циклы HOLD $($report.holds). Сохранено $($report.observed_slots) из $($report.expected_slots) слотов. Причины по наблюдениям моделей — $why.",
-                            "Цели — $targets. Причин убытков по сделкам нет, поскольку входов не было.",
-                            "Минимальный капитал по лимиту R1 — $($report.minimum_capital_usdt) USDT. Прибыли нет. Журнал не содержит торговой выборки для оценки преимущества.",
-                            ''
-                        )
-                        Save-Text $doc ($current + ($lines -join "`n"))
-                    }
-                }
-            }
-            Save-Text $experimentFile ($state | ConvertTo-Json -Depth 30)
-        }
-    } catch {
-        $Problems.Add('experiment46_1_observer_failed')
-    }
-}
-
 $statusPath = Join-Path $root 'status.json'
 $previous = $null
 if (Test-Path -LiteralPath $statusPath) {

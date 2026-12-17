@@ -128,6 +128,13 @@ try {
             if ($statusText) { Write-Warning $statusText }
         }
         $row | ConvertTo-Json -Compress | Set-Content -LiteralPath $statusPath -Encoding UTF8
+        if ($Project -eq 'ats-stage20' -and $FixedTime) {
+            try {
+                & (Join-Path $PSScriptRoot 'autonomous-operations.ps1') -Docker $docker -Destination $logDir -Problems $problems
+            } catch {
+                Write-Warning "Autonomous operations: $($_.Exception.GetType().Name)"
+            }
+        }
         try {
             # Stage 45: Windows-side disk and memory figures for diag42/health45 and the panel; never affects the watchdog.
             $raw0 = @(Get-CimInstance Win32_PerfRawData_PerfDisk_PhysicalDisk | Where-Object Name -ne '_Total')
@@ -164,13 +171,6 @@ try {
             & (Join-Path $PSScriptRoot 'windows-diagnostics.ps1') -Destination $logDir
         } catch {
             Write-Warning "Windows diagnostics: $($_.Exception.GetType().Name)"
-        }
-        if ($Project -eq 'ats-stage20' -and $FixedTime) {
-            try {
-                & (Join-Path $PSScriptRoot 'autonomous-operations.ps1') -Docker $docker -Destination $logDir -Problems $problems
-            } catch {
-                Write-Warning "Autonomous operations: $($_.Exception.GetType().Name)"
-            }
         }
     } finally {
         $lock.Dispose()
