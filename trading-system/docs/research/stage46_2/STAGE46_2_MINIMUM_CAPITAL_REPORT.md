@@ -32,3 +32,235 @@
 - E3/E4 не готовы к обучению. На момент проверки монитор показывал 4,97 дня из 14, покрытие 35,11–35,88% при цели 95% и пять дней с длительными пропусками. Критерии и данные прежних этапов сохранены.
 
 В проверке после перезапуска сборщик индекса получал новые котировки, но располагал примерно 30 минутами индексной истории. F1 требует полного часового ряда. Такие слоты остаются в журнале без входа. Первая загрузка библиотек F1 выполняется до отметки времени наблюдения, чтобы время импорта не делало рыночный снимок просроченным.
+
+
+## Замер 1 ч
+
+Отсечка 2026-12-17T15:10:41+04:00. Слоты 20 из 20. Контрактов со входом: 0. Контрактов с подтверждённым исходом: 0.
+
+| Старт AZN | Старт USDT | Баланс USDT | Баланс AZN | Входы | Победы / потери | P&L USDT | Доходность % | Просадка % | PF | Комиссии USDT | Средняя ставка USDT | Открыто / отменено |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 5.8824 | 5.8824 | 10.0000 | 0 | 0 / 0 | 0.0000 | — | 0.00 | — | 0.0000 | — | 0 / 0 |
+| 17 | 10.0000 | 10.0000 | 17.0000 | 0 | 0 / 0 | 0.0000 | — | 0.00 | — | 0.0000 | — | 0 / 0 |
+| 20 | 11.7647 | 11.7647 | 20.0000 | 0 | 0 / 0 | 0.0000 | — | 0.00 | — | 0.0000 | — | 0 / 0 |
+| 30 | 17.6471 | 17.6471 | 30.0000 | 0 | 0 / 0 | 0.0000 | — | 0.00 | — | 0.0000 | — | 0 / 0 |
+| 50 | 29.4118 | 29.4118 | 50.0000 | 0 | 0 / 0 | 0.0000 | — | 0.00 | — | 0.0000 | — | 0 / 0 |
+| 100 | 58.8235 | 58.8235 | 100.0000 | 0 | 0 / 0 | 0.0000 | — | 0.00 | — | 0.0000 | — | 0 / 0 |
+| 200 | 117.6471 | 117.6471 | 200.0000 | 0 | 0 / 0 | 0.0000 | — | 0.00 | — | 0.0000 | — | 0 / 0 |
+
+| Старт AZN | Первый вход | Первая чистая прибыль | +10% | +25% | +50% | +100% | HOLD |
+|---:|---|---|---|---|---|---|---|
+| 10 | — | — | — | — | — | — | R1_cap_below_minimum (20) |
+| 17 | — | — | — | — | — | — | data_or_executable_quote_unavailable (19), conservative EV below the required edge in the worst fee scenario (1) |
+| 20 | — | — | — | — | — | — | data_or_executable_quote_unavailable (19), conservative EV below the required edge in the worst fee scenario (1) |
+| 30 | — | — | — | — | — | — | data_or_executable_quote_unavailable (19), conservative EV below the required edge in the worst fee scenario (1) |
+| 50 | — | — | — | — | — | — | data_or_executable_quote_unavailable (19), conservative EV below the required edge in the worst fee scenario (1) |
+| 100 | — | — | — | — | — | — | data_or_executable_quote_unavailable (19), conservative EV below the required edge in the worst fee scenario (1) |
+| 200 | — | — | — | — | — | — | data_or_executable_quote_unavailable (19), conservative EV below the required edge in the worst fee scenario (1) |
+
+Минимумы, USDT. R1 — 10.0000; Dynamic Stake у лучшей котировки — —; с неопределённостью — —; с комиссиями и глубиной — —; фактический баланс при входе — —.
+Входов нет. Практический минимум за этот период не установлен.
+Общий контракт учитывается один раз. Разные контракты могут быть связаны. Окно в 72 часа само по себе не устанавливает устойчивую прибыльность.
+
+
+## Замер 3 ч
+
+Отсечка 2026-12-17T17:10:41+04:00. Слоты 60 из 60. Контрактов со входом: 2. Контрактов с подтверждённым исходом: 2.
+
+| Старт AZN | Старт USDT | Баланс USDT | Баланс AZN | Входы | Победы / потери | P&L USDT | Доходность % | Просадка % | PF | Комиссии USDT | Средняя ставка USDT | Открыто / отменено |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 5.8824 | 5.8824 | 10.0000 | 0 | 0 / 0 | 0.0000 | — | 0.00 | — | 0.0000 | — | 0 / 0 |
+| 17 | 10.0000 | 10.4293 | 17.7299 | 1 | 1 / 0 | 0.4293 | 4.29 | 0.00 | ∞ | 0.0138 | 1.0000 | 0 / 0 |
+| 20 | 11.7647 | 12.2670 | 20.8539 | 1 | 1 / 0 | 0.5023 | 4.27 | 0.00 | ∞ | 0.0161 | 1.1700 | 0 / 0 |
+| 30 | 17.6471 | 18.4027 | 31.2846 | 1 | 1 / 0 | 0.7556 | 4.28 | 0.00 | ∞ | 0.0242 | 1.7600 | 0 / 0 |
+| 50 | 29.4118 | 31.1617 | 52.9749 | 2 | 2 / 0 | 1.7500 | 5.95 | 0.00 | ∞ | 0.0570 | 2.1600 | 0 / 0 |
+| 100 | 58.8235 | 62.3270 | 105.9559 | 2 | 2 / 0 | 3.5035 | 5.96 | 0.00 | ∞ | 0.1141 | 4.3250 | 0 / 0 |
+| 200 | 117.6471 | 124.6575 | 211.9178 | 2 | 2 / 0 | 7.0105 | 5.96 | 0.00 | ∞ | 0.2284 | 8.6550 | 0 / 0 |
+
+| Старт AZN | Первый вход | Первая чистая прибыль | +10% | +25% | +50% | +100% | HOLD |
+|---:|---|---|---|---|---|---|---|
+| 10 | — | — | — | — | — | — | R1_cap_below_minimum (60) |
+| 17 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (22), conservative EV below the required edge in the worst fee scenario (35), already_entered_contract (1), justified stake below the 1 USDT minimum (1) |
+| 20 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (22), conservative EV below the required edge in the worst fee scenario (35), already_entered_contract (1), justified stake below the 1 USDT minimum (1) |
+| 30 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (22), conservative EV below the required edge in the worst fee scenario (35), already_entered_contract (1), justified stake below the 1 USDT minimum (1) |
+| 50 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (22), conservative EV below the required edge in the worst fee scenario (35), already_entered_contract (1) |
+| 100 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (22), conservative EV below the required edge in the worst fee scenario (35), already_entered_contract (1) |
+| 200 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (22), conservative EV below the required edge in the worst fee scenario (35), already_entered_contract (1) |
+
+Минимумы, USDT. R1 — 10.0000; Dynamic Stake у лучшей котировки — 10.0000; с неопределённостью — 10.0000; с комиссиями и глубиной — 10.0000; фактический баланс при входе — 10.0000.
+Входы разрешены в сценариях с начальным капиталом 17, 20, 30, 50, 100, 200 AZN.
+Общий контракт учитывается один раз. Разные контракты могут быть связаны. Окно в 72 часа само по себе не устанавливает устойчивую прибыльность.
+
+
+## Замер 6 ч
+
+Отсечка 2026-12-17T20:10:41+04:00. Слоты 116 из 120. Контрактов со входом: 2. Контрактов с подтверждённым исходом: 2.
+
+| Старт AZN | Старт USDT | Баланс USDT | Баланс AZN | Входы | Победы / потери | P&L USDT | Доходность % | Просадка % | PF | Комиссии USDT | Средняя ставка USDT | Открыто / отменено |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 5.8824 | 5.8824 | 10.0000 | 0 | 0 / 0 | 0.0000 | — | 0.00 | — | 0.0000 | — | 0 / 0 |
+| 17 | 10.0000 | 10.4293 | 17.7299 | 1 | 1 / 0 | 0.4293 | 4.29 | 0.00 | ∞ | 0.0138 | 1.0000 | 0 / 0 |
+| 20 | 11.7647 | 12.2670 | 20.8539 | 1 | 1 / 0 | 0.5023 | 4.27 | 0.00 | ∞ | 0.0161 | 1.1700 | 0 / 0 |
+| 30 | 17.6471 | 18.4027 | 31.2846 | 1 | 1 / 0 | 0.7556 | 4.28 | 0.00 | ∞ | 0.0242 | 1.7600 | 0 / 0 |
+| 50 | 29.4118 | 31.1617 | 52.9749 | 2 | 2 / 0 | 1.7500 | 5.95 | 0.00 | ∞ | 0.0570 | 2.1600 | 0 / 0 |
+| 100 | 58.8235 | 62.3270 | 105.9559 | 2 | 2 / 0 | 3.5035 | 5.96 | 0.00 | ∞ | 0.1141 | 4.3250 | 0 / 0 |
+| 200 | 117.6471 | 124.6575 | 211.9178 | 2 | 2 / 0 | 7.0105 | 5.96 | 0.00 | ∞ | 0.2284 | 8.6550 | 0 / 0 |
+
+| Старт AZN | Первый вход | Первая чистая прибыль | +10% | +25% | +50% | +100% | HOLD |
+|---:|---|---|---|---|---|---|---|
+| 10 | — | — | — | — | — | — | R1_cap_below_minimum (116) |
+| 17 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (35), conservative EV below the required edge in the worst fee scenario (78), already_entered_contract (1), justified stake below the 1 USDT minimum (1) |
+| 20 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (35), conservative EV below the required edge in the worst fee scenario (78), already_entered_contract (1), justified stake below the 1 USDT minimum (1) |
+| 30 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (35), conservative EV below the required edge in the worst fee scenario (78), already_entered_contract (1), justified stake below the 1 USDT minimum (1) |
+| 50 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (35), conservative EV below the required edge in the worst fee scenario (78), already_entered_contract (1) |
+| 100 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (35), conservative EV below the required edge in the worst fee scenario (78), already_entered_contract (1) |
+| 200 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (35), conservative EV below the required edge in the worst fee scenario (78), already_entered_contract (1) |
+
+Минимумы, USDT. R1 — 10.0000; Dynamic Stake у лучшей котировки — 10.0000; с неопределённостью — 10.0000; с комиссиями и глубиной — 10.0000; фактический баланс при входе — 10.0000.
+Входы разрешены в сценариях с начальным капиталом 17, 20, 30, 50, 100, 200 AZN.
+Общий контракт учитывается один раз. Разные контракты могут быть связаны. Окно в 72 часа само по себе не устанавливает устойчивую прибыльность.
+
+
+## Замер 12 ч
+
+Отсечка 2026-12-18T02:10:41+04:00. Слоты 116 из 240. Контрактов со входом: 2. Контрактов с подтверждённым исходом: 2.
+
+| Старт AZN | Старт USDT | Баланс USDT | Баланс AZN | Входы | Победы / потери | P&L USDT | Доходность % | Просадка % | PF | Комиссии USDT | Средняя ставка USDT | Открыто / отменено |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 5.8824 | 5.8824 | 10.0000 | 0 | 0 / 0 | 0.0000 | — | 0.00 | — | 0.0000 | — | 0 / 0 |
+| 17 | 10.0000 | 10.4293 | 17.7299 | 1 | 1 / 0 | 0.4293 | 4.29 | 0.00 | ∞ | 0.0138 | 1.0000 | 0 / 0 |
+| 20 | 11.7647 | 12.2670 | 20.8539 | 1 | 1 / 0 | 0.5023 | 4.27 | 0.00 | ∞ | 0.0161 | 1.1700 | 0 / 0 |
+| 30 | 17.6471 | 18.4027 | 31.2846 | 1 | 1 / 0 | 0.7556 | 4.28 | 0.00 | ∞ | 0.0242 | 1.7600 | 0 / 0 |
+| 50 | 29.4118 | 31.1617 | 52.9749 | 2 | 2 / 0 | 1.7500 | 5.95 | 0.00 | ∞ | 0.0570 | 2.1600 | 0 / 0 |
+| 100 | 58.8235 | 62.3270 | 105.9559 | 2 | 2 / 0 | 3.5035 | 5.96 | 0.00 | ∞ | 0.1141 | 4.3250 | 0 / 0 |
+| 200 | 117.6471 | 124.6575 | 211.9178 | 2 | 2 / 0 | 7.0105 | 5.96 | 0.00 | ∞ | 0.2284 | 8.6550 | 0 / 0 |
+
+| Старт AZN | Первый вход | Первая чистая прибыль | +10% | +25% | +50% | +100% | HOLD |
+|---:|---|---|---|---|---|---|---|
+| 10 | — | — | — | — | — | — | R1_cap_below_minimum (116) |
+| 17 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (35), conservative EV below the required edge in the worst fee scenario (78), already_entered_contract (1), justified stake below the 1 USDT minimum (1) |
+| 20 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (35), conservative EV below the required edge in the worst fee scenario (78), already_entered_contract (1), justified stake below the 1 USDT minimum (1) |
+| 30 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (35), conservative EV below the required edge in the worst fee scenario (78), already_entered_contract (1), justified stake below the 1 USDT minimum (1) |
+| 50 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (35), conservative EV below the required edge in the worst fee scenario (78), already_entered_contract (1) |
+| 100 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (35), conservative EV below the required edge in the worst fee scenario (78), already_entered_contract (1) |
+| 200 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (35), conservative EV below the required edge in the worst fee scenario (78), already_entered_contract (1) |
+
+Минимумы, USDT. R1 — 10.0000; Dynamic Stake у лучшей котировки — 10.0000; с неопределённостью — 10.0000; с комиссиями и глубиной — 10.0000; фактический баланс при входе — 10.0000.
+Входы разрешены в сценариях с начальным капиталом 17, 20, 30, 50, 100, 200 AZN.
+Общий контракт учитывается один раз. Разные контракты могут быть связаны. Окно в 72 часа само по себе не устанавливает устойчивую прибыльность.
+
+
+## Замер 24 ч
+
+Отсечка 2026-12-18T14:10:41+04:00. Слоты 156 из 480. Контрактов со входом: 2. Контрактов с подтверждённым исходом: 2.
+
+| Старт AZN | Старт USDT | Баланс USDT | Баланс AZN | Входы | Победы / потери | P&L USDT | Доходность % | Просадка % | PF | Комиссии USDT | Средняя ставка USDT | Открыто / отменено |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 5.8824 | 5.8824 | 10.0000 | 0 | 0 / 0 | 0.0000 | — | 0.00 | — | 0.0000 | — | 0 / 0 |
+| 17 | 10.0000 | 10.4293 | 17.7299 | 1 | 1 / 0 | 0.4293 | 4.29 | 0.00 | ∞ | 0.0138 | 1.0000 | 0 / 0 |
+| 20 | 11.7647 | 12.2670 | 20.8539 | 1 | 1 / 0 | 0.5023 | 4.27 | 0.00 | ∞ | 0.0161 | 1.1700 | 0 / 0 |
+| 30 | 17.6471 | 18.4027 | 31.2846 | 1 | 1 / 0 | 0.7556 | 4.28 | 0.00 | ∞ | 0.0242 | 1.7600 | 0 / 0 |
+| 50 | 29.4118 | 31.1617 | 52.9749 | 2 | 2 / 0 | 1.7500 | 5.95 | 0.00 | ∞ | 0.0570 | 2.1600 | 0 / 0 |
+| 100 | 58.8235 | 62.3270 | 105.9559 | 2 | 2 / 0 | 3.5035 | 5.96 | 0.00 | ∞ | 0.1141 | 4.3250 | 0 / 0 |
+| 200 | 117.6471 | 124.6575 | 211.9178 | 2 | 2 / 0 | 7.0105 | 5.96 | 0.00 | ∞ | 0.2284 | 8.6550 | 0 / 0 |
+
+| Старт AZN | Первый вход | Первая чистая прибыль | +10% | +25% | +50% | +100% | HOLD |
+|---:|---|---|---|---|---|---|---|
+| 10 | — | — | — | — | — | — | R1_cap_below_minimum (156) |
+| 17 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (71), conservative EV below the required edge in the worst fee scenario (81), already_entered_contract (1), justified stake below the 1 USDT minimum (1), market_snapshot_deadline_exceeded (1) |
+| 20 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (71), conservative EV below the required edge in the worst fee scenario (81), already_entered_contract (1), justified stake below the 1 USDT minimum (1), market_snapshot_deadline_exceeded (1) |
+| 30 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (71), conservative EV below the required edge in the worst fee scenario (81), already_entered_contract (1), justified stake below the 1 USDT minimum (1), market_snapshot_deadline_exceeded (1) |
+| 50 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (71), conservative EV below the required edge in the worst fee scenario (81), already_entered_contract (1), market_snapshot_deadline_exceeded (1) |
+| 100 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (71), conservative EV below the required edge in the worst fee scenario (81), already_entered_contract (1), market_snapshot_deadline_exceeded (1) |
+| 200 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (71), conservative EV below the required edge in the worst fee scenario (81), already_entered_contract (1), market_snapshot_deadline_exceeded (1) |
+
+Минимумы, USDT. R1 — 10.0000; Dynamic Stake у лучшей котировки — 10.0000; с неопределённостью — 10.0000; с комиссиями и глубиной — 10.0000; фактический баланс при входе — 10.0000.
+Входы разрешены в сценариях с начальным капиталом 17, 20, 30, 50, 100, 200 AZN.
+Общий контракт учитывается один раз. Разные контракты могут быть связаны. Окно в 72 часа само по себе не устанавливает устойчивую прибыльность.
+
+
+## Замер 48 ч
+
+Отсечка 2026-12-19T14:10:41+04:00. Слоты 276 из 960. Контрактов со входом: 5. Контрактов с подтверждённым исходом: 5.
+
+| Старт AZN | Старт USDT | Баланс USDT | Баланс AZN | Входы | Победы / потери | P&L USDT | Доходность % | Просадка % | PF | Комиссии USDT | Средняя ставка USDT | Открыто / отменено |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 5.8824 | 5.8824 | 10.0000 | 0 | 0 / 0 | 0.0000 | — | 0.00 | — | 0.0000 | — | 0 / 0 |
+| 17 | 10.0000 | 10.9301 | 18.5812 | 3 | 3 / 0 | 0.9301 | 9.30 | 0.00 | ∞ | 0.0324 | 1.0333 | 0 / 0 |
+| 20 | 11.7647 | 12.8542 | 21.8522 | 3 | 3 / 0 | 1.0895 | 9.26 | 0.00 | ∞ | 0.0380 | 1.2133 | 0 / 0 |
+| 30 | 17.6471 | 19.5129 | 33.1719 | 4 | 4 / 0 | 1.8658 | 10.57 | 0.00 | ∞ | 0.0655 | 1.5850 | 0 / 0 |
+| 50 | 29.4118 | 32.8453 | 55.8369 | 5 | 5 / 0 | 3.4335 | 11.67 | 0.00 | ∞ | 0.1193 | 2.2280 | 0 / 0 |
+| 100 | 58.8235 | 64.5885 | 109.8005 | 5 | 5 / 0 | 5.7650 | 9.80 | 0.00 | ∞ | 0.1981 | 3.5780 | 0 / 0 |
+| 200 | 117.6471 | 128.0727 | 217.7236 | 5 | 5 / 0 | 10.4257 | 8.86 | 0.00 | ∞ | 0.3554 | 6.2760 | 0 / 0 |
+
+| Старт AZN | Первый вход | Первая чистая прибыль | +10% | +25% | +50% | +100% | HOLD |
+|---:|---|---|---|---|---|---|---|
+| 10 | — | — | — | — | — | — | R1_cap_below_minimum (276) |
+| 17 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (116), conservative EV below the required edge in the worst fee scenario (151), already_entered_contract (1), justified stake below the 1 USDT minimum (2), market_snapshot_deadline_exceeded (3) |
+| 20 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (116), conservative EV below the required edge in the worst fee scenario (151), already_entered_contract (1), justified stake below the 1 USDT minimum (2), market_snapshot_deadline_exceeded (3) |
+| 30 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | 12-18 20:31:15 (+1.06:20:34) | — | — | — | data_or_executable_quote_unavailable (116), conservative EV below the required edge in the worst fee scenario (151), already_entered_contract (1), justified stake below the 1 USDT minimum (1), market_snapshot_deadline_exceeded (3) |
+| 50 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | 12-18 20:31:15 (+1.06:20:34) | — | — | — | data_or_executable_quote_unavailable (116), conservative EV below the required edge in the worst fee scenario (151), already_entered_contract (1), market_snapshot_deadline_exceeded (3) |
+| 100 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (116), conservative EV below the required edge in the worst fee scenario (151), already_entered_contract (1), market_snapshot_deadline_exceeded (3) |
+| 200 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (116), conservative EV below the required edge in the worst fee scenario (151), already_entered_contract (1), market_snapshot_deadline_exceeded (3) |
+
+Минимумы, USDT. R1 — 10.0000; Dynamic Stake у лучшей котировки — 10.0000; с неопределённостью — 10.0000; с комиссиями и глубиной — 10.0000; фактический баланс при входе — 10.0000.
+Входы разрешены в сценариях с начальным капиталом 17, 20, 30, 50, 100, 200 AZN.
+Общий контракт учитывается один раз. Разные контракты могут быть связаны. Окно в 72 часа само по себе не устанавливает устойчивую прибыльность.
+
+
+## Замер 72 ч
+
+Отсечка 2026-12-20T14:10:41+04:00. Слоты 276 из 1440. Контрактов со входом: 5. Контрактов с подтверждённым исходом: 5.
+
+| Старт AZN | Старт USDT | Баланс USDT | Баланс AZN | Входы | Победы / потери | P&L USDT | Доходность % | Просадка % | PF | Комиссии USDT | Средняя ставка USDT | Открыто / отменено |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 5.8824 | 5.8824 | 10.0000 | 0 | 0 / 0 | 0.0000 | — | 0.00 | — | 0.0000 | — | 0 / 0 |
+| 17 | 10.0000 | 10.9301 | 18.5812 | 3 | 3 / 0 | 0.9301 | 9.30 | 0.00 | ∞ | 0.0324 | 1.0333 | 0 / 0 |
+| 20 | 11.7647 | 12.8542 | 21.8522 | 3 | 3 / 0 | 1.0895 | 9.26 | 0.00 | ∞ | 0.0380 | 1.2133 | 0 / 0 |
+| 30 | 17.6471 | 19.5129 | 33.1719 | 4 | 4 / 0 | 1.8658 | 10.57 | 0.00 | ∞ | 0.0655 | 1.5850 | 0 / 0 |
+| 50 | 29.4118 | 32.8453 | 55.8369 | 5 | 5 / 0 | 3.4335 | 11.67 | 0.00 | ∞ | 0.1193 | 2.2280 | 0 / 0 |
+| 100 | 58.8235 | 64.5885 | 109.8005 | 5 | 5 / 0 | 5.7650 | 9.80 | 0.00 | ∞ | 0.1981 | 3.5780 | 0 / 0 |
+| 200 | 117.6471 | 128.0727 | 217.7236 | 5 | 5 / 0 | 10.4257 | 8.86 | 0.00 | ∞ | 0.3554 | 6.2760 | 0 / 0 |
+
+| Старт AZN | Первый вход | Первая чистая прибыль | +10% | +25% | +50% | +100% | HOLD |
+|---:|---|---|---|---|---|---|---|
+| 10 | — | — | — | — | — | — | R1_cap_below_minimum (276) |
+| 17 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (116), conservative EV below the required edge in the worst fee scenario (151), already_entered_contract (1), justified stake below the 1 USDT minimum (2), market_snapshot_deadline_exceeded (3) |
+| 20 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (116), conservative EV below the required edge in the worst fee scenario (151), already_entered_contract (1), justified stake below the 1 USDT minimum (2), market_snapshot_deadline_exceeded (3) |
+| 30 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | 12-18 20:31:15 (+1.06:20:34) | — | — | — | data_or_executable_quote_unavailable (116), conservative EV below the required edge in the worst fee scenario (151), already_entered_contract (1), justified stake below the 1 USDT minimum (1), market_snapshot_deadline_exceeded (3) |
+| 50 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | 12-18 20:31:15 (+1.06:20:34) | — | — | — | data_or_executable_quote_unavailable (116), conservative EV below the required edge in the worst fee scenario (151), already_entered_contract (1), market_snapshot_deadline_exceeded (3) |
+| 100 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (116), conservative EV below the required edge in the worst fee scenario (151), already_entered_contract (1), market_snapshot_deadline_exceeded (3) |
+| 200 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (116), conservative EV below the required edge in the worst fee scenario (151), already_entered_contract (1), market_snapshot_deadline_exceeded (3) |
+
+Минимумы, USDT. R1 — 10.0000; Dynamic Stake у лучшей котировки — 10.0000; с неопределённостью — 10.0000; с комиссиями и глубиной — 10.0000; фактический баланс при входе — 10.0000.
+Входы разрешены в сценариях с начальным капиталом 17, 20, 30, 50, 100, 200 AZN.
+Общий контракт учитывается один раз. Разные контракты могут быть связаны. Окно в 72 часа само по себе не устанавливает устойчивую прибыльность.
+
+
+## Итог после расчёта открытых позиций
+
+Отсечка 2026-12-20T14:10:41+04:00. Слоты 276 из 1440. Контрактов со входом: 5. Контрактов с подтверждённым исходом: 5.
+
+| Старт AZN | Старт USDT | Баланс USDT | Баланс AZN | Входы | Победы / потери | P&L USDT | Доходность % | Просадка % | PF | Комиссии USDT | Средняя ставка USDT | Открыто / отменено |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 5.8824 | 5.8824 | 10.0000 | 0 | 0 / 0 | 0.0000 | — | 0.00 | — | 0.0000 | — | 0 / 0 |
+| 17 | 10.0000 | 10.9301 | 18.5812 | 3 | 3 / 0 | 0.9301 | 9.30 | 0.00 | ∞ | 0.0324 | 1.0333 | 0 / 0 |
+| 20 | 11.7647 | 12.8542 | 21.8522 | 3 | 3 / 0 | 1.0895 | 9.26 | 0.00 | ∞ | 0.0380 | 1.2133 | 0 / 0 |
+| 30 | 17.6471 | 19.5129 | 33.1719 | 4 | 4 / 0 | 1.8658 | 10.57 | 0.00 | ∞ | 0.0655 | 1.5850 | 0 / 0 |
+| 50 | 29.4118 | 32.8453 | 55.8369 | 5 | 5 / 0 | 3.4335 | 11.67 | 0.00 | ∞ | 0.1193 | 2.2280 | 0 / 0 |
+| 100 | 58.8235 | 64.5885 | 109.8005 | 5 | 5 / 0 | 5.7650 | 9.80 | 0.00 | ∞ | 0.1981 | 3.5780 | 0 / 0 |
+| 200 | 117.6471 | 128.0727 | 217.7236 | 5 | 5 / 0 | 10.4257 | 8.86 | 0.00 | ∞ | 0.3554 | 6.2760 | 0 / 0 |
+
+| Старт AZN | Первый вход | Первая чистая прибыль | +10% | +25% | +50% | +100% | HOLD |
+|---:|---|---|---|---|---|---|---|
+| 10 | — | — | — | — | — | — | R1_cap_below_minimum (276) |
+| 17 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (116), conservative EV below the required edge in the worst fee scenario (151), already_entered_contract (1), justified stake below the 1 USDT minimum (2), market_snapshot_deadline_exceeded (3) |
+| 20 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (116), conservative EV below the required edge in the worst fee scenario (151), already_entered_contract (1), justified stake below the 1 USDT minimum (2), market_snapshot_deadline_exceeded (3) |
+| 30 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | 12-18 20:31:15 (+1.06:20:34) | — | — | — | data_or_executable_quote_unavailable (116), conservative EV below the required edge in the worst fee scenario (151), already_entered_contract (1), justified stake below the 1 USDT minimum (1), market_snapshot_deadline_exceeded (3) |
+| 50 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | 12-18 20:31:15 (+1.06:20:34) | — | — | — | data_or_executable_quote_unavailable (116), conservative EV below the required edge in the worst fee scenario (151), already_entered_contract (1), market_snapshot_deadline_exceeded (3) |
+| 100 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (116), conservative EV below the required edge in the worst fee scenario (151), already_entered_contract (1), market_snapshot_deadline_exceeded (3) |
+| 200 | 12-17 16:25:01 (+0.02:14:20) | 12-17 16:31:01 (+0.02:20:20) | — | — | — | — | data_or_executable_quote_unavailable (116), conservative EV below the required edge in the worst fee scenario (151), already_entered_contract (1), market_snapshot_deadline_exceeded (3) |
+
+Минимумы, USDT. R1 — 10.0000; Dynamic Stake у лучшей котировки — 10.0000; с неопределённостью — 10.0000; с комиссиями и глубиной — 10.0000; фактический баланс при входе — 10.0000.
+Входы разрешены в сценариях с начальным капиталом 17, 20, 30, 50, 100, 200 AZN.
+Общий контракт учитывается один раз. Разные контракты могут быть связаны. Окно в 72 часа само по себе не устанавливает устойчивую прибыльность.
